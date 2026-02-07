@@ -1,0 +1,9 @@
+- zig test src/shared/game-scores-and-rules/game-rules.zig [single file]
+
+•	Terrain generation
+•	Landing validation
+•	Collision math (point vs segment)
+•	Physics integration (gravity, thrust)
+•	Score calculation
+•	Rules (perfect landing, bonus pads, fuel usage)
+

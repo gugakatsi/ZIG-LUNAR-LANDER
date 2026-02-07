@@ -1,0 +1,5 @@
+2.	Projectile-like behavior
+3.	Multi-object collision handling
+4.  Replay recording
+5.  Particles / visual effects
+

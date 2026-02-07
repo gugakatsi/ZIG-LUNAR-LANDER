@@ -1,0 +1,271 @@
+``
+
+const image_table = @embedFile("./assets/table-light.jpg");
+const sound_place = @embedFile("./assets/place.wav");
+const sound_pickup = @embedFile("./assets/pickup.wav");
+const sound_tap = @embedFile("./assets/tap.wav");
+const sound_shuffle = @embedFile("./assets/shuffle.wav");
+
+``
+
+--> The comptime function @embedFile is pretty cool, similar to the include_bytes! macro in Rust.
+
+=== Structs and the shape of a stack frame ===
+
+- Grid(rows, cols): fixed-size grid of squares, each square may contain a tile.
+- Tile: A tile with a single letter on it.
+- Rack: Contains a Grid(1, 7) and a Button, which can be used to refill the rack.
+- Bag: Shuffles all 98 scrabble tiles and returns them one by one, similar to tetris.
+- Button: A single button that can be clicked.
+
+``
+
+fn Grid(
+    comptime num_rows: usize,
+    comptime num_cols: usize,
+) type {
+    return struct {
+        const Self = @This();
+        rows: usize = num_rows,
+        cols: usize = num_cols,
+        posX: i32,
+        posY: i32,
+        tile_width: i32,
+        tile_height: i32,
+        gap: i32,
+        // like some text in a book, left to right, top to bottom
+        tiles: [num_rows * num_cols]?Tile,
+
+        // methods, etc. ...
+    }
+}
+
+``
+
+``
+
+/// draw the grid background and all the tiles on the grid
+fn draw(
+    self: Self,
+    color: rl.Color,
+) void {
+    // draw the grid background
+    for (0..self.rows) |row| {
+        for (0..self.cols) |col| {
+            const r: i32 = @intCast(row);
+            const c: i32 = @intCast(col);
+            rl.drawRectangle(
+                self.posX + c * self.tile_width,
+                self.posY + r * self.tile_height,
+                self.width(),
+                self.height(),
+                color,
+            );
+        }
+    }
+
+    // draw the tiles on top
+    for (self.tiles) |maybe_tile| {
+        if (maybe_tile) |tile| {
+            tile.draw(rl.Color.white, rl.Color.light_gray, rl.Color.black);
+        }
+    }
+}
+
+``
+
+``
+
+const Tile = struct {
+    pos: rl.Vector2,  // /!!! RAYLIB VECTOR2 !!!!
+    width: i32,
+    height: i32,
+    hover: f32,
+    thick: i32,
+    letter: u8,
+
+    // ...
+}
+
+``
+
+
+==== Animations falling into place ==== 
+
+- 
+
+``
+
+/// animate placed tiles towards their resting grid positions. should be called once per frame.
+fn update(self: *Self) void {
+    for (0..self.rows) |row| {
+        for (0..self.cols) |col| {
+            const r: i32 = @intCast(col);
+            const c: i32 = @intCast(row);
+            // guaranteed to be within bounds
+            const index = self.toIndex(r, c).?;
+            const target = self.toTarget(r, c);
+            var tile = &(self.tiles[index] orelse continue);
+            tile.settleInPlace(target);
+        }
+    }
+}
+
+``
+
+
+
+
+``
+
+/// animate the tile towards a given target. should be called once per frame
+fn settleInPlace(self: *Tile, target: rl.Vector2) void {
+    self.pos = rl.math.vector2Lerp(self.pos, target, 0.3);
+    self.hover = rl.math.lerp(self.hover, 0.0, 0.08);
+}
+
+``
+
+
+
+``
+
+/// animate the tile towards the mouse, biased towards the grid. should be called once per frame.
+fn followMouse(self: *Tile, mouse: rl.Vector2, snap: rl.Vector2) void {
+    const pos_mouse = rl.math.vector2Lerp(self.pos, mouse, 0.1);
+    const pos_snap = rl.math.vector2Lerp(pos_mouse, snap, 0.2);
+    self.pos = pos_snap;
+}
+
+``
+
+- SNAP FORMULA
+``
+
+vel += vel * friction + (target - pos) / speed
+pos += vel
+
+``
+
+
+==== Randomness and the bag ==== 
+
+- const scrabble_bag: *const [98:0]u8 = "EEEEEEEEEEEEAAAAAAAAAIIIIIIIIIOOOOOOOONNNNNNRRRRRRTTTTTTLLLLSSSSUUUUDDDDGGGBBCCMMPPFFHHVVWWYYKXJQZ";
+
+``
+
+fn fresh() Bag {
+    const rand = std.crypto.random;
+    var loc: [98]u8 = scrabble_bag.*;
+    rand.shuffle(u8, &loc);
+    return Bag{
+        .scrambled = loc,
+        .next = 0,
+    };
+}
+
+``
+
+``
+
+/// pick a tile from the bag. if the bag is empty, replace with a fresh bag.
+fn pick(self: *Bag) u8 {
+    const drawn = self.scrambled[self.next];
+    self.next += 1;
+    if (self.next >= self.scrambled.len) {
+        self.* = Bag.fresh();
+    }
+    return drawn;
+}
+
+``
+
+
+--> RAYLIB
+
+``
+pub fn main() anyerror!void {
+    const screenWidth = 800;
+    const screenHeight = 600;
+
+    rl.initWindow(screenWidth, screenHeight, "game game");
+    rl.initAudioDevice();
+    rl.setTargetFPS(60);
+    defer rl.closeWindow();
+    defer rl.closeAudioDevice();
+
+    // Startup code and per-frame loop
+}
+``
+
+--> 
+
+``
+
+var grid = GridBoard{
+    .posX = 175,
+    .posY = 45,
+    .tile_width = 30,
+    .tile_height = 30,
+    .gap = 2,
+    .tiles = [_]?Tile{null} ** (15 * 15),
+}
+
+
+ASSET INTO RAYLIB (befofre loadid weith @embedFile)
+
+``
+
+const image_table_mem = rl.loadImageFromMemory(".jpg", image_table);
+const image_table_tex = rl.loadTextureFromImage(image_table_mem);
+
+const sound_pickup_mem = rl.loadWaveFromMemory(".wav", sound_pickup);
+const sound_place_mem = rl.loadWaveFromMemory(".wav", sound_place);
+const sound_tap_mem = rl.loadWaveFromMemory(".wav", sound_tap);
+const sound_shuffle_mem = rl.loadWaveFromMemory(".wav", sound_shuffle);
+const sound_pickup_wav = rl.loadSoundFromWave(sound_pickup_mem);
+const sound_place_wav = rl.loadSoundFromWave(sound_place_mem);
+const sound_tap_wav = rl.loadSoundFromWave(sound_tap_mem);
+const sound_shuffle_wav = rl.loadSoundFromWave(sound_shuffle_mem);
+
+// per-frame loop.
+
+``
+
+
+DRAW 
+
+``
+
+while (!rl.windowShouldClose()) {
+    rl.beginDrawing();
+    defer rl.endDrawing();
+
+    rl.clearBackground(rl.Color.white);
+    rl.drawTexture(image_table_tex, 0, 0, rl.Color.white);
+    defer rl.drawFPS(10, 10);
+
+    // ... update and draw
+}
+
+``
+
+
+PICKING TILE 
+
+``
+
+if (mouse_click) {
+    if (grid.pickUp(tile.pos)) |got_tile| {
+        tile = got_tile;
+        tile_visible = true;
+        rl.playSound(sound_place_wav);
+    } else if (rack.grid.pickUp(tile.pos)) |got_tile| {
+        tile = got_tile;
+        tile_visible = true;
+        rl.playSound(sound_pickup_wav);
+    }
+}
+
+``
+
