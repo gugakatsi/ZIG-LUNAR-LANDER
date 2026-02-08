@@ -1,3 +1,6 @@
+// game-context.zig
+// Allocators, audio and renderer pointers/refs
+
 const std = @import("std");
 
 pub const Allocators = struct {

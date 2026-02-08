@@ -1,1 +1,2 @@
-// - NO NEED better do label with CLICK TAB TO SEE HIGHSCORES
+// ingame-icon-label.zig
+// label with image icon on the left

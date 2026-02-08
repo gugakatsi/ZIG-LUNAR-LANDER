@@ -1,0 +1,9 @@
+{
+    "zig.path": "zig",
+    "zig.zls.path": "zls",
+  
+    "editor.formatOnSave": true,
+    "[zig]": {
+      "editor.defaultFormatter": "ziglang.vscode-zig"
+    }
+  }

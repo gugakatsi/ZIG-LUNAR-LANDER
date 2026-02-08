@@ -1,0 +1,103 @@
+=== GAME LOOP ===
+
+- "Decouple the progression of game time from user input and processor speed."
+
+=== Motivation === 
+
+= Interview CPI =
+
+- With the crude loop we have now where it just cycles as quickly as it can, two factors
+determine the frame rate:
+> The first is how much work it has to do each frame. Complex
+    physics, a bunch of game objects, and lots of graphic detail all will keep your CPU and GPU
+    busy, and it will take longer to complete a frame.
+> The second is the speed of the underlying platform. Faster chips churn through more code
+in the same amount of time. Multiple cores, GPUs, dedicated audio hardware, and the OS’s
+scheduler all affect how much you get done in one tick.
+
+= Seconds per sec =
+
+- Older games were carefully coded to do just enough work each frame so that the game ran
+at the speed the developers wanted.
+- 
+
+=== The Pattern === 
+
+= When to use it = 
+
+= Keep in mind = 
+
+- You may need to coordinate with the platform's event loop
+> 
+
+= Sample code = 
+
+- The first variation we’ll look at adds a simple fix. Say you want your game to run at 60
+FPS. That gives you about 16 milliseconds per frame
+- All you do is process the frame and then wait until it’s time for the next one, like so:
+- 
+
+
+= One small, one giant step = 
+
+- The idea then is to choose a time step to advance based on how much real time passed
+since the last frame. The longer the frame takes, the bigger steps the game takes. It always
+keeps up with real time because it will take bigger and bigger steps to get there. They call
+this a variable or fluid time step. It looks like
+
+``
+
+double lastTime = getCurrentTime();
+while (true)
+{
+ double current = getCurrentTime();
+ double elapsed = current - lastTime;
+ processInput();
+ update(elapsed);
+ render();
+ lastTime = current;
+}
+
+``
+
+- It goes like this: A certain amount of real time has elapsed since the last turn of the game
+loop. This is how much game time we need to simulate for the game’s “now” to catch up
+with the player’s. We do that using a series of fixed time steps. The code looks a bit like:
+
+``
+
+double previous = getCurrentTime();
+double lag = 0.0;
+while (true)
+{
+    double current = getCurrentTime();
+    double elapsed = current - previous;
+    previous = current;
+    lag += elapsed;
+    processInput();
+    while (lag >= MS_PER_UPDATE)
+    {
+        update();
+        lag -= MS_PER_UPDATE;
+    }
+    render();
+}
+
+``
+
+- There’s a few pieces here. At the beginning of each frame, we update lag based on how
+much real time passed. This measures how far the game’s clock is behind compared to the
+real world. We then have an inner loop to update the game, one fixed step at a time, until
+it’s caught up. Once we’re caught up, we render and start over again. You can visualize it
+sort of like this:
+
+- 
+
+
+= Stuck in a middle =
+
+- 
+
+= How do you manage power consumptions = 
+
+- 
