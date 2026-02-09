@@ -1,0 +1,7 @@
+pub const ENGINE_RENDERER_ERRORS = error{
+    NO_SUCH_SHAPE,
+};
+
+pub const ENGINE_SM_ERRORS = error{
+    INVALID_STATE_MACHINE_TRANSITION,
+};

@@ -1,4 +1,4 @@
-// game-context.zig
+// engine-context.zig
 // Allocators, audio and renderer pointers/refs
 
 const std = @import("std");
@@ -14,6 +14,7 @@ const EngineContext = struct {
     window: usize,
     renderer: usize,
     audio: usize,
+    debugOpts: usize,
     // current game state
 
     pub fn init() void {}
