@@ -1,9 +1,24 @@
 // window-wrapper.zig
 // raylib window api wrapper for simplicity and some simplified funcs
+const rl = @import("raylib");
+
+pub const ScreenConfig = struct {
+    w: f32,
+    h: f32,
+    title: []const u8,
+    targetFps: f32 = 60,
+};
+
 pub const WindowWrapper = struct {
+    config: ScreenConfig,
 
-    pub fn initWindow() {
-
+    pub fn initWindow(self: *WindowWrapper, config: ScreenConfig) void {
+        self.config = config;
+        rl.initWindow(config.w, config.h, config.title);
+        rl.setTargetFPS(config.targetFps);
     }
-    
+
+    pub fn close() void {
+        rl.closeWindow();
+    }
 };
