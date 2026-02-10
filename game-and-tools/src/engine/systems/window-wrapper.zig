@@ -18,6 +18,14 @@ pub const WindowWrapper = struct {
         rl.setTargetFPS(config.targetFps);
     }
 
+    pub fn isMinimized() bool {
+        return rl.isWindowState(rl.ConfigFlags{ .window_minimized = true });
+    }
+
+    pub fn isUnFocused() bool {
+        return rl.isWindowState(rl.ConfigFlags{ .window_unfocused = true });
+    }
+
     pub fn close() void {
         rl.closeWindow();
     }

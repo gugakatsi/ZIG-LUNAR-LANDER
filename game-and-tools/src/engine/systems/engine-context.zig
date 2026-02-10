@@ -2,6 +2,8 @@
 // Allocators, audio and renderer pointers/refs
 
 const std = @import("std");
+const window = @import("./window-wrapper.zig");
+const audio = @import("./audio-renderer.zig");
 
 pub const Allocators = struct {
     gpa: std.mem.Allocator,
@@ -11,11 +13,11 @@ pub const Allocators = struct {
 
 const EngineContext = struct {
     allocators: Allocators,
-    window: usize,
+    window: window.WindowWrapper,
     renderer: usize,
-    audio: usize,
+    audio: audio.AudioRenderer,
     debugOpts: usize,
     // current game state
 
-    pub fn init() void {}
+    pub fn init(self: *EngineContext) void {}
 };
