@@ -1,5 +1,5 @@
 const std = @import("std");
-const src = @import("src");
+const src = @import("root.zig");
 
 pub fn main() !void {
     // Prints to stderr, ignoring potential errors.

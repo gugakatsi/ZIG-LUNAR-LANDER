@@ -1,19 +1,160 @@
 // res-manager.zig
 // Load music and any other game related files (preload)
-pub const ResManager = struct {
-    pub fn loadFontsFromDir(dir: []u8) !void {}
+const std = @import("std");
+const rl = @import("./mocks/raylib-mock.zig");
+// const fsHelper = @import("../helpers/file-sys.zig");
 
-    pub fn loadFontAs(from: []u8, as: []u8) !void {}
+pub fn ifFileExists(path: []const u8) !bool {
+    var flag1 = true;
+    std.fs.cwd().access(path, .{}) catch |err| {
+        flag1 = if (err == error.FileNotFound) false else true;
+    };
+    return flag1;
+}
 
-    pub fn loadSoundFilesFromDir(dir: []u8) !void {}
-
-    pub fn loadSoundFiles(soundFiles: []u8) !void {}
-
-    pub fn loadSoundFileAs(from: []u8, as: []u8) !void {}
-
-    pub fn loadImageFilesFromDir(dir: []u8) !void {}
-
-    pub fn loadImageFiles(imageFiles: []u8) !void {}
-
-    pub fn loadImagefileAs(from: []u8, as: []u8) !void {}
+pub const Sound = struct {
+    name: i32,
+    soundObj: rl.Sound,
 };
+
+pub const Image = struct {
+    name: i32,
+    imageObj: rl.Image,
+};
+
+pub const Font = struct {
+    name: i32,
+    fontObj: rl.Font,
+};
+
+pub const ResManager = struct {
+    soundMap: std.AutoHashMap(i32, Sound),
+    imageMap: std.AutoHashMap(i32, Image),
+    fontMap: std.AutoHashMap(i32, Font),
+
+    // pub fn loadFontsFromDir(dir: []u8) !void {}
+    pub fn init(self: *ResManager, allocator: std.mem.Allocator) void {
+        self.soundMap = .init(allocator);
+        self.imageMap = .init(allocator);
+        self.fontMap = .init(allocator);
+    }
+
+    pub fn deinit(self: *ResManager) void {
+        // unload sounds
+        var itS = self.soundMap.iterator();
+        while (itS.next()) |sound| {
+            rl.unloadSound(sound.value_ptr.soundObj);
+        }
+        self.soundMap.deinit();
+
+        // unload images
+        var itI = self.imageMap.iterator();
+        while (itI.next()) |image| {
+            rl.unloadImage(image.value_ptr.imageObj);
+        }
+        self.imageMap.deinit();
+
+        // unload fonts
+        var itF = self.fontMap.iterator();
+        while (itF.next()) |font| {
+            rl.unloadFont(font.value_ptr.fontObj);
+        }
+        self.fontMap.deinit();
+    }
+
+    pub fn loadFontAs(self: *ResManager, from: []const u8, as: i32) !void {
+        const font: rl.Font = try rl.loadFont(from);
+        try self.fontMap.put(as, Font{ .name = as, .fontObj = font });
+    }
+
+    // pub fn loadSoundFilesFromDir(dir: []u8) !void {}
+
+    // pub fn loadSoundFiles(soundFiles: []u8) !void {}
+
+    pub fn loadSoundFileAs(self: *ResManager, from: []const u8, as: i32) !void {
+        const sound: rl.Sound = try rl.loadSound(from);
+        try self.soundMap.put(as, Sound{ .name = as, .soundObj = sound });
+    }
+
+    // pub fn loadImageFilesFromDir(dir: []u8) !void {}
+
+    // pub fn loadImageFiles(imageFiles: []u8) !void {}
+
+    pub fn loadImagefileAs(self: *ResManager, from: []const u8, as: i32) !void {
+        const image: rl.Image = try rl.loadImage(from);
+        try self.imageMap.put(as, Image{ .name = as, .imageObj = image });
+    }
+};
+
+test "ResManager init and deinit works" {
+    const alloc = std.testing.allocator;
+    var rm: ResManager = undefined;
+
+    rm.init(alloc);
+
+    try std.testing.expectEqual(rm.soundMap.count(), 0);
+    try std.testing.expectEqual(rm.imageMap.count(), 0);
+    try std.testing.expectEqual(rm.fontMap.count(), 0);
+
+    rm.deinit();
+}
+
+test "ResManager loadFontAs adds font to map" {
+    const alloc = std.testing.allocator;
+    var rm: ResManager = undefined;
+    rm.init(alloc);
+
+    const dummy_font_path: []const u8 = "assets/fonts/test.ttf";
+    const font_key: i32 = 1; // numeric key for enum-like use
+
+    if (try ifFileExists(dummy_font_path)) {
+        try rm.loadFontAs(dummy_font_path, font_key);
+        try std.testing.expectEqual(rm.fontMap.count(), 1);
+
+        const found = rm.fontMap.get(font_key) orelse null;
+        try std.testing.expect(found != null);
+        try std.testing.expectEqual(found.?.name, font_key);
+    }
+
+    rm.deinit();
+}
+
+test "ResManager loadSoundFileAs adds sound to map" {
+    const alloc = std.testing.allocator;
+    var rm: ResManager = undefined;
+    rm.init(alloc);
+
+    const dummy_sound_path: []const u8 = "assets/sounds/test.wav";
+    const sound_key: i32 = 2;
+
+    if (try ifFileExists(dummy_sound_path)) {
+        try rm.loadSoundFileAs(dummy_sound_path, sound_key);
+        try std.testing.expectEqual(rm.soundMap.count(), 1);
+
+        const found = rm.soundMap.get(sound_key) orelse null;
+        try std.testing.expect(found != null);
+        try std.testing.expectEqual(found.?.name, sound_key);
+    }
+
+    rm.deinit();
+}
+
+test "ResManager loadImagefileAs adds image to map" {
+    const alloc = std.testing.allocator;
+    var rm: ResManager = undefined;
+    rm.init(alloc);
+
+    const dummy_image_path: []const u8 = "assets/images/test.png";
+    const image_key: i32 = 3;
+
+    if (try ifFileExists(dummy_image_path)) {
+        try rm.loadImagefileAs(dummy_image_path, image_key);
+        try std.testing.expectEqual(rm.imageMap.count(), 1);
+
+        const found = rm.imageMap.get(image_key) orelse null;
+        try std.testing.expect(found != null);
+        try std.testing.expectEqual(found.?.name, image_key);
+    }
+
+    rm.deinit();
+}

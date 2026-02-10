@@ -5,6 +5,15 @@
 // decode: split with ; then parse
 const std = @import("std");
 
+// Checks dir as well
+pub fn ifFileExists(path: []const u8) !bool {
+    var flag1 = true;
+    std.fs.cwd().access(path, .{}) catch |err| {
+        flag1 = if (err == error.FileNotFound) false else true;
+    };
+    return flag1;
+}
+
 pub fn makeDirIfNotExists(dir: []const u8) !void {
     var flag1 = true;
     std.fs.cwd().access(dir, .{}) catch |err| {
