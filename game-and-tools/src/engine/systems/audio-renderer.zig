@@ -1,7 +1,10 @@
 // audio-renderer.zig
 // Play given sound thats all (loaded by res mananager)
-pub const AudioRenderer = struct {
+const ResManager = @import("./res-manager.zig");
+const rl = @import("raylib");
 
-    pub fn playAudio(audioAsset: usize) !void {}
-    
+pub const AudioRenderer = struct {
+    pub fn playAudio(audioAsset: ResManager.Sound) !void {
+        rl.playSound(audioAsset.soundObj);
+    }
 };
