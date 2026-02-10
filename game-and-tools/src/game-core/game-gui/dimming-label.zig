@@ -18,6 +18,6 @@ pub const DimmingLabel = struct {
 
     pub fn update(dt: f32) void {}
 
-    pub fn render() []RendererData {}
+    pub fn render() RendererData {}
 
 };

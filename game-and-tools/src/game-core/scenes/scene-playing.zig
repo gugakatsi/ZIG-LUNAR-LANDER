@@ -4,6 +4,7 @@ pub const SceneShipPlaying = struct {
     ship: Ship,
     shipUi: ShipUi,
     map: MapView,
+    stars: StartBackgroundAnimationObj,
     replayLoop: ReplayLoop,
 
     landingCheckerLabel: DimmingLabel,

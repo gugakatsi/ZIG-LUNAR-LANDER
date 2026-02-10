@@ -2,7 +2,7 @@
 // takes ship obj as arg, animates on given x,y floating in some vector dirs
 const ship = @import("../Ship/ship.zig");
 
-pub const ShipEngine = struct {
+pub const FloatingShipAnimation = struct {
     ship: ship.Ship,
 
     pub fn init() void {}

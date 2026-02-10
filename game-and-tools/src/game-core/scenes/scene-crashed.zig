@@ -5,6 +5,7 @@ pub const SceneShipCrashed = struct {
     shipAnimation: CrashShipAnim,
     shipUi: ShipUi,
     map: MapView,
+    stars: StartBackgroundAnimationObj,
     replayLoop: ReplayLoop,
 
     BooooDimmingLabel: DimmingLabel,

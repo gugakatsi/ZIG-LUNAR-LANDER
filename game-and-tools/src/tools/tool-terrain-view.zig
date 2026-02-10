@@ -6,6 +6,11 @@ pub const ToolTerrainView = struct {
     w: f32,
     h: f32,
 
+    terrainData: []Terrain,
+    mapView: Mapview,
+
+    regenerateButton: RayButton,
+
     pub fn init() void {}
 
     pub fn update(dt: f32) void {}

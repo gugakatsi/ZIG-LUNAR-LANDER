@@ -5,10 +5,33 @@
 // decode: split with ; then parse
 const std = @import("std");
 
-pub fn saveDataInFile(data: []u8, path: []u8) !void {
-    const file = std.fs.cwd().openFile(path, .{ .write = true, .append = true, .create = true });
-    defer file.close();
-    try file.writeAll(data);
+pub fn makeDirIfNotExists(dir: []const u8) !void {
+    var flag1 = true;
+    std.fs.cwd().access(dir, .{}) catch |err| {
+        flag1 = if (err == error.FileNotFound) false else true;
+    };
+    if (flag1 == false) {
+        try std.fs.cwd().makeDir("test-tmp");
+    }
+}
+
+pub fn saveDataInFile(data: []u8, path: []const u8) !void {
+    var flag1 = true;
+    std.fs.cwd().access(path, .{}) catch |err| {
+        flag1 = if (err == error.FileNotFound) false else true;
+    };
+
+    if (flag1 == false) {
+        const file = try std.fs.cwd().createFile(path, .{ .read = true });
+        defer file.close();
+
+        try file.writeAll(data);
+    } else {
+        const file = try std.fs.cwd().openFile(path, .{ .mode = .write_only });
+        defer file.close();
+
+        try file.writeAll(data);
+    }
 }
 
 pub fn readDataFromFile(path: []u8, alloc: std.mem.Allocator) !void {

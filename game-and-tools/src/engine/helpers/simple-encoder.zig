@@ -1,103 +1,97 @@
 const std = @import("std");
+const ArrayList = std.ArrayList;
 
 pub fn encodeData(
-    data: [][]const u8,
+    data: []const []const u8,
     allocator: std.mem.Allocator,
-) ![]u8 {
-    var out = std.ArrayList(u8).init(allocator);
-    defer out.deinit();
+) !std.ArrayList(u8) {
+    var out: std.ArrayList(u8) = .empty;
 
     var i: usize = 0;
     while (i + 1 < data.len) : (i += 2) {
-        try out.appendSlice(data[i]);
-        try out.appendSlice(" | ");
-        try out.appendSlice(data[i + 1]);
-        try out.append('\n');
+        try out.appendSlice(allocator, data[i]);
+        try out.appendSlice(allocator, " | ");
+        try out.appendSlice(allocator, data[i + 1]);
+        try out.append(allocator, '\n');
     }
 
-    return try out.toOwnedSlice();
+    return out;
 }
 
 pub fn decodeData(
     data: []const u8,
     allocator: std.mem.Allocator,
-) ![][]u8 {
-    var result = std.ArrayList(u8).init(allocator);
-    defer result.deinit();
+) !std.ArrayList([]u8) {
+    var result: std.ArrayList([]u8) = .empty;
 
-    // Split into lines
     var lines = std.mem.splitScalar(u8, data, '\n');
     while (lines.next()) |line| {
-        if (line.len == 0) continue; // skip empty lines
+        if (line.len == 0) continue;
 
-        // Split each line by " | "
-        const parts = std.mem.splitSlice(u8, line, " | ");
-        var iter = parts.iterator();
+        var parts = std.mem.splitScalar(u8, line, '|');
+        while (parts.next()) |part| {
+            const trimmed = std.mem.trim(u8, part, " ");
 
-        while (iter.next()) |part| {
-            // Copy part into allocator
-            const copy = try allocator.alloc(u8, part.len);
-            std.mem.copy(u8, copy, part);
-            try result.append(copy);
+            const buf = try allocator.alloc(u8, trimmed.len);
+            @memcpy(buf, trimmed);
+
+            try result.append(allocator, buf);
         }
     }
 
-    return try result.toOwnedSlice();
+    return result;
+}
+
+pub fn freeDecodedData(decodedData: *std.ArrayList([]u8), allocator: std.mem.Allocator) !void {
+    for (decodedData.items) |item| {
+        allocator.free(item);
+    }
+    decodedData.deinit(allocator);
 }
 
 test "encodeData encodes pairs correctly" {
-    var allocator = std.testing.allocator;
+    const alloc = std.testing.allocator;
+
     const input = [_][]const u8{ "p1", "100", "p2", "200" };
-    const encoded = try encodeData(input, allocator);
-    defer allocator.free(encoded);
+    var encoded = try encodeData(&input, alloc);
+    defer encoded.deinit(alloc);
 
     const expected = "p1 | 100\np2 | 200\n";
-    try std.testing.expectEqualStrings(encoded, expected);
+    try std.testing.expectEqualStrings(encoded.items, expected);
 }
 
 test "encodeData ignores last element if odd number" {
-    var allocator = std.testing.allocator;
-    const input = [_][]const u8{ "p1", "100", "p2" };
-    const encoded = try encodeData(input, allocator);
-    defer allocator.free(encoded);
+    const alloc = std.testing.allocator;
 
-    const expected = "p1 | 100\n"; // "p2" ignored
-    try std.testing.expectEqualStrings(encoded, expected);
+    const input = [_][]const u8{ "p1", "100", "p2" };
+    var encoded = try encodeData(&input, alloc);
+    defer encoded.deinit(alloc);
+
+    try std.testing.expectEqualStrings(encoded.items, "p1 | 100\n");
 }
 
 test "decodeData splits encoded string back into array" {
-    var allocator = std.testing.allocator;
-    const encoded = "p1 | 100\np2 | 200\n";
-    const decoded = try decodeData(encoded, allocator);
-    defer for (decoded) |s| allocator.free(s);
+    const alloc = std.testing.allocator;
 
-    try std.testing.expectEqualStrings(decoded[0], "p1");
-    try std.testing.expectEqualStrings(decoded[1], "100");
-    try std.testing.expectEqualStrings(decoded[2], "p2");
-    try std.testing.expectEqualStrings(decoded[3], "200");
+    const encoded = "p1 | 100\np2 | 200\n";
+    var decoded = try decodeData(encoded, alloc);
+    defer {
+        for (decoded.items) |item| alloc.free(item);
+        decoded.deinit(alloc);
+    }
+
+    try std.testing.expectEqualStrings(decoded.items[0], "p1");
+    try std.testing.expectEqualStrings(decoded.items[1], "100");
+    try std.testing.expectEqualStrings(decoded.items[2], "p2");
+    try std.testing.expectEqualStrings(decoded.items[3], "200");
 }
 
-// test "round-trip encode -> decode returns original" {
-//     var allocator = std.heap.page_allocator;
-//     const original = [_][]const u8{ "player1", "42", "player2", "99" };
-
-//     const encoded = try encodeData(original, allocator);
-//     defer allocator.free(encoded);
-
-//     const decoded = try decodeData(encoded, allocator);
-//     defer for (decoded) |s| allocator.free(s);
-
-//     try std.testing.expectEqual(decoded.len, original.len);
-//     for (original) |orig| {
-//         try std.testing.expectEqualStrings(orig, decoded[i]);
-//     }
-// }
-
 test "empty input produces empty string" {
-    var allocator = std.testing.allocator;
-    const input = [_][]const u8{};
-    const encoded = try encodeData(input, allocator);
-    defer allocator.free(encoded);
+    const alloc = std.testing.allocator;
 
-    try std.testing.expectEqualStrings(encoded, "");
+    const input = [_][]const u8{};
+    var encoded = try encodeData(&input, alloc);
+    defer encoded.deinit(alloc);
+
+    try std.testing.expectEqualStrings(encoded.items, "");
 }
