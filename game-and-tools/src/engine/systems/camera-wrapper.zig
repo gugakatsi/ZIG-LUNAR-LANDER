@@ -4,6 +4,8 @@
 //	Anything you draw between BeginMode2D and EndMode2D is transformed by the camera.
 //  •	Moving the camera is just changing camera.target.
 // 	•	Zoom and rotation transform the view automatically.
+
+// MISSING: 1. follow 
 const rl = @import("raylib");
 
 pub const CameraConfig = struct {

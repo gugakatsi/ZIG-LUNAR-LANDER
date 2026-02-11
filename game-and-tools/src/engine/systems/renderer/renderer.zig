@@ -1,5 +1,7 @@
 // renderer.zig
 // given struct (few predefined) renders shapes
+
+// MISSING: 1. Transform system 2. Mini scene graph 3.
 const std = @import("std");
 const rl = @import("raylib");
 
