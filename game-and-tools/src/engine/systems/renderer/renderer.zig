@@ -6,7 +6,12 @@ const rl = @import("raylib");
 const rendererShapes = @import("./renderer-types.zig");
 const errorManager = @import("../error-manager.zig");
 
+pub const RectType = enum { DEFAULT, LINE, GRADIENT };
+
+pub const CircleType = enum { DEFAULT, LINE, GRADIENT };
+
 pub const RendererRectangle = struct {
+    type: RectType = RectType.DEFAULT,
     x: f32,
     y: f32,
     w: f32,
@@ -14,9 +19,11 @@ pub const RendererRectangle = struct {
     rotation: f32,
     thickness: usize = 1,
     color: rl.Color,
+    color1: rl.Color,
 };
 
 pub const RendererCircle = struct {
+    type: CircleType = CircleType.DEFAULT,
     x: f32,
     y: f32,
     r: f32,
@@ -24,6 +31,7 @@ pub const RendererCircle = struct {
     filled: bool,
     thickness: i16 = 1,
     color: rl.Color,
+    color1: rl.Color,
 };
 
 pub const RendererLine = struct {
@@ -37,6 +45,7 @@ pub const RendererLine = struct {
 };
 
 pub const RendererText = struct {
+    text: []const u8,
     x: f32,
     y: f32,
     font: usize,
@@ -46,15 +55,8 @@ pub const RendererText = struct {
     color: rl.Color,
 };
 
-pub const RendererImage = struct {
-    x: f32,
-    y: f32,
-    rotation: f32,
-    thickness: i16 = 1,
-    color: rl.Color,
-};
-
 pub const RendererTexture = struct {
+    texture: rl.Texture2D,
     x: f32,
     y: f32,
     rotation: f32,
@@ -67,52 +69,51 @@ pub const RendererData = union(enum) {
     circle: RendererCircle,
     line: RendererLine,
     text: RendererText,
-    image: RendererImage,
     texture: RendererTexture,
 };
 
 pub const Renderer = struct {
-    pub fn render(rData: RendererData) !void {
-        switch (rData) {
-            .rectangle => |rect| try renderRectangle(rect),
-            .circle => |circ| try renderCircle(circ),
-            .line => |line| try renderLine(line),
-            .text => |text| try renderText(text),
-            .image => |image| try renderImage(image),
-            .texture => |texture| try renderTexture(texture),
+    pub fn render(rData: *const RendererData) !void {
+        switch (rData.*) {
+            .rectangle => |*rect| try renderRectangle(rect),
+            .circle => |*circ| try renderCircle(circ),
+            .line => |*line| try renderLine(line),
+            .text => |*text| try renderText(text),
+            .texture => |*texture| try renderTexture(texture),
         }
     }
 
     // ! will implement later do not touch
-    pub fn renderRectangle() !void {
-        rl.drawRectangle(screenWidth / 4 * 2 - 60, 100, 120, 60, .red);
-        rl.drawRectangleGradientH(screenWidth / 4 * 2 - 90, 170, 180, 130, .maroon, .gold);
-        rl.drawRectangleLines(screenWidth / 4 * 2 - 40, 320, 80, 60, .orange); // NOTE: Uses QUADS internally, not lines
+    pub fn renderRectangle(rectangle: *const RendererRectangle) !void {
+        switch (rectangle.type) {
+            .DEFAULT => rl.drawRectangle(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color),
+            .LINE => rl.drawRectangleLines(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color), // NOTE: Uses QUADS internally, not lines,
+            .GRADIENT => rl.drawRectangleGradientH(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color, rectangle.color1),
+        }
     }
 
-    pub fn renderCircle() !void {
-        rl.drawCircle(screenWidth / 5, 120, 35, .dark_blue);
-        rl.drawCircleGradient(screenWidth / 5, 220, 60, .green, .sky_blue);
-        rl.drawCircleLines(screenWidth / 5, 340, 80, .dark_blue);
+    pub fn renderCircle(circle: *const RendererCircle) !void {
+        switch (circle.type) {
+            .DEFAULT => rl.drawCircle(circle.x, circle.y, circle.r, circle.color),
+            .LINE => rl.drawCircleGradient(circle.x, circle.y, circle.r, circle.color, circle.color1), // NOTE: Uses QUADS internally, not lines,
+            .GRADIENT => rl.drawCircleLines(circle.x, circle.y, circle.r, circle.color),
+        }
     }
 
-    pub fn renderLine() !void {
-        rl.drawLine(18, 42, screenWidth - 18, 42, .black);
+    pub fn renderLine(line: *const RendererLine) !void {
+        rl.drawLine(line.x1, line.y1, line.x2, line.y2, line.color);
     }
 
-    pub fn renderText(text: RendererText) !void {
+    pub fn renderText(text: *const RendererText) !void {
         rl.drawText(text.text, text.x, text.y, text.fontSize, text.color);
     }
 
-    pub fn renderImage() !void {} // NO NEED
-
-    pub fn renderTexture() !void {
-        const texture = try rl.loadTextureFromImage(image); // !! need unloading as well
+    pub fn renderTexture(textureData: *const RendererTexture) !void {
         rl.drawTexture(
-            texture,
-            screenWidth / 2 - @divFloor(texture.width, 2),
-            screenHeight / 2 - @divFloor(texture.height, 2),
-            Color.white,
+            textureData.texture,
+            textureData.x,
+            textureData.y,
+            textureData.color,
         );
     }
 };
