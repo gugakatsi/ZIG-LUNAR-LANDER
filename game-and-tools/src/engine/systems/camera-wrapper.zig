@@ -32,6 +32,10 @@ pub const CameraWrapper = struct {
         };
     }
 
+    pub fn follow() void {
+        // TODO
+    }
+
     pub fn zoom(self: *CameraWrapper, zoomScale: i32) void {
         self.camera.zoom = zoomScale;
         self.config.zoom = zoomScale;
