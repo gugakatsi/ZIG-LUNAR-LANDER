@@ -18,7 +18,4 @@ const EngineContext = struct {
     renderer: renderer.Renderer,
     audio: audio.AudioRenderer,
     debugOpts: usize,
-    // current game state
-
-    pub fn init(self: *EngineContext) void {}
 };

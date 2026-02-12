@@ -4,8 +4,11 @@ const std = @import("std");
 const rl = @import("raylib");
 const gui = @import("raygui");
 
+const uiQueue = @import("./ui-event-queue.zig");
+
 // Missing: !!! UiEventQueue to handle button clicks
 const RayInputGuiData = struct {
+    id: i32,
     rectangle: struct {
         x: f32,
         y: f32,
@@ -17,6 +20,7 @@ const RayInputGuiData = struct {
 };
 
 const RayLabelGuiData = struct {
+    id: 32,
     rectangle: struct {
         x: f32,
         y: f32,
@@ -27,6 +31,7 @@ const RayLabelGuiData = struct {
 };
 
 const RayButtonGuiData = struct {
+    id: i32,
     rectangle: struct {
         x: f32,
         y: f32,
@@ -46,11 +51,17 @@ const InstantGui = union(enum) {
 //  _ = rg.drawIcon(71, @intFromFloat(position.x + size.x - 20), @intFromFloat(position.y + size.y - 20), 1, rl.Color.gray); ???
 
 pub const InstantGuiRenderer = struct {
-    pub fn renderInstantGui(guiData: *const InstantGui) void {
+    uiEventQueue: *uiQueue.UiEventQueue,
+
+    pub fn init(self: *InstantGuiRenderer, uiEventQueue: *uiQueue.UiEventQueue) void {
+        self.uiEventQueue = uiEventQueue;
+    }
+
+    pub fn renderInstantGui(self: *InstantGuiRenderer, guiData: *const InstantGui) !void {
         switch (guiData.*) {
             .label => |*label| renderRayLabelGui(label),
-            .button => |*button| renderRayButtonGui(button),
             .input => |*input| renderRayInputGui(input),
+            .button => |*button| try self.renderRayButtonGui(button),
         }
     }
 
@@ -71,7 +82,20 @@ pub const InstantGuiRenderer = struct {
         );
     }
 
-    pub fn renderRayButtonGui(buttonData: *const RayButtonGuiData) void {
-        _ = gui.button(rl.Rectangle{ .x = buttonData.rectangle.x, .y = buttonData.rectangle.y, .width = buttonData.rectangle.w, .height = buttonData.rectangle.h }, buttonData.text);
+    pub fn renderRayButtonGui(
+        self: *InstantGuiRenderer,
+        buttonData: *const RayButtonGuiData,
+    ) !void {
+        if (gui.button(
+            rl.Rectangle{
+                .x = buttonData.rectangle.x,
+                .y = buttonData.rectangle.y,
+                .width = buttonData.rectangle.w,
+                .height = buttonData.rectangle.h,
+            },
+            buttonData.text,
+        )) {
+            try self.uiEventQueue.push(.{ .id = buttonData.id, .event_type = uiQueue.UiEventType.button_clicked });
+        }
     }
 };

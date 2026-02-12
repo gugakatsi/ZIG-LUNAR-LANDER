@@ -1,8 +1,15 @@
 const std = @import("std");
 const renderer = @import("./renderer.zig");
 
+pub const UiEventType = enum {
+    button_clicked,
+    slider_changed,
+    input_changed,
+};
+
 pub const UiEvent = struct {
     id: i32,
+    event_type: UiEventType,
 };
 
 pub const UiEventQueue = struct {
@@ -11,7 +18,7 @@ pub const UiEventQueue = struct {
 
     pub fn init(self: *UiEventQueue, allocator: std.mem.Allocator) void {
         self.allocator = allocator;
-        self.queue = std.ArrayList(UiEventQueue).init(allocator);
+        self.queue = std.ArrayList(UiEvent).init(allocator);
     }
 
     pub fn deinit(self: *UiEventQueue) void {

@@ -8,11 +8,14 @@ pub const InputManager = struct {
     inputRecord: std.ArrayList(u8) = .empty,
 
     pub fn init(self: *InputManager, alloc: std.mem.Allocator) void {
-        // self.inputQueue =
+        self.allocator = alloc;
+        self.inputQueue = std.ArrayList(u8).init(alloc);
+        self.inputRecord = std.ArrayList(u8).init(alloc);
     }
 
     pub fn deinit(self: *InputManager) void {
         self.inputQueue.deinit();
+        self.inputRecord.deinit();
     }
 
     pub fn handleKeyPress(self: *InputManager, key: rl.KeyboardKey) void {
