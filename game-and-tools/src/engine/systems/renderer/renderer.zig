@@ -6,7 +6,6 @@ const std = @import("std");
 const rl = @import("raylib");
 
 const rendererShapes = @import("./renderer-types.zig");
-const errorManager = @import("../error-manager.zig");
 
 pub const RectType = enum { DEFAULT, LINE, GRADIENT };
 
