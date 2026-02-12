@@ -7,7 +7,9 @@ pub const InputManager = struct {
     inputQueue: std.ArrayList(u8) = .empty,
     inputRecord: std.ArrayList(u8) = .empty,
 
-    pub fn init(self: *InputManager, alloc: std.mem.Allocator) void {}
+    pub fn init(self: *InputManager, alloc: std.mem.Allocator) void {
+        // self.inputQueue =
+    }
 
     pub fn deinit(self: *InputManager) void {
         self.inputQueue.deinit();

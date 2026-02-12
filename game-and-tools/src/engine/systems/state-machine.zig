@@ -14,15 +14,12 @@ pub const State = struct {
 pub const StateMachine = struct {
     current: State,
 
-    handleEvent(self: *StateMachine, event: []u8) {
+    pub fn handleEvent(self: *StateMachine, event: []u8) void {
         // handle event
     }
 
-    forceSetState(self: *StateMachine, scene: []u8) {
-
-    }
+    pub fn forceSetState(self: *StateMachine, scene: []u8) void {}
 };
-
 
 // + debug logs
 // + callback stuff in zig usually handled how

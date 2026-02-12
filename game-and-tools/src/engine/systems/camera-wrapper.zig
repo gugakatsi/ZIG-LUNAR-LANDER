@@ -7,6 +7,7 @@
 
 // MISSING: 1. follow 
 const rl = @import("raylib");
+const transform = @import("./renderer//transform-system.zig");
 
 pub const CameraConfig = struct {
     targetX: f32,
@@ -16,7 +17,6 @@ pub const CameraConfig = struct {
     rotation: f32,
     zoom: f32,
 };
-
 
 pub const CameraWrapper = struct {
     camera: rl.Camera,
@@ -32,8 +32,12 @@ pub const CameraWrapper = struct {
         };
     }
 
-    pub fn follow() void {
-        // TODO
+    pub fn unfollow(self: *CameraWrapper) void {
+        self.camera.target = .init(self.config.targetX, self.config.targetY);
+    }
+    
+    pub fn follow(self: *CameraWrapper, transform2d: transform.Transform) void {
+        self.camera.target = .init(transform2d.x, transform2d.y);
     }
 
     pub fn zoom(self: *CameraWrapper, zoomScale: i32) void {

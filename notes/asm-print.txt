@@ -1,0 +1,5 @@
+- zig build-exe main.zig -O ReleaseFast -femit-asm
+
+- debug asm: zig build-exe main.zig -O Debug -femit-asm
+
+- 
