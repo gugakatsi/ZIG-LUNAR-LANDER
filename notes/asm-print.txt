@@ -2,4 +2,13 @@
 
 - debug asm: zig build-exe main.zig -O Debug -femit-asm
 
-- 
+- If you want to understand Zig → LLVM → ASM:
+``
+
+zig build-exe main.zig -O ReleaseFast \
+  -femit-asm \
+  -femit-llvm-ir \
+  -femit-llvm-bc
+
+``
+
