@@ -51,7 +51,12 @@ pub const SimplePhysics = struct {
 
     pub fn rectVsPoint() void {}
 
-    pub fn pointVsLine() void {}
+    //  1. Line as vector AB
+    //  2. Project point P on AB
+    //  3. Clamp projection on segment
+    //  4. measure distance from P to closest point on segmenta
+    //  5. Compare with coll radius
+    pub fn pointVsLine(self: *SimplePhysics, point: *const Coll_Shape_Points, line: *const Coll_Shape_Line) void {}
 
     pub fn applyGravity(self: *SimplePhysics, vy: *f32, dt: f32) !void {
         vy.* = self.gravityRate * dt;
