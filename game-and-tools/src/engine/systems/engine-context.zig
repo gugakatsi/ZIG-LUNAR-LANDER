@@ -5,6 +5,7 @@ const std = @import("std");
 const window = @import("./window-wrapper.zig");
 const audio = @import("./audio-renderer.zig");
 const renderer = @import("./renderer//renderer.zig");
+const debugOpts = @import("./debug/debug-options.zig");
 
 pub const Allocators = struct {
     gpa: std.mem.Allocator,
@@ -17,5 +18,5 @@ const EngineContext = struct {
     window: window.WindowWrapper,
     renderer: renderer.Renderer,
     audio: audio.AudioRenderer,
-    debugOpts: usize,
+    debugOpts: debugOpts.DebugOptions,
 };
