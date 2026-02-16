@@ -1,5 +1,5 @@
 const std = @import("std");
-const rl = @import("raylib");
+// const rl = @import("raylib");
 
 pub const InputEventType = enum {
     key_down,
@@ -8,17 +8,31 @@ pub const InputEventType = enum {
 
 pub const InputEvent = struct {
     event_type: InputEventType,
-    key: ?rl.KeyboardKey = null,
-    mouse_button: ?rl.MouseButton = null,
+    key: i32,
+    mouse_button: i32,
 };
+
+pub const InputBackend = struct {
+    isKeyPressed: *const fn (key: i32) bool,
+    isMouseButtonPressed: *const fn (button: i32) bool,
+};
+
+// pub const RaylibBackend = InputBackend {
+//     .isKeyPressed = rl.isKeyPressed,
+//     .isMouseButtonPressed = rl.isMouseButtonPressed,
+// };
 
 pub const InputManager = struct {
     allocator: std.mem.Allocator = undefined,
+    backend: InputBackend,
     inputQueue: std.ArrayList(InputEvent) = .empty,
     inputRecord: std.ArrayList(InputEvent) = .empty,
 
-    pub fn init(self: *InputManager, alloc: std.mem.Allocator) void {
+    pub fn init(self: *InputManager, alloc: std.mem.Allocator, backend: InputBackend) void {
         self.allocator = alloc;
+        self.backend = backend;
+        self.inputQueue = .empty;
+        self.inputRecord = .empty;
     }
 
     pub fn deinit(self: *InputManager) void {
@@ -33,11 +47,12 @@ pub const InputManager = struct {
         return self.inputQueue.pop();
     }
 
-    pub fn handleKeyPress(self: *InputManager, key: rl.KeyboardKey) !void {
-        if (rl.isKeyPressed(key)) {
+    pub fn handleKeyPress(self: *InputManager, key: i32) !void {
+        if (self.backend.isKeyPressed(key)) {
             const event = InputEvent{
                 .event_type = .key_down,
                 .key = key,
+                .mouse_button = -1,
             };
 
             try self.inputQueue.append(self.allocator, event);
@@ -45,11 +60,12 @@ pub const InputManager = struct {
         }
     }
 
-    pub fn handleMouse(self: *InputManager, button: rl.MouseButton) !void {
-        if (rl.isMouseButtonPressed(button)) {
+    pub fn handleMouse(self: *InputManager, button: i32) !void {
+        if (self.backend.isMouseButtonPressed(button)) {
             const event = InputEvent{
                 .event_type = .mouse_button_down,
                 .mouse_button = button,
+                .key = -1,
             };
 
             try self.inputQueue.append(self.allocator, event);
@@ -61,3 +77,83 @@ pub const InputManager = struct {
         self.inputQueue.clearRetainingCapacity();
     }
 };
+
+// TESTING
+const MockBackend = struct {
+    pub var key_pressed: bool = false;
+    pub var mouse_pressed: bool = false;
+
+    pub fn isKeyPressed(_: i32) bool {
+        return key_pressed;
+    }
+
+    pub fn isMouseButtonPressed(_: i32) bool {
+        return mouse_pressed;
+    }
+};
+
+const mock_backend = InputBackend{
+    .isKeyPressed = MockBackend.isKeyPressed,
+    .isMouseButtonPressed = MockBackend.isMouseButtonPressed,
+};
+
+test "handleKeyPress pushes event" {
+    var manager: InputManager = undefined;
+
+    manager.init(std.testing.allocator, mock_backend);
+    defer manager.deinit();
+
+    MockBackend.key_pressed = true;
+
+    try manager.handleKeyPress(32);
+
+    const event = manager.popInputEvent().?;
+
+    try std.testing.expect(event.event_type == .key_down);
+    try std.testing.expect(event.key == 32);
+}
+
+test "handleKeyPress no press no event" {
+    var manager: InputManager = undefined;
+
+    manager.init(std.testing.allocator, mock_backend);
+    defer manager.deinit();
+
+    MockBackend.key_pressed = false;
+
+    try manager.handleKeyPress(32);
+
+    try std.testing.expect(manager.popInputEvent() == null);
+}
+
+test "handleMouse pushes event" {
+    var manager: InputManager = undefined;
+
+    manager.init(std.testing.allocator, mock_backend);
+    defer manager.deinit();
+
+    MockBackend.mouse_pressed = true;
+
+    try manager.handleMouse(1);
+
+    const event = manager.popInputEvent().?;
+
+    try std.testing.expect(event.event_type == .mouse_button_down);
+    try std.testing.expect(event.mouse_button == 1);
+}
+
+test "clearFrame clears only queue" {
+    var manager: InputManager = undefined;
+
+    manager.init(std.testing.allocator, mock_backend);
+    defer manager.deinit();
+
+    MockBackend.key_pressed = true;
+
+    try manager.handleKeyPress(32);
+
+    manager.clearFrame();
+
+    try std.testing.expect(manager.inputQueue.items.len == 0);
+    try std.testing.expect(manager.inputRecord.items.len == 1);
+}
