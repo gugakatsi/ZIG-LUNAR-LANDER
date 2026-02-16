@@ -1,36 +1,47 @@
 // physics.zig
 // Gravity and collision checker for now
-const trnsfrm = @import("./renderer/transform-system.zig");
+const std = @import("std");
 
-pub const CollPoint = struct {
-    x: f32,
-    y: f32,
-};
+const trnsfrm = @import("./renderer/transform-system.zig");
+const mathHelper = @import("./math-helper.zig");
+const Vec2 = mathHelper.Vec2;
+
+pub const CollPoint = struct { coords: Vec2, w: f32 = 0, h: f32 = 0 };
 
 pub const Coll_Shape_Points = struct {
-    points: []CollPoint,
+    points: []const CollPoint,
     w: f32 = 0,
     h: f32 = 0,
+
+    pub fn update(self: *Coll_Shape_Points, offsetX: f32, offsetY: f32) void {
+        for (self.points) |*p| {
+            p.x = p.x + offsetX;
+            p.y = p.y + offsetY;
+        }
+    }
 };
 
 pub const Coll_Shape_Rectangle = struct {
-    x: f32,
-    y: f32,
+    coords: Vec2,
     w: f32,
     h: f32,
 };
 
 pub const Coll_Shape_Line = struct {
-    x1: f32,
-    y1: f32,
-    x2: f32,
-    y2: f32,
+    coords1: Vec2,
+    coords2: Vec2,
     thickness: f32 = 0,
+
+    pub fn update(self: *Coll_Shape_Line, offsetX: f32, offsetY: f32) void {
+        self.x1 = self.x1 + offsetX;
+        self.y1 = self.y1 + offsetY;
+        self.x2 = self.x2 + offsetX;
+        self.y2 = self.y2 + offsetY;
+    }
 };
 
 pub const Coll_Shape_Circle = struct {
-    x: f32,
-    y: f32,
+    coords: Vec2,
     r: f32,
 };
 
@@ -43,22 +54,116 @@ pub const SimplePhysics = struct {
         self.gravityRate = value;
     }
 
-    pub fn pointCollisionChecker(self: *SimplePhysics, col1: Coll_Shape, col2: Coll_Shape, transform: trnsfrm.Transform) void {}
+    pub fn pointCollisionChecker(col1: *const Coll_Shape, col2: *const Coll_Shape) bool {
+        if ((col1.* == .point) and (col2.* == .line)) {
+            return SimplePhysics.pointsVsLine(col1, col2);
+        }
+        return false;
+    }
 
-    pub fn aabbCollisionChecker(self: *SimplePhysics, col1: Coll_Shape, col2: Coll_Shape, transform: trnsfrm.Transform) void {}
+    // pub fn aabbCollisionChecker(self: *SimplePhysics, col1: Coll_Shape, col2: Coll_Shape, transform: trnsfrm.Transform) void {}
 
-    pub fn rectVsRect() void {}
+    // pub fn rectVsRect() void {}
 
-    pub fn rectVsPoint() void {}
+    // pub fn pointVsRect() void {}
 
     //  1. Line as vector AB
     //  2. Project point P on AB
     //  3. Clamp projection on segment
     //  4. measure distance from P to closest point on segmenta
     //  5. Compare with coll radius
-    pub fn pointVsLine(self: *SimplePhysics, point: *const Coll_Shape_Points, line: *const Coll_Shape_Line) void {}
+    pub fn pointsVsLine(points: *const Coll_Shape_Points, line: *const Coll_Shape_Line) bool {
+        for (points.points) |p| {
+            if (SimplePhysics.pointVsLine(&p, line)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    pub fn pointVsLine(point: *const CollPoint, line: *const Coll_Shape_Line) bool {
+        const px = point.coords.x;
+        const py = point.coords.y;
+        const x1 = line.coords1.x;
+        const x2 = line.coords2.x;
+        const y1 = line.coords1.y;
+        const y2 = line.coords2.y;
+        const cross = ((px - x1) * (y2 - y1) - (py - y1) * (x2 - x1));
+
+        const eps: f32 = 0.0001;
+        if (@abs(cross) > eps) return false;
+
+        const dot = (px - x1) * (x2 - x1) + (py - y1) * (y2 - y1);
+        if (dot < 0) return false;
+
+        const lenSqr = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+        if (dot > lenSqr) return false;
+
+        return true;
+    }
 
     pub fn applyGravity(self: *SimplePhysics, vy: *f32, dt: f32) !void {
         vy.* = self.gravityRate * dt;
     }
 };
+
+const MHelper: mathHelper.MathHelper = .{};
+
+test "pointVsLine detects collision on line" {
+    const line = Coll_Shape_Line{
+        .coords1 = .{ .x = 0, .y = 0 },
+        .coords2 = .{ .x = 10, .y = 0 },
+    };
+
+    const point_on_line = CollPoint{ .coords = .{ .x = 5, .y = 0 } };
+    const point_off_line = CollPoint{ .coords = .{ .x = 5, .y = 1 } };
+
+    try std.testing.expect(SimplePhysics.pointVsLine(&point_on_line, &line) == true);
+    try std.testing.expect(SimplePhysics.pointVsLine(&point_off_line, &line) == false);
+}
+
+test "pointsVsLine detects collision if any point hits line" {
+    const line = Coll_Shape_Line{
+        .coords1 = .{ .x = 0, .y = 0 },
+        .coords2 = .{ .x = 10, .y = 0 },
+    };
+
+    const points = [_]CollPoint{
+        .{ .coords = .{ .x = 1, .y = 1 } },
+        .{ .coords = .{ .x = 5, .y = 0 } },
+        .{ .coords = .{ .x = 3, .y = 2 } },
+    };
+
+    const shape = Coll_Shape_Points{ .points = &points };
+
+    try std.testing.expect(SimplePhysics.pointsVsLine(&shape, &line) == true);
+}
+
+test "pointsVsLine returns false if no points hit line" {
+    const line = Coll_Shape_Line{
+        .coords1 = .{ .x = 0, .y = 0 },
+        .coords2 = .{ .x = 10, .y = 0 },
+    };
+
+    const points: [3]CollPoint = .{
+        .{ .coords = .{ .x = 1, .y = 1 } },
+        .{ .coords = .{ .x = 5, .y = 1 } },
+        .{ .coords = .{ .x = 3, .y = 2 } },
+    };
+
+    const shape = Coll_Shape_Points{ .points = points[0..] };
+
+    try std.testing.expect(SimplePhysics.pointsVsLine(&shape, &line) == false);
+}
+
+test "applyGravity updates velocity correctly" {
+    var phys: SimplePhysics = .{};
+    phys.setGravity(9.81);
+
+    var vy: f32 = 0;
+    try phys.applyGravity(&vy, 1.0); // dt = 1 second
+    try std.testing.expect(@abs(vy - 9.81) < 0.0001);
+
+    try phys.applyGravity(&vy, 0.5); // dt = 0.5 seconds
+    try std.testing.expect(@abs(vy - 4.905) < 0.0001);
+}
