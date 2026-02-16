@@ -10,9 +10,7 @@ pub const GameScores = struct {
 
     pub fn clearScores() !void {}
 
-    pub fn saveOnDisk() {}
+    pub fn saveOnDisk() void {}
 
-    pub fn getFromDisk() {}
-
+    pub fn getFromDisk() void {}
 };
-

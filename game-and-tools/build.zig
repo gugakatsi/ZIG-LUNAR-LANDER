@@ -142,6 +142,7 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&run_mod_tests.step);
     test_step.dependOn(&run_exe_tests.step);
 
+    // RAYLIB
     const raylib_dep = b.dependency("raylib_zig", .{
         .target = target,
         .optimize = optimize,
@@ -155,12 +156,42 @@ pub fn build(b: *std.Build) void {
     exe.root_module.addImport("raylib", raylib);
     exe.root_module.addImport("raygui", raygui);
 
-    // TESTS
-    const test_exe = b.addTestExecutable("res-manager-tests", "src/engine/systems/res-manager.zig");
-    test_exe.linkLibrary(raylib_artifact);
-    test_exe.addImport("raylib", raylib);
-    test_exe.addImport("raygui", raygui);
+    // Imports for @modules
+    const engine_module = b.addModule("engine", .{
+        .root_source_file = b.path("src/engine/engine.zig"),
+        .target = target,
+    });
 
+    const game_core_module = b.addModule("game-core", .{
+        .root_source_file = b.path("src/game-core/game-core.zig"),
+        .target = target,
+    });
+
+    const centr_test_module = b.addModule("centr-tests", .{
+        .root_source_file = b.path("src/tests.zig"),
+        .target = target,
+    });
+
+    exe.root_module.addImport("engine", engine_module);
+    exe.root_module.addImport("game-core", game_core_module);
+
+    centr_test_module.addImport("engine", engine_module);
+    centr_test_module.addImport("game_core", game_core_module);
+
+    // CENTRELIZED TEST
+    const tests = b.addTest(.{ .root_module = centr_test_module, .name = "Global test file" });
+    tests.root_module.addImport("engine", engine_module);
+    tests.root_module.addImport("game_core", game_core_module);
+
+    const run_vtests = b.addRunArtifact(tests);
+    const vtest_step = b.step("vtest", "Run custom V tests");
+    vtest_step.dependOn(&run_vtests.step);
+
+    // run_vtests.addArgs(&.{ "--test-filter", "physics" });
+    // run_vtests.addArgs(&.{ "--test-filter", "physics" });
+
+    // exe.addModule("engine", engine_module);
+    // exe.addModule("game_core", game_core_module);
     // Just like flags, top level steps are also listed in the `--help` menu.
     //
     // The Zig build system is entirely implemented in userland, which means

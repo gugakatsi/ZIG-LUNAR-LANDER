@@ -10,9 +10,7 @@ pub const ShipLandingChecker = struct {
 
     pub fn init() void {}
 
-    pub fn checkLanding() {
-
-    }
+    pub fn checkLanding() {}
 
 };
 
