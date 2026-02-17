@@ -177,6 +177,9 @@ pub fn build(b: *std.Build) void {
 
     centr_test_module.addImport("engine", engine_module);
     centr_test_module.addImport("game_core", game_core_module);
+    centr_test_module.linkLibrary(raylib_artifact);
+    centr_test_module.addImport("raylib", raylib);
+    centr_test_module.addImport("raygui", raygui);
 
     // CENTRELIZED TEST
     const tests = b.addTest(.{ .root_module = centr_test_module, .name = "Global test file" });

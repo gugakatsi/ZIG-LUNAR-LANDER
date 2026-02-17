@@ -2,24 +2,28 @@
 // - single star object with dimming dependant on option
 const renderer = @import("engine");
 const RendererData = renderer.renderer.RendererData;
+const Color = renderer.color.Color;
 
-pub const starCosmeticObj = struct {
+pub const StarCosmeticObj = struct {
     x: f32,
     y: f32,
-    w: f32,
-    h: f32,
-    animating: bool,
-    animatingIndex: i16,
+    r: f32,
+    transparency: f32 = 1,
 
-    // pub fn animateForTime(time: f32) void {}
+    pub fn init() void {}
 
-    // pub fn setAnimation(enabled: bool) void {}
+    pub fn update(dt: f32) void {}
 
-    // pub fn init() void {}
-
-    // pub fn update(dt: f32) void {}
-
-    // pub fn render() []RendererData {}
+    pub fn render(self: *StarCosmeticObj) []RendererData {
+        const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = self.transparency };
+        return .{.renderer.renderer.renderer.RendererCircle{
+            .x = self.x,
+            .y = self.y,
+            .r = self.r,
+            .rotation = 0,
+            .color = color.toRl(),
+        }};
+    }
 };
 
 // Issue #0: importing from engine thing, maybe export as lib after test?
