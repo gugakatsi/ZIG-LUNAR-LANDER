@@ -8,14 +8,13 @@ pub const Tween = struct {
     end: f32,
     duration: f32,
     elapsed: f32,
+    loop: bool = false,
 
     onFinish: ?*const fn () void = null,
 
     pub fn update(self: *Tween, dt: f32) f32 {
         self.elapsed += dt;
-
-        const t = @mod(self.elapsed, self.duration) / self.duration;
-
+        const t: f32 = @mod(self.elapsed, self.duration) / self.duration;
         return mathHelper.MathHelper.lerp(self.start, self.end, t);
     }
 

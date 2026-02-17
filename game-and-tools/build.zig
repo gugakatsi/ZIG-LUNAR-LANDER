@@ -161,6 +161,8 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("src/engine/engine.zig"),
         .target = target,
     });
+    engine_module.addImport("raylib", raylib);
+    engine_module.addImport("raygui", raygui);
 
     const game_core_module = b.addModule("game-core", .{
         .root_source_file = b.path("src/game-core/game-core.zig"),

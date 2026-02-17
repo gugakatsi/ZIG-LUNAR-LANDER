@@ -6,7 +6,12 @@ pub const Color = struct {
     b: u8,
     a: u8,
 
-    pub fn toRl(self: Color) void {
-        return rl.Color(self.r, self.g, self.b, self.a);
+    pub fn toRl(self: Color) rl.Color {
+        return rl.Color{
+            .r = self.r,
+            .g = self.g,
+            .b = self.b,
+            .a = self.a,
+        };
     }
 };

@@ -5,6 +5,13 @@
 const std = @import("std");
 const rl = @import("raylib");
 
+const defaultColor = rl.Color{
+    .r = 0,
+    .g = 0,
+    .b = 0,
+    .a = 0,
+};
+
 const rendererShapes = @import("./renderer-types.zig");
 
 pub const RectType = enum { DEFAULT, LINE, GRADIENT };
@@ -20,7 +27,7 @@ pub const RendererRectangle = struct {
     rotation: f32,
     thickness: usize = 1,
     color: rl.Color,
-    color1: rl.Color,
+    color1: rl.Color = defaultColor,
 };
 
 pub const RendererCircle = struct {
@@ -29,10 +36,10 @@ pub const RendererCircle = struct {
     y: f32,
     r: f32,
     rotation: f32,
-    filled: bool,
+    filled: bool = false,
     thickness: i16 = 1,
     color: rl.Color,
-    color1: rl.Color,
+    color1: rl.Color = defaultColor,
 };
 
 pub const RendererLine = struct {
