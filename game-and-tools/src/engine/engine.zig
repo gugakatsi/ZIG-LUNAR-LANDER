@@ -3,3 +3,4 @@ pub const physics = @import("./systems/simple-physics.zig");
 pub const color = @import("./systems//color.zig");
 pub const tween = @import("./systems/tween.zig");
 pub const math = @import("./systems/math-helper.zig");
+pub const noise2D = @import("./systems//noise.zig");

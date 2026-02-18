@@ -5,6 +5,7 @@ test {
     _ = @import("./engine/systems/shared-event.zig");
     // _ = @import("./engine/systems/tween.zig");
     _ = @import("./game-core/cosmetic/star-cosmetic.zig");
+    _ = @import("./game-core/cosmetic/stars-background-animation.zig");
 }
 
 test "physics test" {

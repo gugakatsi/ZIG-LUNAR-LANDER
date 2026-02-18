@@ -31,9 +31,9 @@ pub const StarCosmeticObj = struct {
         }
     }
 
-    pub fn render(self: *StarCosmeticObj) []const RenderCircle {
+    pub fn render(self: *const StarCosmeticObj) *const RenderCircle {
         const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = self.transparency };
-        return &[_]RenderCircle{.{ .x = self.x, .y = self.y, .r = self.r, .rotation = 0, .color = color.toRl(), .filled = true }};
+        return &RenderCircle{ .x = self.x, .y = self.y, .r = self.r, .rotation = 0, .color = color.toRl(), .filled = true };
     }
 };
 
@@ -78,9 +78,9 @@ test "StarCosmeticObj render returns correct renderer data" {
     };
 
     const rendered = star.render();
-    try std.testing.expect(rendered.len == 1);
+    // try std.testing.expect(rendered.len == 1);
 
-    const r = rendered[0];
+    const r = rendered;
     try std.testing.expect(r.x == 10);
     try std.testing.expect(r.y == 20);
     try std.testing.expect(r.r == 5);
