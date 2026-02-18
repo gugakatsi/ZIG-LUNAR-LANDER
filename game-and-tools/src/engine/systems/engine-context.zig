@@ -6,6 +6,8 @@ const window = @import("./window-wrapper.zig");
 const audio = @import("./audio-renderer.zig");
 const renderer = @import("./renderer//renderer.zig");
 const debugOpts = @import("./debug/debug-options.zig");
+const sharedEvent = @import("./shared-event.zig");
+const resManager = @import("./res-manager.zig");
 
 pub const Allocators = struct {
     gpa: std.mem.Allocator,
@@ -13,10 +15,12 @@ pub const Allocators = struct {
     frame_arena: std.heap.ArenaAllocator,
 };
 
-const EngineContext = struct {
+pub const EngineContext = struct {
     allocators: Allocators,
     window: window.WindowWrapper,
     renderer: renderer.Renderer,
     audio: audio.AudioRenderer,
+    sharedEvent: sharedEvent.SharedEvent,
+    resManager: resManager.ResManager,
     debugOpts: debugOpts.DebugOptions,
 };

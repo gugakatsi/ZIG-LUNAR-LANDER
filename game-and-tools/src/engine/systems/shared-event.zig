@@ -33,6 +33,10 @@ pub const SharedEvent = struct {
         return self.currentEvents.pop();
     }
 
+    pub fn clearCurrentEvents(self: *SharedEvent) void {
+        self.currentEvents.clearRetainingCapacity();
+    }
+
     pub fn allEventsFromIndex(self: *SharedEvent, index: usize) []SharedEventItem {
         return self.allEvents.items[index..];
     }
