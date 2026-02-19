@@ -1,5 +1,14 @@
 // choose-number-label.zig
 // label with 2 arrows, for choosing number, taking number as ref or pointer it increaseas, listening inputs
+const renderer = @import("engine");
+const RendererData = renderer.renderer.RendererData;
+const RenderCircle = renderer.renderer.RendererText;
+const RendererTexture = renderer.renderer.RendererTexture;
+const Color = renderer.color.Color;
+const Tween = renderer.tween.Tween;
+
+const DimmingLabel = @import("./dimming-label.zig").DimmingLabel;
+
 pub const chooseNumberLabel = struct {
     currentNumber: i32,
     increaseBy: i8 = 100,

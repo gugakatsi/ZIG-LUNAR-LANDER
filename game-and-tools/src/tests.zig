@@ -7,6 +7,7 @@ test {
     _ = @import("./game-core/cosmetic/star-cosmetic.zig");
     _ = @import("./game-core/cosmetic/stars-background-animation.zig");
     _ = @import("./game-core/events/events-processor.zig");
+    _ = @import("./game-core/game-gui/dimming-label.zig");
 }
 
 test "physics test" {

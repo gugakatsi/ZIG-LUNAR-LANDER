@@ -5,6 +5,8 @@ pub const DebugOptions = struct {
     collisionOverlays: bool = false,
     frameByFrameLoop: bool = false,
     disableAudio: bool = false,
+    disableFont: bool = false,
+    disableImage: bool = false,
 
     pub fn setAudioEnabled(self: *DebugOptions, enabled: bool) void {
         self.disableAudio = enabled;

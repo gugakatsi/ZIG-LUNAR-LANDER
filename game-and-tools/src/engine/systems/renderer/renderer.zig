@@ -56,7 +56,7 @@ pub const RendererText = struct {
     text: []const u8,
     x: f32,
     y: f32,
-    font: usize,
+    font: ?rl.Font = null,
     fontSize: f32,
     rotation: f32,
     thickness: i16 = 1,

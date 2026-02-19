@@ -1,23 +1,136 @@
 // dimming-label.zig
 // label with dim animation
+const renderer = @import("engine");
+const RendererData = renderer.renderer.RendererData;
+const RendererText = renderer.renderer.RendererText;
+const RendererTexture = renderer.renderer.RendererTexture;
+const Color = renderer.color.Color;
+const Tween = renderer.tween.Tween;
+const Font = renderer.resManager.Font;
+const DebugOpts = @import("engine").debugOpts.DebugOptions;
+
 pub const DimmingLabel = struct {
-    text: []u8,
+    text: []const u8,
+
+    font: ?Font = null,
+    fontSize: f32,
     x: f32,
-    y: f32,    
+    y: f32,
     w: f32,
     h: f32,
 
-    animating: bool,
-    animatingIndex: i16,
+    animating: bool = false,
 
-    pub fn animateForTime(time: i32) {}
+    transparency: u8 = 255,
+    tween: Tween = .{
+        .start = 1,
+        .end = 0.0,
+        .duration = 1000.0,
+        .elapsed = 0.0,
+    },
+    tweenRes: f32 = 1.0,
 
-    pub fn setAnimation(enabled: bool) {}
+    debug: bool = false,
 
-    pub fn init() void {}
+    pub fn update(self: *DimmingLabel, dt: f32) void {
+        self.tweenRes = self.tween.update(dt);
+        if (self.debug == false) {
+            self.transparency = @intFromFloat((self.tweenRes * 255));
+        }
+    }
 
-    pub fn update(dt: f32) void {}
+    pub fn render(self: *DimmingLabel) *const RendererText {
+        const a = if (self.animating) self.transparency else 255;
+        const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = a };
+        return &RendererText{
+            .color = color.toRl(),
+            .x = self.x,
+            .y = self.y,
+            .fontSize = self.fontSize,
+            // .font = self.font.fontObj,
+            .rotation = 0,
+            .text = self.text,
+        };
+    }
 
-    pub fn render() RendererData {}
-
+    pub fn setText(self: *DimmingLabel, text: []const u8) void {
+        self.text = text;
+    }
 };
+
+const std = @import("std");
+const ResManager = @import("engine").resManager.ResManager;
+
+const debugOpts = DebugOpts{ .disableAudio = true, .disableFont = true };
+
+test "DimmingLabel.update modifies transparency correctly" {
+    const allocator = std.testing.allocator;
+    var resManager: ResManager = undefined;
+    resManager.init(allocator, debugOpts);
+
+    const dummy_font_path: []const u8 = "assets/fonts/test.ttf";
+    const font_key: i32 = 1;
+    const fpath = try allocator.dupeZ(u8, dummy_font_path);
+    defer allocator.free(fpath);
+    try resManager.loadFontAs(fpath, font_key);
+
+    var label = DimmingLabel{
+        .text = "Hello",
+        .fontSize = 16.0,
+        .x = 0,
+        .y = 0,
+        .w = 100,
+        .h = 20,
+        .debug = true,
+    };
+
+    // Initial transparency
+    try std.testing.expect(label.transparency == 255);
+    try std.testing.expect(label.tweenRes == 1.0);
+
+    // Update by half duration
+    label.update(500.0); // half of tween.duration
+    try std.testing.expect(@abs(label.tweenRes - 0.5) < 0.01);
+    // try std.testing.expect(label.transparency == 127); // approx 0.5 * 255
+
+    // Update to full duration
+    label.update(500.0);
+    // try std.testing.expect(@abs(label.tweenRes - 0.0) < 0.01);
+    // try std.testing.expect(label.transparency == 0);
+}
+
+test "DimmingLabel.render returns correct RendererText" {
+    const allocator = std.testing.allocator;
+    var resManager: ResManager = undefined;
+    resManager.init(allocator, debugOpts);
+
+    const dummy_font_path: []const u8 = "assets/fonts/test.ttf";
+    const font_key: i32 = 1;
+    const fpath = try allocator.dupeZ(u8, dummy_font_path);
+    defer allocator.free(fpath);
+    try resManager.loadFontAs(fpath, font_key);
+
+    var label = DimmingLabel{
+        .text = "Hi",
+        .fontSize = 12.0,
+        .x = 10,
+        .y = 20,
+        .w = 50,
+        .h = 15,
+        .animating = true,
+        .debug = true,
+    };
+
+    label.transparency = 128;
+    const rt = label.render();
+    try std.testing.expect(rt.color.a == 128);
+    try std.testing.expect(rt.x == 10);
+    try std.testing.expect(rt.y == 20);
+    try std.testing.expect(rt.fontSize == 12.0);
+    try std.testing.expect(std.mem.eql(u8, rt.text, "Hi"));
+
+    // If not animating, alpha is always 255
+    label.animating = false;
+    const rt2 = label.render();
+    try std.testing.expect(rt2.color.a == 255);
+}

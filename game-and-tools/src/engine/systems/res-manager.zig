@@ -66,7 +66,7 @@ pub const ResManager = struct {
     }
 
     pub fn loadFontAs(self: *ResManager, from: [:0]const u8, as: i32) !void {
-        if (self.debugOpts.disableAudio) {
+        if (self.debugOpts.disableFont) {
             return;
         }
         const font: rl.Font = try rl.loadFont(from);
@@ -90,7 +90,7 @@ pub const ResManager = struct {
     // pub fn loadImageFiles(imageFiles: []u8) !void {}
 
     pub fn loadImagefileAs(self: *ResManager, from: [:0]const u8, as: i32) !void {
-        if (self.debugOpts.disableAudio) {
+        if (self.debugOpts.disableImage) {
             return;
         }
         const image: rl.Image = try rl.loadImage(from);
