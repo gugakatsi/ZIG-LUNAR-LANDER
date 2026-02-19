@@ -7,7 +7,7 @@
 
 // MISSING: 1. follow 
 const rl = @import("raylib");
-const transform = @import("./renderer//transform-system.zig");
+const transform = @import("./renderer/transform-system.zig");
 
 pub const CameraConfig = struct {
     targetX: f32,

@@ -16,11 +16,11 @@ pub const Allocators = struct {
 };
 
 pub const EngineContext = struct {
-    allocators: Allocators,
-    window: window.WindowWrapper,
-    renderer: renderer.Renderer,
-    audio: audio.AudioRenderer,
-    sharedEvent: sharedEvent.SharedEvent,
-    resManager: resManager.ResManager,
-    debugOpts: debugOpts.DebugOptions,
+    allocators: Allocators = undefined,
+    window: window.WindowWrapper = undefined,
+    renderer: renderer.Renderer = undefined,
+    audio: *audio.AudioRenderer,
+    sharedEvent: *sharedEvent.SharedEvent,
+    resManager: *resManager.ResManager,
+    debugOpts: debugOpts.DebugOptions = undefined,
 };

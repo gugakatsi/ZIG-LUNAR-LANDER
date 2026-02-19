@@ -5,3 +5,7 @@ pub const ENGINE_RENDERER_ERRORS = error{
 pub const ENGINE_SM_ERRORS = error{
     INVALID_STATE_MACHINE_TRANSITION,
 };
+
+pub const ENGINE_AUDIO_ERRORS = error{
+    SOUND_NOT_FOUND,
+};

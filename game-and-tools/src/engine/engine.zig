@@ -6,3 +6,6 @@ pub const math = @import("./systems/math-helper.zig");
 pub const noise2D = @import("./systems//noise.zig");
 pub const engineContext = @import("./systems/engine-context.zig");
 pub const sharedEvent = @import("./systems/shared-event.zig");
+pub const audioRenderer = @import("./systems/audio-renderer.zig");
+pub const resManager = @import("./systems/res-manager.zig");
+pub const debugOpts = @import("./systems/debug/debug-options.zig");

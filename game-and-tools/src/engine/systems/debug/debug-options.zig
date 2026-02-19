@@ -4,6 +4,11 @@ pub const DebugOptions = struct {
     freezePhysics: bool = false,
     collisionOverlays: bool = false,
     frameByFrameLoop: bool = false,
+    disableAudio: bool = false,
+
+    pub fn setAudioEnabled(self: *DebugOptions, enabled: bool) void {
+        self.disableAudio = enabled;
+    }
 
     pub fn setFreezePhysics(self: *DebugOptions, enabled: bool) void {
         self.freezePhysics = enabled;
