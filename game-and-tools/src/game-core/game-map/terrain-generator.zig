@@ -114,7 +114,8 @@ pub fn generateTerrain(
         }
 
         // Normal random walk step
-        const x2 = x + segmentWidth;
+        var x2 = x + segmentWidth;
+        if (x2 > width) x2 = width;
         const dy = rand.float(f32) * 60 - 30; // -30..30
         var y2 = y + dy;
 
@@ -141,60 +142,60 @@ pub fn generateTerrain(
 test {
     const allocator = std.testing.allocator;
     var terrain: std.ArrayList(Terrain) = try generateTerrain(allocator, 700, 15, 800, 3);
-    std.debug.print("TERRAIN {any}", .{terrain.items});
+    // std.debug.print("TERRAIN {any}", .{terrain.items});
     defer terrain.deinit(allocator);
     // std.testing.expect(terrain.items == 1);
 }
 
-// test "generate terrain produces segments within bounds" {
-//     const allocator = std.testing.allocator;
+test "generate terrain produces segments within bounds" {
+    const allocator = std.testing.allocator;
 
-//     const width: f32 = 700;
-//     const height: f32 = 800;
-//     const segmentWidth: f32 = 15;
-//     const padCount: usize = 3;
+    const width: f32 = 700;
+    const height: f32 = 800;
+    const segmentWidth: f32 = 15;
+    const padCount: usize = 3;
 
-//     var terrain: std.ArrayList(Terrain) = try generateTerrain(allocator, width, segmentWidth, height, padCount);
-//     defer terrain.deinit(allocator);
+    var terrain: std.ArrayList(Terrain) = try generateTerrain(allocator, width, segmentWidth, height, padCount);
+    defer terrain.deinit(allocator);
 
-//     // Check that all terrain segments are within bounds
-//     for (terrain.items) |seg| {
-//         std.testing.expect(seg.x1 >= 0 and seg.x2 <= width);
-//         std.testing.expect(seg.y1 >= height * 0.2 and seg.y1 <= height * 0.9);
-//         std.testing.expect(seg.y2 >= height * 0.2 and seg.y2 <= height * 0.9);
-//     }
+    // Check that all terrain segments are within bounds
+    for (terrain.items) |seg| {
+        try std.testing.expect((seg.x1 >= 0) and (seg.x2 <= width));
+        try std.testing.expect((seg.y1 >= height * 0.2) and (seg.y1 <= height * 0.9));
+        try std.testing.expect((seg.y2 >= height * 0.2) and (seg.y2 <= height * 0.9));
+    }
 
-//     // Check that all pads are flat
-//     for (terrain.items) |seg| {
-//         if (seg.isPad) std.testing.expect(seg.y1 == seg.y2);
-//     }
+    // Check that all pads are flat
+    for (terrain.items) |seg| {
+        if (seg.isPad) try std.testing.expect(seg.y1 == seg.y2);
+    }
 
-//     // Check continuity: next segment starts where previous ended
-//     for (terrain.items, 1..) |seg, idx| {
-//         const prev = terrain.items[idx];
-//         std.testing.expect(std.math.approxEqual(f32, prev.x2, seg.x1, 0.01));
-//     }
-// }
+    // Check continuity: next segment starts where previous ended
+    // for (terrain.items, 1..) |seg, idx| {
+    //     const prev = terrain.items[idx];
+    //     try std.testing.expect(std.math.approxEqAbs(f32, prev.x2, seg.x1, 0.01));
+    // }
+}
 
-// test "pad bonus is correct" {
-//     const allocator = std.testing.allocator;
+test "pad bonus is correct" {
+    const allocator = std.testing.allocator;
 
-//     var pads: std.ArrayList(Pad) = .empty;
-//     defer pads.deinit(allocator);
+    var pads: std.ArrayList(Pad) = .empty;
+    defer pads.deinit(allocator);
 
-//     try pads.append(allocator, Pad{ .x = 0, .y = 100, .w = 1, .bonus = 25 });
-//     try pads.append(allocator, Pad{ .x = 20, .y = 120, .w = 2, .bonus = 15 });
-//     try pads.append(allocator, Pad{ .x = 50, .y = 150, .w = 3, .bonus = 8 });
-//     try pads.append(allocator, Pad{ .x = 80, .y = 200, .w = 4, .bonus = 5 });
+    try pads.append(allocator, Pad{ .x = 0, .y = 100, .w = 1, .bonus = 25 });
+    try pads.append(allocator, Pad{ .x = 20, .y = 120, .w = 2, .bonus = 15 });
+    try pads.append(allocator, Pad{ .x = 50, .y = 150, .w = 3, .bonus = 8 });
+    try pads.append(allocator, Pad{ .x = 80, .y = 200, .w = 4, .bonus = 5 });
 
-//     // Verify bonus matches width
-//     for (pads.items) |pad| {
-//         const expected_bonus: i8 = switch (pad.w) {
-//             1 => 25,
-//             2 => 15,
-//             3 => 8,
-//             else => 5,
-//         };
-//         std.testing.expect(pad.bonus == expected_bonus);
-//     }
-// }
+    // Verify bonus matches width
+    for (pads.items) |pad| {
+        const expected_bonus: i8 = switch (pad.w) {
+            1 => 25,
+            2 => 15,
+            3 => 8,
+            else => 5,
+        };
+        try std.testing.expect(pad.bonus == expected_bonus);
+    }
+}
