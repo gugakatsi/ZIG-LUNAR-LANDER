@@ -2,23 +2,62 @@
 // taks generated terrain data and displays it, given offset, exposes pads n stuff
 const terrainGenerator = @import("./terrain-generator.zig");
 
+const renderer = @import("engine");
+const Transform = renderer.transform.Transform;
+const RendererData = renderer.renderer.RendererData;
+const RendererText = renderer.renderer.RendererText;
+const RendererLine = renderer.renderer.RendererLine;
+
+const MathHelper = renderer.math.MathHelper;
+
+const Color = renderer.color.Color;
+const Tween = renderer.tween.Tween;
+const Font = renderer.resManager.Font;
+const DebugOpts = @import("engine").debugOpts.DebugOptions;
+
+const EngineContext = @import("engine").engineContext.EngineContext;
+
 pub const TerrainView = struct {
     terrain: terrainGenerator.Terrain,
-    x: f32,
-    y: f32,
     w: f32,
     h: f32,
+    thickness: f32,
+    color: Color,
 
-    pub fn animateForTime(time: i32) {}
+    transparency: u8 = 255,
+    tween: Tween = .{
+        .start = 1,
+        .end = 0.0,
+        .duration = 1000.0,
+        .elapsed = 0.0,
+    },
+    tweenRes: f32 = 1.0,
 
-    pub fn setAnimation(enabled: bool) {}
+    animating: bool = false,
+    debug: bool = false,
 
-    pub fn init(terrain: terrainGenerator.Terrain) void {}
+    pub fn init() void {}
 
-    pub fn update(dt: f32) void {}
+    pub fn update(self: *TerrainView, dt: f32) void {
+        self.tweenRes = MathHelper.clamp(self.tween.update(dt), 0.0, 1.0);
+        if (self.debug == false) {
+            self.transparency = @intFromFloat((self.tweenRes * 255));
+        }
+    }
 
-    pub fn render() []RendererData {}
-
+    pub fn render(self: *TerrainView) RendererLine {
+        const a = if (self.animating) self.transparency else 255;
+        const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = a }; // TODO color or thickness different when isPad + DimmingLabel indicxating 2x or
+        return RendererLine{
+            .x1 = self.terrain.x1,
+            .y1 = self.terrain.y1,
+            .x2 = self.terrain.x1,
+            .y2 = self.terrain.y1,
+            .thickness = self.thickness,
+            .color = color.toRl(),
+            .rotation = self.transform.rotation,
+        };
+    }
 };
 
 // displays terrain view according to data (isPad , positions )

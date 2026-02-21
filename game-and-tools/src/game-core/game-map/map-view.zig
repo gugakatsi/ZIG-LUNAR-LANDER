@@ -8,18 +8,15 @@ pub const MapView = struct {
 
     chunks: []u8,
 
-    pub fn animateForTime(time: i32) {}
+    animating: bool = false,
 
-    pub fn setAnimation(enabled: bool) {}
-
-    pub fn setChunks(chunks: []u8) {}
+    pub fn setChunks(chunks: []u8) void {}
 
     pub fn init(x: f32, y: f32, w: f32, h: f32) void {}
 
     pub fn update(x: f32, y: f32, dt: f32) void {}
 
     pub fn render() []RendererData {}
-
 };
 
 // 1. take terrain generator data as input , updateable
