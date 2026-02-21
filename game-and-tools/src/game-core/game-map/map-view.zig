@@ -19,26 +19,87 @@ const EngineContext = @import("engine").engineContext.EngineContext;
 
 const TerrainChunk = @import("./terrain-chunk.zig").TerrainChunk;
 
+pub const AREAS = enum {
+    SAFE,
+    LEFT_EDGE,
+    RIGHT_EDGE,
+};
+
 pub const MapView = struct {
     x: f32,
     y: f32,
     w: f32,
     h: f32,
 
-    chunks: []u8,
+    allocator: std.mem.Allocator,
+    chunks: std.ArrayList(TerrainChunk),
 
     animating: bool = false,
 
-    pub fn setChunks(chunks: []u8) void {}
+    pub fn init(self: *MapView, allocator: std.mem.Allocator) void {
+        self.allocator = allocator;
+        self.chunks = .empty;
 
-    pub fn init(x: f32, y: f32, w: f32, h: f32) void {}
+        self.chunks.append(allocator, TerrainChunk{
+            .allocator = allocator,
+            .x = self.x - self.w,
+            .y = self.y,
+            .h = self.h,
+            .w = self.w,
+            .padCount = 4,
+        });
+        self.chunks.append(allocator, TerrainChunk{
+            .allocator = allocator,
+            .x = self.x,
+            .y = self.y,
+            .h = self.h,
+            .w = self.w,
+            .padCount = 4,
+        });
+        self.chunks.append(allocator, TerrainChunk{
+            .allocator = allocator,
+            .x = self.x + self.w,
+            .y = self.y,
+            .h = self.h,
+            .w = self.w,
+            .padCount = 4,
+        });
+    }
 
-    pub fn update(x: f32, y: f32, dt: f32) void {}
+    pub fn isChunkInViewPort(self: *MapView, chunk: *TerrainChunk) bool {
+        if ((chunk.x >= (self.x - 50)) or ((chunk.x + chunk.w) < (self.x + self.w))) {
+            return true;
+        }
+        return false;
+    }
 
-    pub fn render() []RendererData {}
+    pub fn trackViewPort(self: *MapView, x: f32) bool {
+        _ = self;
+        _ = x;
+    }
+
+    pub fn getObjectMapIndex(self: *MapView, x: f32) usize {
+        // if () {
+
+        // }
+        _ = self;
+        _ = x;
+        return 0;
+    }
+
+    pub fn getObjectMapArea(self: *MapView, x: f32) AREAS {}
+
+    pub fn update(self: *MapView, x: f32, dir: i8, dt: f32) void {
+        _ = dt;
+        const objectEdge = self.getObjectMapArea(x);
+        if (objectEdge == AREAS.LEFT_EDGE) {} else if (objectEdge == AREAS.RIGHT_EDGE) {}
+
+        // 1. Check if player is on one of the edges
+        // 2. if yes update positions
+        // 3. iterate see if current visible chunks any of them are out of range -> if yes mark as not render
+    }
+
+    pub fn render() []RendererData {
+        // render all visible chunks
+    }
 };
-
-// 1. take terrain generator data as input , updateable
-// 2. spread in 3 chunks (or X chunks)
-// 3. update positions of chunks ( display ) accrdng to given object's x (player)
-// 4. Imperative api for settings/adding chunks

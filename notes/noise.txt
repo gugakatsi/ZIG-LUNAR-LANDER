@@ -1,0 +1,13 @@
+Algorithm:
+
+Overall:: Grid with 4 points (corners)
+    - Assigned random random gradient vector (small arrow pointing in a random dir)
+    - for any point inside square -> we interpolate the influence of the gradients at the corners ??
+
+1. Grid Selection: Find cell your point is inside!!! (	Example: (0.3, 0.7) is inside the bottom-left square with corners (0,0),(1,0),(0,1),(1,1)  )
+2. Dot products: 
+    - for each corner compute dot product -> of it's gradient vector with the vector from the corner to the point
+    - This measures how aligned the corner’s gradient is with the point’s offset.
+3. interpolation:
+    - Interpolate these four dot products using a smooth function (like fade curve 6t^5 - 15t^4 + 10t^3) to get the final noise value.
+    - This ensures smooth transitions across cells.
