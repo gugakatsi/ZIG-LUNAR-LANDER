@@ -40,6 +40,14 @@ pub const InputManager = struct {
         self.inputRecord.deinit(self.allocator);
     }
 
+    pub fn isKeyPressed(self: *InputManager, key: i32) bool {
+        return self.backend.isKeyPressed(key);
+    }
+
+    pub fn isMouseButtonPressed(self: *InputManager, button: i32) bool {
+        return self.backend.isMouseButtonPressed(button);
+    }
+
     pub fn popInputEvent(self: *InputManager) ?InputEvent {
         if (self.inputQueue.items.len == 0)
             return null;

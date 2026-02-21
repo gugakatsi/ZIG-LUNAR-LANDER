@@ -1,4 +1,5 @@
 pub const renderer = @import("./systems/renderer/renderer.zig");
+pub const transform = @import("./systems/renderer/transform-system.zig");
 pub const physics = @import("./systems/simple-physics.zig");
 pub const color = @import("./systems//color.zig");
 pub const tween = @import("./systems/tween.zig");
@@ -9,3 +10,4 @@ pub const sharedEvent = @import("./systems/shared-event.zig");
 pub const audioRenderer = @import("./systems/audio-renderer.zig");
 pub const resManager = @import("./systems/res-manager.zig");
 pub const debugOpts = @import("./systems/debug/debug-options.zig");
+pub const inputManager = @import("./systems/input-manager.zig");

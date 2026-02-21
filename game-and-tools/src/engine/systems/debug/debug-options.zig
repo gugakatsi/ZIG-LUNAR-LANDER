@@ -7,6 +7,8 @@ pub const DebugOptions = struct {
     disableAudio: bool = false,
     disableFont: bool = false,
     disableImage: bool = false,
+    disableInputs: bool = false,
+    disableInputBuffering: bool = false,
 
     pub fn setAudioEnabled(self: *DebugOptions, enabled: bool) void {
         self.disableAudio = enabled;

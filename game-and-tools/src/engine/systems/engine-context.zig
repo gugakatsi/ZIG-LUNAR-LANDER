@@ -4,10 +4,11 @@
 const std = @import("std");
 const window = @import("./window-wrapper.zig");
 const audio = @import("./audio-renderer.zig");
-const renderer = @import("./renderer//renderer.zig");
+const renderer = @import("./renderer/renderer.zig");
 const debugOpts = @import("./debug/debug-options.zig");
 const sharedEvent = @import("./shared-event.zig");
 const resManager = @import("./res-manager.zig");
+const inputManager = @import("./input-manager.zig");
 
 pub const Allocators = struct {
     gpa: std.mem.Allocator,
@@ -22,5 +23,6 @@ pub const EngineContext = struct {
     audio: *audio.AudioRenderer,
     sharedEvent: *sharedEvent.SharedEvent,
     resManager: *resManager.ResManager,
+    inputManager: *inputManager.InputManager,
     debugOpts: debugOpts.DebugOptions = undefined,
 };

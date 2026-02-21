@@ -1,28 +1,56 @@
 // ingame-icon-label.zig
 // label with image icon on the left
-const icons = @import("./icons.zig");
+const renderer = @import("engine");
+const Transform = renderer.transform.Transform;
+const RendererData = renderer.renderer.RendererData;
+const RendererText = renderer.renderer.RendererText;
+const RendererTexture = renderer.renderer.RendererTexture;
+
+const Color = renderer.color.Color;
+const Tween = renderer.tween.Tween;
+const Font = renderer.resManager.Font;
+const DebugOpts = @import("engine").debugOpts.DebugOptions;
+
+const InGameIcon = @import("./ingame-icon-label.zig");
+const DimmingLabel = @import("./dimming-label.zig");
 
 pub const InGameIconLabel = struct {
-    text: []u8,
-    iconRes: icons.InGameIcons,
-    x: f32,
-    y: f32,    
+    transform: Transform,
     w: f32,
     h: f32,
 
-    icon: RenderIcon {},
+    title: []const u8,
+    text: DimmingLabel = undefined,
+    icon: InGameIcon = undefined,
 
     animating: bool,
-    animatingIndex: i16,
 
-    pub fn animateForTime(time: i32) {}
+    pub fn init(self: *InGameIconLabel) void {
+        self.icon = .{ .transform = Transform{
+            .x = self.transform.x,
+            .y = self.transform.y,
+        }, .w = self.w - 8, .h = self.h - 8, .color = Color{}, .animating = self.animating };
+        self.text = DimmingLabel{
+            .text = self.title,
+            .fontSize = 12.0,
+            .x = self.transform.x + 16,
+            .y = self.transform.y,
+            .w = 50,
+            .h = 15,
+            .animating = self.animating,
+            .debug = false,
+        };
+    }
 
-    pub fn setAnimation(enabled: bool) {}
+    pub fn update(dt: f32) void {
+        _ = dt;
+    }
 
-    pub fn init() void {}
-
-    pub fn update(dt: f32) void {}
-
-    pub fn render() RendererData {}
-
+    pub fn render(self: *InGameIconLabel) []*const RendererData {
+        const icon = RendererData{
+            .texture = self.icon.render(),
+        };
+        const label = RendererData{ .text = self.text.render() };
+        return &[_]RendererData{ icon, label };
+    }
 };
