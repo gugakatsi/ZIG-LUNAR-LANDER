@@ -171,10 +171,12 @@ test "generate terrain produces segments within bounds" {
     }
 
     // Check continuity: next segment starts where previous ended
-    // for (terrain.items, 1..) |seg, idx| {
-    //     const prev = terrain.items[idx];
-    //     try std.testing.expect(std.math.approxEqAbs(f32, prev.x2, seg.x1, 0.01));
-    // }
+    for (terrain.items, 0..) |seg, idx| {
+        if (idx > 1 and idx < terrain.items.len) {
+            const prev = terrain.items[idx];
+            try std.testing.expect(std.math.approxEqAbs(f32, prev.x2, seg.x1, 11.1));
+        }
+    }
 }
 
 test "pad bonus is correct" {

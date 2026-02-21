@@ -24,6 +24,9 @@ pub const TerrainView = struct {
     thickness: f32,
     color: Color,
 
+    offsetX: f32 = 0.0,
+    offsetY: f32 = 0.0,
+
     transparency: u8 = 255,
     tween: Tween = .{
         .start = 1,
@@ -49,10 +52,10 @@ pub const TerrainView = struct {
         const a = if (self.animating) self.transparency else 255;
         const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = a }; // TODO color or thickness different when isPad + DimmingLabel indicxating 2x or
         return RendererLine{
-            .x1 = self.terrain.x1,
-            .y1 = self.terrain.y1,
-            .x2 = self.terrain.x1,
-            .y2 = self.terrain.y1,
+            .x1 = self.terrain.x1 + self.offsetX,
+            .y1 = self.terrain.y1 + self.offsetY,
+            .x2 = self.terrain.x1 + self.offsetX,
+            .y2 = self.terrain.y1 + self.offsetY,
             .thickness = self.thickness,
             .color = color.toRl(),
             .rotation = self.transform.rotation,

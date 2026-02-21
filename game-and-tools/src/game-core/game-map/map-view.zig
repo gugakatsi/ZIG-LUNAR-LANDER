@@ -1,5 +1,24 @@
 // map-view.zig
 // scroll-view, takes player position and updates given terrain-view accordingly
+const std = @import("std");
+
+const renderer = @import("engine");
+const Transform = renderer.transform.Transform;
+const RendererData = renderer.renderer.RendererData;
+const RendererText = renderer.renderer.RendererText;
+const RendererLine = renderer.renderer.RendererLine;
+
+const MathHelper = renderer.math.MathHelper;
+
+const Color = renderer.color.Color;
+const Tween = renderer.tween.Tween;
+const Font = renderer.resManager.Font;
+const DebugOpts = @import("engine").debugOpts.DebugOptions;
+
+const EngineContext = @import("engine").engineContext.EngineContext;
+
+const TerrainChunk = @import("./terrain-chunk.zig").TerrainChunk;
+
 pub const MapView = struct {
     x: f32,
     y: f32,
