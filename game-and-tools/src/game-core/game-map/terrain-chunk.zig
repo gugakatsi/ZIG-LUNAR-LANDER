@@ -25,6 +25,8 @@ const TerrainGenerator = @import("./terrain-generator.zig");
 pub const TerrainChunk = struct {
     allocator: std.mem.Allocator,
 
+    visible: bool = true,
+
     x: f32,
     y: f32,
     w: f32,
