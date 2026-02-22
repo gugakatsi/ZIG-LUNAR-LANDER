@@ -10,7 +10,8 @@ test {
     // _ = @import("./game-core/game-gui/dimming-label.zig");
 
     // Terrain
-    _ = @import("./game-core/game-map/terrain-generator.zig");
+    // _ = @import("./game-core/game-map/terrain-generator.zig");
+    _ = @import("./game-core/game-objs/Ship/ship-engine.zig");
 }
 
 test "physics test" {
