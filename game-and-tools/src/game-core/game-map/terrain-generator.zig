@@ -139,10 +139,20 @@ pub fn generateTerrain(
     return terrain;
 }
 
+// For chunks left, right etc... It's sorted by X for collision optimization
+pub fn applyOffsets(data: *std.ArrayList(Terrain), dx: f32, dy: f32) void {
+    for (data.items) |*t| {
+        t.x1 += dx;
+        t.y1 += dy;
+        t.x2 += dx;
+        t.y2 += dy;
+    }
+}
+
 test {
     const allocator = std.testing.allocator;
     var terrain: std.ArrayList(Terrain) = try generateTerrain(allocator, 700, 15, 800, 3);
-    // std.debug.print("TERRAIN {any}", .{terrain.items});
+    std.debug.print("TERRAIN {any}", .{terrain.items});
     defer terrain.deinit(allocator);
     // std.testing.expect(terrain.items == 1);
 }
