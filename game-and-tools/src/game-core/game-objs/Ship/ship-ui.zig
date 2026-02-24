@@ -11,9 +11,9 @@ pub const ShipUi = struct {
 
     chunks: []u8,
 
-    pub fn animateForTime(time: i32) {}
+    pub fn animateForTime(time: i32) void {}
 
-    pub fn setAnimation(enabled: bool) {}
+    pub fn setAnimation(enabled: bool) void {}
 
     pub fn init(x: f32, y: f32, w: f32, h: f32) void {} // pointer to Ship (includes engine etc...)
 

@@ -1,5 +1,6 @@
 New:
 3. Render buffering issue
+4. TerrainGenerator connecting different Chunk issue
 
 InProgress:
 1. @import issues

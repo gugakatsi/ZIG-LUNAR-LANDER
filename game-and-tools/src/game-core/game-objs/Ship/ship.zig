@@ -1,5 +1,7 @@
 // ship.zig
-// ship object, exposes ship struct, binds ship-engine, renders related structures of ship (gives render stuff) overall binds ship struct
+// ship object, exposes ship struct, binds ship-engine, renders related structures of ship (gives render stuff) overall binds ship struc
+const std = @import("std");
+
 const renderer = @import("engine");
 const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
@@ -20,11 +22,10 @@ const InputManager = renderer.inputManager.InputManager;
 const ShipEngine = @import("./ship-engine.zig").ShipEngine;
 
 pub const Ship = struct {
-    x: f32,
-    y: f32,
+    transform: Transform,
+
     w: f32, // 106
     h: f32, // 200
-    rotation: f32,
 
     colliderObject: SimplePhysics.Coll_Shape_Points, // from engine
     shipEngine: ShipEngine,
@@ -40,6 +41,7 @@ pub const Ship = struct {
 
     pub fn init(self: *Ship) void {
         self.initBody();
+        self.initCollisionPoints();
         self.shipEngine.init(self.x, self.y);
     }
 
@@ -49,35 +51,142 @@ pub const Ship = struct {
         self.syncShipAndEngine();
     }
 
+    pub fn rotate(px: f32, py: f32, cosA: f32, sinA: f32) struct { x: f32, y: f32 } {
+        return .{
+            .x = px * cosA - py * sinA,
+            .y = px * sinA + py * cosA,
+        };
+    }
+
     pub fn render(self: *Ship, dt: f32) void {
-        // Put each part of the body in render buffer
-        _ = self;
         _ = dt;
+
+        const rad = std.math.degreesToRadians(self.transform.rotation);
+        const cosA = std.math.cos(rad);
+        const sinA = std.math.sin(rad);
+
+        const worldX = self.transform.position.x;
+        const worldY = self.transform.position.y;
+
+        // ========================
+        // Body (circle)
+        // ========================
+
+        const bodyRot = rotate(self.body.circle.x, self.body.circle.y, cosA, sinA);
+
+        var bodyRender = self.body;
+        bodyRender.circle.x = worldX + bodyRot.x;
+        bodyRender.circle.y = worldY + bodyRot.y;
+        bodyRender.circle.rotation = self.transform.rotation;
+
+        EngineContext.pushRender(bodyRender);
+
+        // ========================
+        // Connector (rectangle)
+        // ========================
+
+        const rectRot = rotate(self.bodyConnector.rectangle.x, self.bodyConnector.rectangle.y, cosA, sinA);
+
+        var rectRender = self.bodyConnector;
+        rectRender.rectangle.x = worldX + rectRot.x;
+        rectRender.rectangle.y = worldY + rectRot.y;
+        rectRender.rectangle.rotation = self.transform.rotation;
+
+        EngineContext.pushRender(rectRender);
+
+        // ========================
+        // Leg 1 (line)
+        // ========================
+
+        const l1p1 = rotate(self.leg1.line.x1, self.leg1.line.y1, cosA, sinA);
+        const l1p2 = rotate(self.leg1.line.x2, self.leg1.line.y2, cosA, sinA);
+
+        var leg1Render = self.leg1;
+        leg1Render.line.x1 = worldX + l1p1.x;
+        leg1Render.line.y1 = worldY + l1p1.y;
+        leg1Render.line.x2 = worldX + l1p2.x;
+        leg1Render.line.y2 = worldY + l1p2.y;
+
+        EngineContext.pushRender(leg1Render);
+
+        // ========================
+        // Leg 2 (line)
+        // ========================
+
+        const l2p1 = rotate(self.leg2.line.x1, self.leg2.line.y1, cosA, sinA);
+        const l2p2 = rotate(self.leg2.line.x2, self.leg2.line.y2, cosA, sinA);
+
+        var leg2Render = self.leg2;
+        leg2Render.line.x1 = worldX + l2p1.x;
+        leg2Render.line.y1 = worldY + l2p1.y;
+        leg2Render.line.x2 = worldX + l2p2.x;
+        leg2Render.line.y2 = worldY + l2p2.y;
+
+        EngineContext.pushRender(leg2Render);
     }
 
     // internals
+    pub fn updateCollisionPoints(self: *Ship) void {
+        const rad = std.math.degreesToRadians(self.transform.rotation);
+        const cosA = std.math.cos(rad);
+        const sinA = std.math.sin(rad);
+
+        for (self.colliderObject.points, 0..) |*p, i| {
+            const local = self.localCollsionPoints[i];
+
+            const rx = local.x * cosA - local.y * sinA;
+            const ry = local.x * sinA + local.y * cosA;
+
+            p.coords.x = self.transform.position.x + rx;
+            p.coords.y = self.transform.position.y + ry;
+        }
+    }
+
     pub fn initCollisionPoints(self: *Ship) void {
-        _ = self;
+        self.colliderObject = SimplePhysics.Coll_Shape{
+            // On circle body
+            .points = [_]SimplePhysics.CollPoint{
+                SimplePhysics.CollPoint{ .coords = .{
+                    .x = self.body.circle.x,
+                    .y = self.body.circle.y + self.body.circle.r,
+                } },
+                SimplePhysics.CollPoint{ .coords = .{
+                    .x = self.body.circle.x - self.body.circle.r,
+                    .y = self.body.circle.y,
+                } },
+                SimplePhysics.CollPoint{ .coords = .{
+                    .x = self.body.circle.x + self.body.circle.r,
+                    .y = self.body.circle.y,
+                } },
+                // On connector rectangle (in middle bottom) NO NEED CURRENTYL
+                // SimplePhysics.CollPoint{ .coords = .{
+                //     .x = self.bodyConnector.rectangle.x + self.bodyConnector.rectangle.w / 2,
+                //     .y = self.bodyConnector.rectangle.y + self.bodyConnector.rectangle.h,
+                // } },
+                // On bottom of legs
+                SimplePhysics.CollPoint{ .coords = .{
+                    .x = self.leg1.line.x2,
+                    .y = self.leg2.line.y2,
+                } },
+                SimplePhysics.CollPoint{ .coords = .{
+                    .x = self.leg2.line.x2,
+                    .y = self.leg2.line.y2,
+                } },
+            },
+        };
     }
 
     pub fn handleKeyboard(self: *Ship, dt: f32) void {
-        // thurst
-        if (self.inputManager.isKeyPressed(1)) {
-            self.shipEngine.thrust(dt);
-        }
-
-        // rotation
-        if (self.inputManager.isKeyPressed(2)) {
-            self.shipEngine.rotate(1, dt);
-        } else if (self.inputManager.isKeyPressed(3)) {
-            self.shipEngine.rotate(-1, dt);
-        }
+        _ = dt;
+        self.inputManager.handleKeyPress(1);
+        self.inputManager.handleKeyPress(2);
+        self.inputManager.handleKeyPress(3);
     }
 
     pub fn syncShipAndEngine(self: *Ship) void {
-        self.rotation = self.shipEngine.currentRotationAngle;
-        self.x = self.shipEngine.x;
-        self.y = self.shipEngine.y;
+        self.transform.position.x = self.shipEngine.x;
+        self.transform.position.y = self.shipEngine.y;
+        self.transform.rotation = self.shipEngine.currentRotationAngle;
     }
 
     pub fn initBody(self: *Ship) void {
@@ -88,6 +197,7 @@ pub const Ship = struct {
             .y = self.y + 16,
             .r = self.w / 2,
             .color = self.color.toRl(),
+            .rotation = self.rotation,
         } };
         self.bodyConnector = RendererData{ .rectangle = .{
             .color = self.color.toRl(),
@@ -95,6 +205,7 @@ pub const Ship = struct {
             .y = self.body.circle.y - self.bodyRadius,
             .w = self.bodyRadius * 2 + 16,
             .h = 20,
+            .rotation = self.rotation,
         } };
         self.leg1 = RendererData{ .line = .{
             .x1 = self.bodyConnector.rectangle.x + 16,
@@ -102,6 +213,7 @@ pub const Ship = struct {
             .y1 = self.bodyConnector.rectangle.y + 20,
             .y2 = self.bodyConnector.rectangle.y + 80,
             .color = self.color.toRl(),
+            .rotation = self.rotation,
         } };
         self.leg2 = RendererData{ .line = .{
             .x1 = self.bodyConnector.rectangle.x + self.bodyConnector.rectangle.w - 16,
@@ -109,6 +221,7 @@ pub const Ship = struct {
             .y1 = self.bodyConnector.rectangle.y + 20,
             .y2 = self.bodyConnector.rectangle.y + 80,
             .color = self.color.toRl(),
+            .rotation = self.rotation,
         } };
     }
 };

@@ -1,9 +1,11 @@
 // float-ship-anim.zig
 // takes ship obj as arg, animates on given x,y floating in some vector dirs
-const ship = @import("../Ship/ship.zig");
+const std = @import("std");
+
+const Ship = @import("../Ship/ship.zig").Ship;
 
 pub const FloatingShipAnimation = struct {
-    ship: ship.Ship,
+    ship: Ship,
 
     pub fn init() void {}
 
@@ -12,4 +14,6 @@ pub const FloatingShipAnimation = struct {
     pub fn render(dt: f32) []RenderData {}
 };
 
-// just animate ship floating in some vector dirs
+// 1. Ship
+// 2. Give random hSpeed and rotation right
+// 3. just update
