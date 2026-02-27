@@ -21,6 +21,61 @@ const InputManager = renderer.inputManager.InputManager;
 
 const ShipEngine = @import("./ship-engine.zig").ShipEngine;
 
+pub const ShipMath = struct {
+    pub fn rotate(px: f32, py: f32, cosA: f32, sinA: f32) struct { x: f32, y: f32 } {
+        return .{
+            .x = px * cosA - py * sinA,
+            .y = px * sinA + py * cosA,
+        };
+    }
+};
+
+pub const ShipLeg = struct {
+    pub fn draw(leg: RendererData, wx: f32, wy: f32, rotation: f32) RendererData {
+        const rad = std.math.degreesToRadians(rotation);
+        const cosA = std.math.cos(rad);
+        const sinA = std.math.sin(rad);
+
+        const l1p1 = ShipMath.rotate(leg.line.x1, leg.line.y1, cosA, sinA);
+        const l1p2 = ShipMath.rotate(leg.line.x2, leg.line.y2, cosA, sinA);
+
+        leg.line.x1 = wx + l1p1.x;
+        leg.line.y1 = wy + l1p1.y;
+        leg.line.x2 = wx + l1p2.x;
+        leg.line.y2 = wy + l1p2.y;
+    }
+};
+
+pub const ShipBody = struct {
+    pub fn draw(body: RendererData, wx: f32, wy: f32, rotation: f32) RendererData {
+        const rad = std.math.degreesToRadians(rotation);
+        const cosA = std.math.cos(rad);
+        const sinA = std.math.sin(rad);
+
+        const bodyRot = ShipMath.rotate(body.circle.x, body.circle.y, cosA, sinA);
+
+        var bodyRender = body;
+        bodyRender.circle.x = wx + bodyRot.x;
+        bodyRender.circle.y = wy + bodyRot.y;
+        bodyRender.circle.rotation = rotation;
+    }
+};
+
+pub const ShipConnector = struct {
+    pub fn draw(bodyConnector: RendererData, wx: f32, wy: f32, rotation: f32) RendererData {
+        const rad = std.math.degreesToRadians(rotation);
+        const cosA = std.math.cos(rad);
+        const sinA = std.math.sin(rad);
+
+        const rectRot = ShipMath.rotate(bodyConnector.rectangle.x, bodyConnector.rectangle.y, cosA, sinA);
+
+        var rectRender = bodyConnector;
+        rectRender.rectangle.x = wx + rectRot.x;
+        rectRender.rectangle.y = wy + rectRot.y;
+        rectRender.rectangle.rotation = rotation;
+    }
+};
+
 pub const Ship = struct {
     transform: Transform,
 
@@ -58,9 +113,7 @@ pub const Ship = struct {
         };
     }
 
-    pub fn render(self: *Ship, dt: f32) void {
-        _ = dt;
-
+    pub fn render(self: *Ship) void {
         const rad = std.math.degreesToRadians(self.transform.rotation);
         const cosA = std.math.cos(rad);
         const sinA = std.math.sin(rad);

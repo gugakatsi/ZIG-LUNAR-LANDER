@@ -4,16 +4,28 @@ const std = @import("std");
 
 const Ship = @import("../Ship/ship.zig").Ship;
 
-pub const FloatingShipAnimation = struct {
-    ship: Ship,
+pub const FloatingShipAnim = struct {
+    ship: *Ship,
 
-    pub fn init() void {}
+    pub fn init(self: *FloatingShipAnim, x: f32, y: f32) void {
+        self.ship.transform.x = x;
+        self.ship.transform.y = y;
 
-    pub fn update(dt: f32) void {}
+        self.ship.transform.rotation = 90;
+        self.ship.shipEngine.currentRotationAngle = 90;
 
-    pub fn render(dt: f32) []RenderData {}
+        self.ship.shipEngine.velX = self.ship.shipEngine.maxHSpeed - 15;
+        self.ship.shipEngine.velY = -100; // small upward kick
+    }
+
+    pub fn update(self: *FloatingShipAnim, dt: f32) void {
+        self.ship.update(dt);
+    }
+
+    pub fn render(self: *FloatingShipAnim) void {
+        self.ship.render();
+    }
 };
-
 // 1. Ship
 // 2. Give random hSpeed and rotation right
 // 3. just update
