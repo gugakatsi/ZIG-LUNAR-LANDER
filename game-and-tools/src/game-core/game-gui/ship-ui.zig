@@ -3,6 +3,7 @@
 const std = @import("std");
 
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 
 const Color = renderer.color.Color;
 const Tween = renderer.tween.Tween;
@@ -11,9 +12,14 @@ const DebugOpts = @import("engine").debugOpts.DebugOptions;
 
 const EngineContext = @import("engine").engineContext.EngineContext;
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 const DimmingLabel = @import("./dimming-label.zig").DimmingLabel;
 
 pub const ShipUi = struct {
+    rendererQueue: *RendererQueue,
+
     x: f32,
     y: f32,
     x1: f32,
@@ -92,14 +98,14 @@ pub const ShipUi = struct {
         self.vspeed.update(dt);
     }
 
-    pub fn render(self: *ShipUi) void {
+    pub fn render(self: *ShipUi) !void {
         // LEFT
-        self.score.render();
-        self.time.render();
-        self.fuel.render();
+        try self.score.render();
+        try self.time.render();
+        try self.fuel.render();
         // RIGHT
-        self.altitude.render();
-        self.hspeed.render();
-        self.vspeed.render();
+        try self.altitude.render();
+        try self.hspeed.render();
+        try self.vspeed.render();
     }
 };

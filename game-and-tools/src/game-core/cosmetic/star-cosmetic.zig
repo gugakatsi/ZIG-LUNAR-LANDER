@@ -3,12 +3,18 @@
 const std = @import("std");
 
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const RendererData = renderer.renderer.RendererData;
 const RenderCircle = renderer.renderer.RendererCircle;
 const Color = renderer.color.Color;
 const Tween = renderer.tween.Tween;
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 pub const StarCosmeticObj = struct {
+    rendererQueue: *RendererQueue,
+
     x: f32,
     y: f32,
     r: f32,
@@ -31,9 +37,14 @@ pub const StarCosmeticObj = struct {
         }
     }
 
-    pub fn render(self: *const StarCosmeticObj) *const RenderCircle {
+    pub fn render(self: *const StarCosmeticObj) !void {
         const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = self.transparency };
-        return &RenderCircle{ .x = self.x, .y = self.y, .r = self.r, .rotation = 0, .color = color.toRl(), .filled = true };
+        const circle = RenderCircle{ .x = self.x, .y = self.y, .r = self.r, .rotation = 0, .color = color.toRl(), .filled = true };
+        const command = RendererCommand{
+            .zOrder = 0,
+            .data = circle,
+        };
+        try self.rendererQueue.push(command);
     }
 };
 

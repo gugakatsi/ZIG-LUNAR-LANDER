@@ -22,8 +22,8 @@ pub const FloatingShipAnim = struct {
         self.ship.update(dt);
     }
 
-    pub fn render(self: *FloatingShipAnim) void {
-        self.ship.render();
+    pub fn render(self: *FloatingShipAnim) !void {
+        try self.ship.render();
     }
 };
 // 1. Ship

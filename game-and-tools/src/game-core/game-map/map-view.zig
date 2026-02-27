@@ -3,6 +3,7 @@
 const std = @import("std");
 
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
@@ -21,7 +22,12 @@ const TerrainChunk = @import("./terrain-chunk.zig").TerrainChunk;
 
 pub const OFFSET = enum { MIN, MAX, NONE };
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 pub const MapView = struct {
+    rendererQueue: *RendererQueue,
+
     x: f32,
     y: f32,
     w: f32,
@@ -128,11 +134,11 @@ pub const MapView = struct {
         self.markNotVisibleChunks(x);
     }
 
-    pub fn render(self: *MapView) []RendererData {
+    pub fn render(self: *MapView) !void {
         // render all visible chunks
         for (self.chunks.items) |*chunk| {
             if (chunk.visible) {
-                // add to render buffer
+                try chunk.render();
             }
         }
     }

@@ -3,6 +3,7 @@
 const terrainGenerator = @import("./terrain-generator.zig");
 
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
@@ -15,9 +16,14 @@ const Tween = renderer.tween.Tween;
 const Font = renderer.resManager.Font;
 const DebugOpts = @import("engine").debugOpts.DebugOptions;
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 const EngineContext = @import("engine").engineContext.EngineContext;
 
 pub const TerrainView = struct {
+    rendererQueue: *RendererQueue,
+
     terrain: terrainGenerator.Terrain,
     w: f32,
     h: f32,
@@ -48,10 +54,10 @@ pub const TerrainView = struct {
         }
     }
 
-    pub fn render(self: *TerrainView) RendererLine {
+    pub fn render(self: *TerrainView) !void {
         const a = if (self.animating) self.transparency else 255;
         const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = a }; // TODO color or thickness different when isPad + DimmingLabel indicxating 2x or
-        return RendererLine{
+        const line = RendererLine{
             .x1 = self.terrain.x1 + self.offsetX,
             .y1 = self.terrain.y1 + self.offsetY,
             .x2 = self.terrain.x1 + self.offsetX,
@@ -60,6 +66,8 @@ pub const TerrainView = struct {
             .color = color.toRl(),
             .rotation = self.transform.rotation,
         };
+        const cmd = RendererCommand{ .zOrder = 0, .data = line };
+        try self.rendererQueue.push(cmd);
     }
 };
 

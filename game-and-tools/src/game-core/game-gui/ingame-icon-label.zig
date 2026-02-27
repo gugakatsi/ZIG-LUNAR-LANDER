@@ -1,6 +1,7 @@
 // ingame-icon-label.zig
 // label with image icon on the left
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
@@ -11,10 +12,15 @@ const Tween = renderer.tween.Tween;
 const Font = renderer.resManager.Font;
 const DebugOpts = @import("engine").debugOpts.DebugOptions;
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 const InGameIcon = @import("./ingame-icon-label.zig");
 const DimmingLabel = @import("./dimming-label.zig");
 
 pub const InGameIconLabel = struct {
+    rendererQueue: *RendererQueue,
+
     transform: Transform,
     w: f32,
     h: f32,
@@ -46,11 +52,17 @@ pub const InGameIconLabel = struct {
         _ = dt;
     }
 
-    pub fn render(self: *InGameIconLabel) []*const RendererData {
+    pub fn render(self: *InGameIconLabel) !void {
         const icon = RendererData{
             .texture = self.icon.render(),
         };
         const label = RendererData{ .text = self.text.render() };
-        return &[_]RendererData{ icon, label };
+        const iconCmd = RendererCommand{
+            .zOrder = 0,
+            .data = icon,
+        };
+        const labelCmd = RendererCommand{ .zOrder = 0, .data = label };
+        try self.rendererQueue.push(iconCmd);
+        try self.rendererQueue.push(labelCmd);
     }
 };

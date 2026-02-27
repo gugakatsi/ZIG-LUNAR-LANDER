@@ -9,7 +9,7 @@ pub const transform = @import("./systems/renderer/transform-system.zig");
 pub const physics = @import("./systems/simple-physics.zig");
 
 // Color
-pub const color = @import("./systems//color.zig");
+pub const color = @import("./systems/color.zig");
 
 // Tween
 pub const tween = @import("./systems/tween.zig");

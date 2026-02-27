@@ -3,12 +3,16 @@
 const std = @import("std");
 
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
 const RendererLine = renderer.renderer.RendererLine;
 
 const MathHelper = renderer.math.MathHelper;
+
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
 
 const Color = renderer.color.Color;
 const Tween = renderer.tween.Tween;
@@ -77,6 +81,8 @@ pub const ShipConnector = struct {
 };
 
 pub const Ship = struct {
+    rendererQueue: *RendererQueue,
+
     transform: Transform,
 
     w: f32, // 106
@@ -113,7 +119,7 @@ pub const Ship = struct {
         };
     }
 
-    pub fn render(self: *Ship) void {
+    pub fn render(self: *Ship) !void {
         const rad = std.math.degreesToRadians(self.transform.rotation);
         const cosA = std.math.cos(rad);
         const sinA = std.math.sin(rad);
@@ -131,8 +137,9 @@ pub const Ship = struct {
         bodyRender.circle.x = worldX + bodyRot.x;
         bodyRender.circle.y = worldY + bodyRot.y;
         bodyRender.circle.rotation = self.transform.rotation;
+        const bodyCmd = RendererCommand{ .zOrder = 0, .data = bodyRender };
 
-        EngineContext.pushRender(bodyRender);
+        self.rendererQueue.push(bodyCmd);
 
         // ========================
         // Connector (rectangle)
@@ -145,7 +152,8 @@ pub const Ship = struct {
         rectRender.rectangle.y = worldY + rectRot.y;
         rectRender.rectangle.rotation = self.transform.rotation;
 
-        EngineContext.pushRender(rectRender);
+        const rectCmd = RendererCommand{ .zOrder = 0, .data = rectRender };
+        self.rendererQueue.push(rectCmd);
 
         // ========================
         // Leg 1 (line)
@@ -160,7 +168,8 @@ pub const Ship = struct {
         leg1Render.line.x2 = worldX + l1p2.x;
         leg1Render.line.y2 = worldY + l1p2.y;
 
-        EngineContext.pushRender(leg1Render);
+        const leg1Cmd = RendererCommand{ .zOrder = 0, .data = leg1Render };
+        self.rendererQueue.push(leg1Cmd);
 
         // ========================
         // Leg 2 (line)
@@ -175,7 +184,8 @@ pub const Ship = struct {
         leg2Render.line.x2 = worldX + l2p2.x;
         leg2Render.line.y2 = worldY + l2p2.y;
 
-        EngineContext.pushRender(leg2Render);
+        const leg2Cmd = RendererCommand{ .zOrder = 0, .data = leg2Render };
+        self.rendererQueue.push(leg2Cmd);
     }
 
     // internals

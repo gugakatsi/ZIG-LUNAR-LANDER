@@ -3,6 +3,7 @@
 const std = @import("std");
 
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const RendererData = renderer.renderer.RendererData;
 const RenderCircle = renderer.renderer.RendererCircle;
 const Color = renderer.color.Color;
@@ -12,7 +13,12 @@ const Noise2D = renderer.noise2D.Noise2D;
 
 const StarObject = @import("./star-cosmetic.zig").StarCosmeticObj;
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 pub const StartBackgroundAnimationObj = struct {
+    rendererQueue: *RendererQueue,
+
     x: f32,
     y: f32,
     w: f32,
@@ -71,14 +77,10 @@ pub const StartBackgroundAnimationObj = struct {
     }
 
     // TODO maybe in each deinit we include such frees of such objs?
-    pub fn render(self: *StartBackgroundAnimationObj) ![]*const RenderCircle {
-        var output: []*const RenderCircle = try self.allocator.alloc(*const RenderCircle, self.stars.items.len);
-
-        for (self.stars.items, 0..) |starObj, i| {
-            output[i] = starObj.render();
+    pub fn render(self: *StartBackgroundAnimationObj) !void {
+        for (self.stars.items) |starObj| {
+            try starObj.render();
         }
-
-        return output;
     }
 };
 

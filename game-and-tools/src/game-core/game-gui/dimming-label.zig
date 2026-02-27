@@ -1,6 +1,7 @@
 // dimming-label.zig
 // label with dim animation
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
 const RendererTexture = renderer.renderer.RendererTexture;
@@ -9,7 +10,12 @@ const Tween = renderer.tween.Tween;
 const Font = renderer.resManager.Font;
 const DebugOpts = @import("engine").debugOpts.DebugOptions;
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 pub const DimmingLabel = struct {
+    rendererQueue: *RendererQueue,
+
     text: []const u8,
 
     font: ?Font = null,
@@ -39,10 +45,10 @@ pub const DimmingLabel = struct {
         }
     }
 
-    pub fn render(self: *DimmingLabel) *const RendererText {
+    pub fn render(self: *DimmingLabel) !void {
         const a = if (self.animating) self.transparency else 255;
         const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = a };
-        return &RendererText{
+        const text = RendererText{
             .color = color.toRl(),
             .x = self.x,
             .y = self.y,
@@ -51,6 +57,8 @@ pub const DimmingLabel = struct {
             .rotation = 0,
             .text = self.text,
         };
+        const cmd = RendererCommand{ .zOrder = 0, .data = text };
+        try self.rendererQueue.push(cmd);
     }
 
     pub fn setText(self: *DimmingLabel, text: []const u8) void {

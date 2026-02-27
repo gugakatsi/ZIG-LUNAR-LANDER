@@ -1,6 +1,7 @@
 // ingame-icon-label.zig
 // label with image icon on the left
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
@@ -13,10 +14,15 @@ const DebugOpts = @import("engine").debugOpts.DebugOptions;
 
 const EngineContext = @import("engine").engineContext.EngineContext;
 
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
+
 const InGameIcon = @import("./ingame-icon-label.zig");
 const DimmingLabel = @import("./dimming-label.zig");
 
 pub const ChooseNumberLabel = struct {
+    rendererQueue: *RendererQueue,
+
     value: i32,
     dec: i32,
     inc: i32,
@@ -65,7 +71,7 @@ pub const ChooseNumberLabel = struct {
         }
     }
 
-    pub fn render(self: *ChooseNumberLabel) []*const RendererData {
+    pub fn render(self: *ChooseNumberLabel) !void {
         const icon = RendererData{
             .texture = self.leftIcon.render(),
         };
@@ -73,6 +79,11 @@ pub const ChooseNumberLabel = struct {
         const icon1 = RendererData{
             .texture = self.rightIcon.render(),
         };
-        return &[_]RendererData{ icon, label, icon1 };
+        const iconCmd = RendererCommand{ .zOrder = 0, .data = icon };
+        const labelCmd = RendererCommand{ .zOrder = 0, .data = label };
+        const icon1Cmd = RendererCommand{ .zOrder = 0, .data = icon1 };
+        try self.rendererQueue.push(iconCmd);
+        try self.rendererQueue.push(labelCmd);
+        try self.rendererQueue.push(icon1Cmd);
     }
 };

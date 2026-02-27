@@ -4,6 +4,7 @@
 const std = @import("std");
 
 const renderer = @import("engine");
+const rendererQueue = renderer.rendererQueue;
 const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
@@ -21,6 +22,9 @@ const EngineContext = @import("engine").engineContext.EngineContext;
 const Terrain = @import("./terrain-generator.zig").Terrain;
 const TerrainView = @import("./terrain-view.zig").TerrainView;
 const TerrainGenerator = @import("./terrain-generator.zig");
+
+const RendererQueue = rendererQueue.RendererQueue;
+const RendererCommand = rendererQueue.RenderCommand;
 
 pub const TerrainChunk = struct {
     allocator: std.mem.Allocator,
@@ -58,11 +62,10 @@ pub const TerrainChunk = struct {
     }
 
     // render IGNORE TYPE ISSUES JSUT FOR CONECPT
-    pub fn render(self: *TerrainChunk) []RendererLine {
-        var data: std.ArrayList(RendererLine) = .empty;
+    pub fn render(self: *TerrainChunk) !void {
         for (self.chunk.items) |item| {
             const trrn = TerrainView{ .terrain = item, .color = self.color, .offsetX = self.offsetX, .offsetY = self.offsetY };
-            try data.append(self.allocator, trrn.render());
+            try trrn.render();
         }
     }
 };
