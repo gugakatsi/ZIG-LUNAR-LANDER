@@ -19,6 +19,7 @@ pub const RectType = enum { DEFAULT, LINE, GRADIENT };
 pub const CircleType = enum { DEFAULT, LINE, GRADIENT };
 
 pub const RendererRectangle = struct {
+    id: [:0]const u8 = "0",
     type: RectType = RectType.DEFAULT,
     x: f32,
     y: f32,
@@ -31,6 +32,7 @@ pub const RendererRectangle = struct {
 };
 
 pub const RendererCircle = struct {
+    id: [:0]const u8 = "0",
     type: CircleType = CircleType.DEFAULT,
     x: f32,
     y: f32,
@@ -43,6 +45,7 @@ pub const RendererCircle = struct {
 };
 
 pub const RendererLine = struct {
+    id: [:0]const u8 = "0",
     x1: f32,
     y1: f32,
     x2: f32,
@@ -53,6 +56,7 @@ pub const RendererLine = struct {
 };
 
 pub const RendererText = struct {
+    id: [:0]const u8 = "0",
     text: []const u8,
     x: f32,
     y: f32,
@@ -64,6 +68,7 @@ pub const RendererText = struct {
 };
 
 pub const RendererTexture = struct {
+    id: [:0]const u8 = "0",
     texture: rl.Texture2D,
     x: f32,
     y: f32,
@@ -81,13 +86,35 @@ pub const RendererData = union(enum) {
 };
 
 pub const Renderer = struct {
-    pub fn render(rData: *const RendererData) !void {
+    pub fn render(rData: *const RendererData, debugOverlay: bool) !void {
         switch (rData.*) {
-            .rectangle => |*rect| try renderRectangle(rect),
-            .circle => |*circ| try renderCircle(circ),
-            .line => |*line| try renderLine(line),
-            .text => |*text| try renderText(text),
-            .texture => |*texture| try renderTexture(texture),
+            .rectangle => |*rect| try renderRectangle(rect, debugOverlay),
+            .circle => |*circ| try renderCircle(circ, debugOverlay),
+            .line => |*line| try renderLine(line, debugOverlay),
+            .text => |*text| try renderText(text, debugOverlay),
+            .texture => |*texture| try renderTexture(texture, debugOverlay),
+        }
+    }
+
+    pub fn renderIdInMiddleOf(rData: *const RendererData) !void {
+        switch (rData.*) {
+            .line => |*line| {
+                const midX = (line.x1 + line.x2) / 2;
+                const midY = (line.y1 + line.y2) / 2;
+                rl.drawText(line.id, midX, midY, 15, .red);
+            },
+            .cirlce => |*circle| {
+                rl.drawText(circle.id, circle.x, circle.y, 15, .red);
+            },
+            .rectangle => |*rectangle| {
+                rl.drawText(rectangle.id, rectangle.x + rectangle.w / 2, rectangle.y + rectangle.h / 2, 15, .red);
+            },
+            .text => |*text| {
+                rl.drawText(text.id, text.x, text.y - 32, 15, .red);
+            },
+            .texture => |*texture| {
+                rl.drawText(texture.id, texture.x, texture.y, 15, .red);
+            },
         }
     }
 
@@ -105,6 +132,9 @@ pub const Renderer = struct {
             // RIGHT
             rl.drawCircle(rectangle.x + rectangle.w, rectangle.y, 5, .green);
             rl.drawCircle(rectangle.x + rectangle.w, rectangle.y - rectangle.h, 5, .green);
+
+            // ID LAST
+            renderIdInMiddleOf(rectangle);
         }
     }
 
@@ -116,6 +146,7 @@ pub const Renderer = struct {
         }
         if (debugOverlay) {
             rl.drawCircle(circle.x, circle.y, 5, .green);
+            renderIdInMiddleOf(circle);
         }
     }
 
@@ -124,6 +155,7 @@ pub const Renderer = struct {
         if (debugOverlay) {
             rl.drawCircle(line.x1, line.y1, 5, .green);
             rl.drawCircle(line.x2, line.y2, 5, .green);
+            renderIdInMiddleOf(line);
         }
     }
 
@@ -131,6 +163,7 @@ pub const Renderer = struct {
         rl.drawText(text.text, text.x, text.y, text.fontSize, text.color);
         if (debugOverlay) {
             rl.drawLine(text.x, text.y, text.x + 30, text.y.green);
+            renderIdInMiddleOf(text);
         }
     }
 
@@ -143,6 +176,7 @@ pub const Renderer = struct {
         );
         if (debugOverlay) {
             rl.drawRectangle(textureData.x, textureData.y, 25, 25, .green);
+            renderIdInMiddleOf(textureData);
         }
     }
 };
