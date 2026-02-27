@@ -14,5 +14,5 @@ pub const SceneShipCrashed = struct {
 
     pub fn update(dt: f32) void {}
 
-    pub fn render() []RenderData {}
+    pub fn render() void {}
 };

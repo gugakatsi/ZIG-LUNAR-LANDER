@@ -82,10 +82,11 @@ pub const ShipUi = struct {
     }
 
     pub fn update(self: *ShipUi, dt: f32) void {
+        // left
         self.score.update(dt);
         self.time.update(dt);
         self.fuel.update(dt);
-
+        // right
         self.altitude.update(dt);
         self.hspeed.update(dt);
         self.vspeed.update(dt);
