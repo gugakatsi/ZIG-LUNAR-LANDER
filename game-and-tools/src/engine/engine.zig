@@ -11,3 +11,5 @@ pub const audioRenderer = @import("./systems/audio-renderer.zig");
 pub const resManager = @import("./systems/res-manager.zig");
 pub const debugOpts = @import("./systems/debug/debug-options.zig");
 pub const inputManager = @import("./systems/input-manager.zig");
+pub const FsHelper = @import("./helpers/file-sys.zig");
+pub const SimpleEncoder = @import("./helpers/simple-encoder.zig");

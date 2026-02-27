@@ -43,6 +43,6 @@ pub fn saveDataInFile(data: []u8, path: []const u8) !void {
     }
 }
 
-pub fn readDataFromFile(path: []u8, alloc: std.mem.Allocator) !void {
+pub fn readDataFromFile(path: []u8, alloc: std.mem.Allocator) ![]u8 {
     return try std.fs.cwd().readFileAlloc(alloc, path, 1 << 20);
 }
