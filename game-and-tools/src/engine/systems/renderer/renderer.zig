@@ -92,36 +92,57 @@ pub const Renderer = struct {
     }
 
     // ! will implement later do not touch
-    pub fn renderRectangle(rectangle: *const RendererRectangle) !void {
+    pub fn renderRectangle(rectangle: *const RendererRectangle, debugOverlay: bool) !void {
         switch (rectangle.type) {
             .DEFAULT => rl.drawRectangle(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color),
             .LINE => rl.drawRectangleLines(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color), // NOTE: Uses QUADS internally, not lines,
             .GRADIENT => rl.drawRectangleGradientH(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color, rectangle.color1),
         }
+        if (debugOverlay) {
+            // LEFT
+            rl.drawCircle(rectangle.x, rectangle.y, 5, .green);
+            rl.drawCircle(rectangle.x, rectangle.y - rectangle.h, 5, .green);
+            // RIGHT
+            rl.drawCircle(rectangle.x + rectangle.w, rectangle.y, 5, .green);
+            rl.drawCircle(rectangle.x + rectangle.w, rectangle.y - rectangle.h, 5, .green);
+        }
     }
 
-    pub fn renderCircle(circle: *const RendererCircle) !void {
+    pub fn renderCircle(circle: *const RendererCircle, debugOverlay: bool) !void {
         switch (circle.type) {
             .DEFAULT => rl.drawCircle(circle.x, circle.y, circle.r, circle.color),
             .LINE => rl.drawCircleGradient(circle.x, circle.y, circle.r, circle.color, circle.color1), // NOTE: Uses QUADS internally, not lines,
             .GRADIENT => rl.drawCircleLines(circle.x, circle.y, circle.r, circle.color),
         }
+        if (debugOverlay) {
+            rl.drawCircle(circle.x, circle.y, 5, .green);
+        }
     }
 
-    pub fn renderLine(line: *const RendererLine) !void {
+    pub fn renderLine(line: *const RendererLine, debugOverlay: bool) !void {
         rl.drawLine(line.x1, line.y1, line.x2, line.y2, line.color);
+        if (debugOverlay) {
+            rl.drawCircle(line.x1, line.y1, 5, .green);
+            rl.drawCircle(line.x2, line.y2, 5, .green);
+        }
     }
 
-    pub fn renderText(text: *const RendererText) !void {
+    pub fn renderText(text: *const RendererText, debugOverlay: bool) !void {
         rl.drawText(text.text, text.x, text.y, text.fontSize, text.color);
+        if (debugOverlay) {
+            rl.drawLine(text.x, text.y, text.x + 30, text.y.green);
+        }
     }
 
-    pub fn renderTexture(textureData: *const RendererTexture) !void {
+    pub fn renderTexture(textureData: *const RendererTexture, debugOverlay: bool) !void {
         rl.drawTexture(
             textureData.texture,
             textureData.x,
             textureData.y,
             textureData.color,
         );
+        if (debugOverlay) {
+            rl.drawRectangle(textureData.x, textureData.y, 25, 25, .green);
+        }
     }
 };
