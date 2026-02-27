@@ -5,6 +5,9 @@ const std = @import("std");
 const window = @import("./window-wrapper.zig");
 const audio = @import("./audio-renderer.zig");
 const renderer = @import("./renderer/renderer.zig");
+const rendererQueue = @import("./renderer/renderer-queue.zig");
+const uiQueue = @import("./renderer/ui-event-queue.zig");
+const guiRenderer = @import("./renderer/gui-renderer.zig");
 const debugOpts = @import("./debug/debug-options.zig");
 const sharedEvent = @import("./shared-event.zig");
 const resManager = @import("./res-manager.zig");
@@ -18,8 +21,11 @@ pub const Allocators = struct {
 
 pub const EngineContext = struct {
     allocators: Allocators = undefined,
-    window: window.WindowWrapper = undefined,
-    renderer: renderer.Renderer = undefined,
+    window: *window.WindowWrapper = undefined,
+    renderer: *renderer.Renderer = undefined,
+    rendererQueue: *rendererQueue,
+    uiQueue: *uiQueue,
+    guiRenderer: *guiRenderer,
     audio: *audio.AudioRenderer,
     sharedEvent: *sharedEvent.SharedEvent,
     resManager: *resManager.ResManager,
