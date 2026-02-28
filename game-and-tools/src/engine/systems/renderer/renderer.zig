@@ -132,7 +132,6 @@ pub const Renderer = struct {
             // RIGHT
             rl.drawCircle(rectangle.x + rectangle.w, rectangle.y, 5, .green);
             rl.drawCircle(rectangle.x + rectangle.w, rectangle.y - rectangle.h, 5, .green);
-
             // ID LAST
             renderIdInMiddleOf(rectangle);
         }
