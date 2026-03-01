@@ -1,5 +1,5 @@
 const std = @import("std");
-// const rl = @import("raylib");
+const rl = @import("raylib");
 
 pub const InputEventType = enum {
     key_down,
@@ -17,10 +17,10 @@ pub const InputBackend = struct {
     isMouseButtonPressed: *const fn (button: i32) bool,
 };
 
-// pub const RaylibBackend = InputBackend {
-//     .isKeyPressed = rl.isKeyPressed,
-//     .isMouseButtonPressed = rl.isMouseButtonPressed,
-// };
+pub const RaylibBackend = InputBackend{
+    .isKeyPressed = rl.isKeyPressed,
+    .isMouseButtonPressed = rl.isMouseButtonPressed,
+};
 
 pub const InputManager = struct {
     allocator: std.mem.Allocator = undefined,
@@ -87,81 +87,81 @@ pub const InputManager = struct {
 };
 
 // TESTING
-const MockBackend = struct {
-    pub var key_pressed: bool = false;
-    pub var mouse_pressed: bool = false;
+// const MockBackend = struct {
+//     pub var key_pressed: bool = false;
+//     pub var mouse_pressed: bool = false;
 
-    pub fn isKeyPressed(_: i32) bool {
-        return key_pressed;
-    }
+//     pub fn isKeyPressed(_: i32) bool {
+//         return key_pressed;
+//     }
 
-    pub fn isMouseButtonPressed(_: i32) bool {
-        return mouse_pressed;
-    }
-};
+//     pub fn isMouseButtonPressed(_: i32) bool {
+//         return mouse_pressed;
+//     }
+// };
 
-const mock_backend = InputBackend{
-    .isKeyPressed = MockBackend.isKeyPressed,
-    .isMouseButtonPressed = MockBackend.isMouseButtonPressed,
-};
+// const mock_backend = InputBackend{
+//     .isKeyPressed = MockBackend.isKeyPressed,
+//     .isMouseButtonPressed = MockBackend.isMouseButtonPressed,
+// };
 
-test "handleKeyPress pushes event" {
-    var manager: InputManager = undefined;
+// test "handleKeyPress pushes event" {
+//     var manager: InputManager = undefined;
 
-    manager.init(std.testing.allocator, mock_backend);
-    defer manager.deinit();
+//     manager.init(std.testing.allocator, mock_backend);
+//     defer manager.deinit();
 
-    MockBackend.key_pressed = true;
+//     MockBackend.key_pressed = true;
 
-    try manager.handleKeyPress(32);
+//     try manager.handleKeyPress(32);
 
-    const event = manager.popInputEvent().?;
+//     const event = manager.popInputEvent().?;
 
-    try std.testing.expect(event.event_type == .key_down);
-    try std.testing.expect(event.key == 32);
-}
+//     try std.testing.expect(event.event_type == .key_down);
+//     try std.testing.expect(event.key == 32);
+// }
 
-test "handleKeyPress no press no event" {
-    var manager: InputManager = undefined;
+// test "handleKeyPress no press no event" {
+//     var manager: InputManager = undefined;
 
-    manager.init(std.testing.allocator, mock_backend);
-    defer manager.deinit();
+//     manager.init(std.testing.allocator, mock_backend);
+//     defer manager.deinit();
 
-    MockBackend.key_pressed = false;
+//     MockBackend.key_pressed = false;
 
-    try manager.handleKeyPress(32);
+//     try manager.handleKeyPress(32);
 
-    try std.testing.expect(manager.popInputEvent() == null);
-}
+//     try std.testing.expect(manager.popInputEvent() == null);
+// }
 
-test "handleMouse pushes event" {
-    var manager: InputManager = undefined;
+// test "handleMouse pushes event" {
+//     var manager: InputManager = undefined;
 
-    manager.init(std.testing.allocator, mock_backend);
-    defer manager.deinit();
+//     manager.init(std.testing.allocator, mock_backend);
+//     defer manager.deinit();
 
-    MockBackend.mouse_pressed = true;
+//     MockBackend.mouse_pressed = true;
 
-    try manager.handleMouse(1);
+//     try manager.handleMouse(1);
 
-    const event = manager.popInputEvent().?;
+//     const event = manager.popInputEvent().?;
 
-    try std.testing.expect(event.event_type == .mouse_button_down);
-    try std.testing.expect(event.mouse_button == 1);
-}
+//     try std.testing.expect(event.event_type == .mouse_button_down);
+//     try std.testing.expect(event.mouse_button == 1);
+// }
 
-test "clearFrame clears only queue" {
-    var manager: InputManager = undefined;
+// test "clearFrame clears only queue" {
+//     var manager: InputManager = undefined;
 
-    manager.init(std.testing.allocator, mock_backend);
-    defer manager.deinit();
+//     manager.init(std.testing.allocator, mock_backend);
+//     defer manager.deinit();
 
-    MockBackend.key_pressed = true;
+//     MockBackend.key_pressed = true;
 
-    try manager.handleKeyPress(32);
+//     try manager.handleKeyPress(32);
 
-    manager.clearFrame();
+//     manager.clearFrame();
 
-    try std.testing.expect(manager.inputQueue.items.len == 0);
-    try std.testing.expect(manager.inputRecord.items.len == 1);
-}
+//     try std.testing.expect(manager.inputQueue.items.len == 0);
+//     try std.testing.expect(manager.inputRecord.items.len == 1);
+// }

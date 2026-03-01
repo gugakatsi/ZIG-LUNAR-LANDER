@@ -10,7 +10,7 @@ pub const ScreenConfig = struct {
 };
 
 pub const WindowWrapper = struct {
-    config: ScreenConfig,
+    config: ScreenConfig = undefined,
 
     pub fn initWindow(self: *WindowWrapper, config: ScreenConfig) void {
         self.config = config;
