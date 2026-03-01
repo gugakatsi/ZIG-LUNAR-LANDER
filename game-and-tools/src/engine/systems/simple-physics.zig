@@ -47,6 +47,9 @@ pub const Coll_Shape_Circle = struct {
 
 pub const Coll_Shape = union(enum) { rectangle: Coll_Shape_Rectangle, points: Coll_Shape_Points, line: Coll_Shape_Line, circle: Coll_Shape_Circle };
 
+//
+//
+
 pub const SimplePhysics = struct {
     gravityRate: f32 = 0.0,
 
@@ -72,6 +75,8 @@ pub const SimplePhysics = struct {
     //  3. Clamp projection on segment
     //  4. measure distance from P to closest point on segmenta
     //  5. Compare with coll radius
+
+    // FIXME: can be extended by returning contact points
     pub fn pointsVsLine(points: *const Coll_Shape_Points, line: *const Coll_Shape_Line) bool {
         for (points.points) |p| {
             if (SimplePhysics.pointVsLine(&p, line)) {

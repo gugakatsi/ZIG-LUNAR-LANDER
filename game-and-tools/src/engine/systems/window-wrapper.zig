@@ -18,6 +18,26 @@ pub const WindowWrapper = struct {
         rl.setTargetFPS(config.targetFps);
     }
 
+    pub fn setTargetFps(self: *WindowWrapper, fps: i32) void {
+        _ = self;
+        rl.setTargetFPS(fps);
+    }
+
+    pub fn getFps(self: *WindowWrapper) i32 {
+        _ = self;
+        return rl.getFPS();
+    }
+
+    pub fn getFrameTime(self: *WindowWrapper) f32 {
+        _ = self;
+        return rl.getFrameTime();
+    }
+
+    pub fn getTime(self: *WindowWrapper) f64 {
+        _ = self;
+        return rl.getTime();
+    }
+
     pub fn isMinimized() bool {
         return rl.isWindowState(rl.ConfigFlags{ .window_minimized = true });
     }

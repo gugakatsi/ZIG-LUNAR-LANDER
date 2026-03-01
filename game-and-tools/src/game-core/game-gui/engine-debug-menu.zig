@@ -40,15 +40,15 @@ pub const EngineDebugMenu = struct {
     showRenderBufferS: bool,
 	showMemUsage: bool,
 
-    showIdsLabel: DimmingLabel,
+    showIdsLabel: DimmingLabel = undefined,
     idsBuffer: [64]u8,
-    showCentersLabel: DimmingLabel,
+    showCentersLabel: DimmingLabe = undefined,
     centersBuffer: [64]u8,
-    showCollShapesLabel: DimmingLabel,
+    showCollShapesLabel: DimmingLabel = undefined,
     collsBuffer: [64]u8,
-    showRenderBufferStats: DimmingLabel,
+    showRenderBufferStats: DimmingLabel = undefined,
     rendersBuffer: [64]u8,
-	showMemoryUsage: DimmingLabel,
+	showMemoryUsage: DimmingLabel = undefined,
     memBuffer: [64]u8,
 
     pub fn init(self: *EngineDebugMenu) void {
@@ -99,7 +99,7 @@ pub const EngineDebugMenu = struct {
 		self.showRenderBufferStats.text = rendersText;
         self.showMemoryUsage.text = memText;
     }
-	
+
     pub fn render(self: *EngineDebugMenu) !void {
         try self.showIdsLabel.render();
         try self.showCentersLabel.render();
