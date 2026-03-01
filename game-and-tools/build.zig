@@ -169,6 +169,20 @@ pub fn build(b: *std.Build) void {
         .target = target,
     });
 
+    const scenes_module = b.addModule("game-scenes", .{
+        .root_source_file = b.path("src/game-scenes/game-scenes.zig"),
+        .target = target,
+    });
+    scenes_module.addImport("engine", engine_module);
+    scenes_module.addImport("game-core", game_core_module);
+
+    const game_tools_module = b.addModule("game-tools", .{
+        .root_source_file = b.path("src/tools/game-tools.zig"),
+        .target = target,
+    });
+    game_tools_module.addImport("engine", engine_module);
+    game_tools_module.addImport("game-core", game_core_module);
+
     const centr_test_module = b.addModule("centr-tests", .{
         .root_source_file = b.path("src/tests.zig"),
         .target = target,
@@ -176,14 +190,18 @@ pub fn build(b: *std.Build) void {
 
     exe.root_module.addImport("engine", engine_module);
     exe.root_module.addImport("game-core", game_core_module);
+    exe.root_module.addImport("game-scenes", scenes_module);
+    exe.root_module.addImport("game-tools", game_tools_module);
 
+    // Launcher: GAME, TOOL:XYZ
+
+    // CENTRELIZED TEST
     centr_test_module.addImport("engine", engine_module);
     centr_test_module.addImport("game_core", game_core_module);
     centr_test_module.linkLibrary(raylib_artifact);
     centr_test_module.addImport("raylib", raylib);
     centr_test_module.addImport("raygui", raygui);
 
-    // CENTRELIZED TEST
     const tests = b.addTest(.{ .root_module = centr_test_module, .name = "Global test file" });
     tests.root_module.addImport("engine", engine_module);
     tests.root_module.addImport("game_core", game_core_module);
