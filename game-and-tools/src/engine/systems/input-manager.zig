@@ -12,9 +12,10 @@ pub const InputEvent = struct {
     mouse_button: i32,
 };
 
+// TODO FIX TYPES for KEYBOARD !!!
 pub const InputBackend = struct {
-    isKeyPressed: *const fn (key: i32) bool,
-    isMouseButtonPressed: *const fn (button: i32) bool,
+    isKeyPressed: *const fn (key: rl.KeyboardKey) bool,
+    isMouseButtonPressed: *const fn (button: rl.MouseButton) bool,
 };
 
 pub const RaylibBackend = InputBackend{
@@ -24,7 +25,7 @@ pub const RaylibBackend = InputBackend{
 
 pub const InputManager = struct {
     allocator: std.mem.Allocator = undefined,
-    backend: InputBackend,
+    backend: InputBackend = undefined,
     inputQueue: std.ArrayList(InputEvent) = .empty,
     inputRecord: std.ArrayList(InputEvent) = .empty,
 

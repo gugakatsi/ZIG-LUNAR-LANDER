@@ -12,6 +12,6 @@ pub const DrawManager = struct {
     }
 
     pub fn clearBackground() void {
-        rl.clearBackground(.ray_white);
+        rl.clearBackground(.black);
     }
 };

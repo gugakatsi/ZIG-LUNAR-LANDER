@@ -1,11 +1,7 @@
 // camera-wrapper.zig
 // Wraps raylib camera with easy api provides funcs
 
-//	Anything you draw between BeginMode2D and EndMode2D is transformed by the camera.
-//  •	Moving the camera is just changing camera.target.
-// 	•	Zoom and rotation transform the view automatically.
-
-// MISSING: 1. follow 
+// MISSING: 1. follow
 const rl = @import("raylib");
 const transform = @import("./renderer/transform-system.zig");
 
@@ -19,8 +15,8 @@ pub const CameraConfig = struct {
 };
 
 pub const CameraWrapper = struct {
-    camera: rl.Camera,
-    config: CameraConfig,
+    camera: rl.Camera2D = undefined,
+    config: CameraConfig = undefined,
 
     pub fn init(self: *CameraWrapper, config: CameraConfig) void {
         self.config = config;
@@ -35,7 +31,7 @@ pub const CameraWrapper = struct {
     pub fn unfollow(self: *CameraWrapper) void {
         self.camera.target = .init(self.config.targetX, self.config.targetY);
     }
-    
+
     pub fn follow(self: *CameraWrapper, transform2d: transform.Transform) void {
         self.camera.target = .init(transform2d.x, transform2d.y);
     }
@@ -51,14 +47,14 @@ pub const CameraWrapper = struct {
     }
 
     pub fn begin(self: *CameraWrapper) void {
-        if (self.camera) {
-            self.camera.begin();
-        }
+        // if (self.camera != undefined) |camera| {
+        // }
+        self.camera.begin();
     }
 
     pub fn end(self: *CameraWrapper) void {
-        if (self.camera) {
-            self.camera.end();
-        }
+        // if (self.camera != undefined) {
+        // }
+        self.camera.end();
     }
 };

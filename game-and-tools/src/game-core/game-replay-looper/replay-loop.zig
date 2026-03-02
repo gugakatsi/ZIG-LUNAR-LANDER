@@ -10,9 +10,11 @@ pub const ReplayLoop = struct {
 
     pub fn init() void {}
 
-    pub fn update(dt: f32) void {}
+    pub fn update(dt: f32) void {
+        _ = dt;
+    }
 
-    pub fn render() []RenderData {}
+    pub fn render() void {}
 };
 
 // Record shipEvents, position when started, user events with timing

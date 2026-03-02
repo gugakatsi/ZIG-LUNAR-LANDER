@@ -40,7 +40,9 @@ pub const CrashShipAnim = struct {
     leg2Crash: CrashTransform,
     connectorCrash: CrashTransform,
 
-    pub fn init(self: *CrashShipAnim) void {}
+    pub fn init(self: *CrashShipAnim) void {
+        _ = self;
+    }
 
     pub fn update(self: *CrashShipAnim, dt: f32) void {
         self.bodyCrash.engine.update(dt);
@@ -49,7 +51,9 @@ pub const CrashShipAnim = struct {
         self.connectorCrash.engine.update(dt);
     }
 
-    pub fn render(self: *CrashShipAnim) void {}
+    pub fn render(self: *CrashShipAnim) void {
+        _ = self;
+    }
 };
 
 // From x,y, collisionVector -> animate crashing of ship

@@ -168,6 +168,7 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("src/game-core/game-core.zig"),
         .target = target,
     });
+    game_core_module.addImport("engine", engine_module);
 
     const scenes_module = b.addModule("game-scenes", .{
         .root_source_file = b.path("src/game-scenes/game-scenes.zig"),

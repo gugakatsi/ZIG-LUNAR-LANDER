@@ -1,6 +1,10 @@
 const std = @import("std");
 const src = @import("root.zig");
 
+const tools = @import("tools/game-tools.zig");
+const GameObjectView = tools.toolGameObjectView.ToolGameObjectView;
+// game import
+
 pub fn main() !void {
     // Prints to stderr, ignoring potential errors.
     std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
@@ -29,4 +33,8 @@ pub fn launchGame() !void {}
 
 pub fn launchTerrainTool() !void {}
 
-pub fn launchGameObjectViewTool() !void {}
+pub fn launchGameObjectViewTool() !void {
+    var gov = GameObjectView{};
+    gov.init();
+    try gov.loop();
+}

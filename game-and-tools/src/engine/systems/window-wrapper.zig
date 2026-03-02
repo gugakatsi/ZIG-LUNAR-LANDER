@@ -3,10 +3,10 @@
 const rl = @import("raylib");
 
 pub const ScreenConfig = struct {
-    w: f32,
-    h: f32,
+    w: i32,
+    h: i32,
     title: []const u8,
-    targetFps: f32 = 60,
+    targetFps: i32 = 60,
 };
 
 pub const WindowWrapper = struct {
@@ -14,8 +14,12 @@ pub const WindowWrapper = struct {
 
     pub fn initWindow(self: *WindowWrapper, config: ScreenConfig) void {
         self.config = config;
-        rl.initWindow(config.w, config.h, config.title);
+        rl.initWindow(config.w, config.h, ""); // config.title
         rl.setTargetFPS(config.targetFps);
+    }
+
+    pub fn windowShouldClose() bool {
+        return rl.windowShouldClose();
     }
 
     pub fn setTargetFps(self: *WindowWrapper, fps: i32) void {

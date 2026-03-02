@@ -29,10 +29,10 @@ pub const Font = struct {
 };
 
 pub const ResManager = struct {
-    debugOpts: DebugOpts,
-    soundMap: std.AutoHashMap(i32, Sound),
-    imageMap: std.AutoHashMap(i32, Image),
-    fontMap: std.AutoHashMap(i32, Font),
+    debugOpts: DebugOpts = undefined,
+    soundMap: std.AutoHashMap(i32, Sound) = undefined,
+    imageMap: std.AutoHashMap(i32, Image) = undefined,
+    fontMap: std.AutoHashMap(i32, Font) = undefined,
 
     // pub fn loadFontsFromDir(dir: []u8) !void {}
     pub fn init(self: *ResManager, allocator: std.mem.Allocator, debugOpts: DebugOpts) void {

@@ -38,9 +38,13 @@ const WindowConfig = engine.WindowWrapper.ScreenConfig;
 const DebugLog = engine.DebugLog.DebugLog;
 const DebugOpts = engine.debugOpts.DebugOptions;
 
+// GameObjects Test
+const StarObj = game_core.CosmeticStar.StarCosmeticObj;
+
 pub const ToolGameObjectView = struct {
     // Allocators
-    gpaAllocator: std.heap.GeneralPurposeAllocator(.{}),
+    gpa: std.heap.DebugAllocator(.{}) = undefined,
+    gpaAllocator: std.mem.Allocator = undefined,
     levelAllocator: std.heap.ArenaAllocator = undefined,
     frameAllocator: std.heap.ArenaAllocator = undefined,
     // Screen
@@ -63,13 +67,16 @@ pub const ToolGameObjectView = struct {
     // EngineCtx
     engineCtx: EngineCtx = undefined,
 
+    // startObj
+    starObj: StarObj = undefined,
+
     pub fn init(self: *ToolGameObjectView) void {
         // ALLOCATOR
         self.gpa = std.heap.GeneralPurposeAllocator(.{}){};
-        const gpa_alloc = self.gpa.allocator();
+        self.gpaAllocator = self.gpa.allocator();
 
-        self.level_arena = std.heap.ArenaAllocator.init(gpa_alloc);
-        self.frame_arena = std.heap.ArenaAllocator.init(gpa_alloc);
+        self.levelAllocator = std.heap.ArenaAllocator.init(self.gpaAllocator);
+        self.frameAllocator = std.heap.ArenaAllocator.init(self.gpaAllocator);
         // SCREEN
         self.screenConfig = .{ .w = self.screenWidth, .h = self.screenHeight, .targetFps = 60, .title = "GAME OBJECT VIEW TOOL" };
         self.windowWrapper = WindowWrapper{};
@@ -77,12 +84,14 @@ pub const ToolGameObjectView = struct {
         // Engine core modules
         self.debugOpts = DebugOpts{
             .collisionOverlays = true,
-            .showIds = true,
+            // .showIds = true,
         };
         self.rendererQueue = RendererQueue{};
         self.rendererQueue.init(self.gpaAllocator);
         self.audioRenderer = AudioRenderer{};
-        self.resManager = ResManager{};
+        self.resManager = ResManager{
+            .debugOpts = undefined,
+        };
         self.resManager.init(self.gpaAllocator, self.debugOpts);
         self.inputManager = InputManager{};
         self.inputManager.init(self.gpaAllocator, inputManager.RaylibBackend);
@@ -100,13 +109,58 @@ pub const ToolGameObjectView = struct {
         self.camera = CameraWrapper{};
         self.camera.init(self.cameraConfig);
         // Other tools
-        self.stateMachine = StateMachine{};
-        self.tween = Tween{};
+        self.stateMachine = StateMachine{
+            .current = undefined,
+        };
+        // self.tween = Tween{};
         // Engine CTX
-        self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = self.frameAllocator, .level_arena = self.levelAllocator }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = &self.debugOpts, .guiRenderer = undefined, .sharedEvent = undefined, .uiQueue = undefined, .renderer = undefined };
+        self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = self.frameAllocator, .level_arena = self.levelAllocator }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = self.debugOpts, .guiRenderer = undefined, .sharedEvent = undefined, .uiQueue = undefined, .renderer = undefined };
+
+        // StarObj
+        self.starObj = StarObj{
+            .x = 132,
+            .y = 132,
+            .r = 1,
+            .rendererQueue = &self.rendererQueue,
+            .debug = false,
+        };
+        // StarObj Background
+        std.debug.print("REACHED EN OF INIT", .{});
     }
 
-    pub fn loop(self: ToolGameObjectView) void {}
+    pub fn loop(self: *ToolGameObjectView) !void {
+        std.debug.print("REACHED LOOP", .{});
+        while (!WindowWrapper.windowShouldClose()) {
+            // inputs
+            // std.debug.print("REACHED INSIDE LOOP", .{});
+            // update
+            const dt = self.windowWrapper.getFrameTime();
+            std.debug.print("DT {any}", .{dt});
+            self.starObj.update(dt);
+            // draw
+            DrawManager.beginFrame();
+            defer DrawManager.endFrame();
+            DrawManager.clearBackground();
+            // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
+            {
+                self.camera.begin();
+                defer self.camera.end();
+                // Render queue
+                // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});
+                try self.starObj.render();
+                // Rendering
+                // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
+                try self.flushRenderQueue();
+            }
+        }
+    }
+
+    pub fn flushRenderQueue(self: *ToolGameObjectView) !void {
+        const cmd = self.rendererQueue.pop();
+        if (cmd) |renderCmd| {
+            try Renderer.render(&renderCmd.data, false);
+        }
+    }
 
     pub fn deinit(self: *ToolGameObjectView) void {
         self.rendererQueue.deinit();
