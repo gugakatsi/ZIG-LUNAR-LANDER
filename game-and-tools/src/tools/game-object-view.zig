@@ -38,10 +38,15 @@ const WindowConfig = engine.WindowWrapper.ScreenConfig;
 const DebugLog = engine.DebugLog.DebugLog;
 const DebugOpts = engine.debugOpts.DebugOptions;
 
+// Chelper
+const CHelper = engine.cHelpers.CHelpers;
+
 // GameObjects Test
 // Cosmetic
 const StarObj = game_core.CosmeticStar.StarCosmeticObj;
 const StarObjBackground = game_core.CosmeticStarBackground.StartBackgroundAnimationObj;
+// GAME_GUI
+const DimmingLabel = game_core.DimmingLabel.DimmingLabel;
 
 pub const ToolGameObjectView = struct {
     // Allocators
@@ -72,6 +77,9 @@ pub const ToolGameObjectView = struct {
     // startObj
     starObj: StarObj = undefined,
     starObjBackground: StarObjBackground = undefined,
+    // in-game-gui
+    testLabel: [:0]const u8 = undefined,
+    dimmingLabel: DimmingLabel = undefined,
 
     pub fn init(self: *ToolGameObjectView) !void {
         // ALLOCATOR
@@ -140,6 +148,19 @@ pub const ToolGameObjectView = struct {
             .debug = false,
         };
         try self.starObjBackground.init(self.gpaAllocator);
+        //
+        self.testLabel = try CHelper.toCString(self.gpaAllocator, "Hello dimming label");
+        self.dimmingLabel = DimmingLabel{
+            .rendererQueue = &self.rendererQueue,
+            .text = self.testLabel,
+            .fontSize = 16.0,
+            .x = 16,
+            .y = 16,
+            .w = 100,
+            .h = 20,
+            .debug = false,
+            .animating = true,
+        };
         // StarObj Background
         std.debug.print("REACHED EN OF INIT", .{});
     }
@@ -154,6 +175,7 @@ pub const ToolGameObjectView = struct {
             // std.debug.print("DT {any}", .{dt});
             self.starObj.update(dt);
             try self.starObjBackground.update(dt);
+            self.dimmingLabel.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -166,6 +188,7 @@ pub const ToolGameObjectView = struct {
                 // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});
                 // try self.starObj.render();
                 try self.starObjBackground.render();
+                try self.dimmingLabel.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();

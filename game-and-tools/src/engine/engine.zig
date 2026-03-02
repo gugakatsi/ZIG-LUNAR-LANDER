@@ -5,6 +5,9 @@ pub const rendererQueue = @import("./systems/renderer/renderer-queue.zig");
 pub const uiQueue = @import("./systems/renderer/ui-event-queue.zig");
 pub const transform = @import("./systems/renderer/transform-system.zig");
 
+// C-helpers
+pub const cHelpers = @import("./systems/c-helpers.zig");
+
 // DebugLog
 pub const DebugLog = @import("./systems/debug-log.zig");
 
