@@ -35,6 +35,6 @@ pub fn launchTerrainTool() !void {}
 
 pub fn launchGameObjectViewTool() !void {
     var gov = GameObjectView{};
-    gov.init();
+    try gov.init();
     try gov.loop();
 }

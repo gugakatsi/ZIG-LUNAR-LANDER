@@ -7,6 +7,19 @@ pub const Vec2 = extern struct {
 };
 
 pub const MathHelper = struct {
+    // TODO FIX RANDOM RANGE
+    pub fn randomFloatRange(min: f32, max: f32) !f32 {
+        var prng: std.Random.DefaultPrng = .init(blk: {
+            var seed: u64 = undefined;
+            try std.posix.getrandom(std.mem.asBytes(&seed));
+            break :blk seed;
+        });
+        const rand = prng.random();
+        const randFloat = rand.float(f32);
+        const result = randFloat * (max - min) + min;
+        return result;
+    }
+
     pub fn clamp(value: f32, from: f32, to: f32) f32 {
         return rl.math.clamp(value, from, to);
     }

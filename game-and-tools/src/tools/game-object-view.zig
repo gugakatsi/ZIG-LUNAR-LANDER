@@ -39,7 +39,9 @@ const DebugLog = engine.DebugLog.DebugLog;
 const DebugOpts = engine.debugOpts.DebugOptions;
 
 // GameObjects Test
+// Cosmetic
 const StarObj = game_core.CosmeticStar.StarCosmeticObj;
+const StarObjBackground = game_core.CosmeticStarBackground.StartBackgroundAnimationObj;
 
 pub const ToolGameObjectView = struct {
     // Allocators
@@ -49,8 +51,8 @@ pub const ToolGameObjectView = struct {
     frameAllocator: std.heap.ArenaAllocator = undefined,
     // Screen
     windowWrapper: WindowWrapper = undefined,
-    screenWidth: i32 = 800,
-    screenHeight: i32 = 450,
+    screenWidth: i32 = 1200,
+    screenHeight: i32 = 800,
     screenConfig: WindowConfig = undefined,
     // Engine-core-modules
     rendererQueue: RendererQueue = undefined,
@@ -69,8 +71,9 @@ pub const ToolGameObjectView = struct {
 
     // startObj
     starObj: StarObj = undefined,
+    starObjBackground: StarObjBackground = undefined,
 
-    pub fn init(self: *ToolGameObjectView) void {
+    pub fn init(self: *ToolGameObjectView) !void {
         // ALLOCATOR
         self.gpa = std.heap.GeneralPurposeAllocator(.{}){};
         self.gpaAllocator = self.gpa.allocator();
@@ -124,6 +127,19 @@ pub const ToolGameObjectView = struct {
             .rendererQueue = &self.rendererQueue,
             .debug = false,
         };
+        // TODO distnghs between mem.alloc and mem.AreanaAlloc etc...
+        self.starObjBackground = StarObjBackground{
+            .rendererQueue = &self.rendererQueue,
+            .x = 0,
+            .y = 0,
+            .r = 1,
+            .w = self.screenWidth,
+            .h = @divFloor(self.screenHeight, 2),
+            .allocator = self.gpaAllocator,
+            .stars = undefined,
+            .debug = false,
+        };
+        try self.starObjBackground.init(self.gpaAllocator);
         // StarObj Background
         std.debug.print("REACHED EN OF INIT", .{});
     }
@@ -135,8 +151,9 @@ pub const ToolGameObjectView = struct {
             // std.debug.print("REACHED INSIDE LOOP", .{});
             // update
             const dt = self.windowWrapper.getFrameTime();
-            std.debug.print("DT {any}", .{dt});
+            // std.debug.print("DT {any}", .{dt});
             self.starObj.update(dt);
+            try self.starObjBackground.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -147,7 +164,8 @@ pub const ToolGameObjectView = struct {
                 defer self.camera.end();
                 // Render queue
                 // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});
-                try self.starObj.render();
+                // try self.starObj.render();
+                try self.starObjBackground.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();
@@ -156,10 +174,11 @@ pub const ToolGameObjectView = struct {
     }
 
     pub fn flushRenderQueue(self: *ToolGameObjectView) !void {
-        const cmd = self.rendererQueue.pop();
-        if (cmd) |renderCmd| {
-            try Renderer.render(&renderCmd.data, false);
+        for (self.rendererQueue.queue.items) |cmd| {
+            try Renderer.render(&cmd.data, false);
         }
+
+        self.rendererQueue.queue.clearRetainingCapacity();
     }
 
     pub fn deinit(self: *ToolGameObjectView) void {

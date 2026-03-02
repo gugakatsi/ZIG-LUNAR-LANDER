@@ -39,7 +39,7 @@ pub const StarCosmeticObj = struct {
 
     pub fn render(self: *const StarCosmeticObj) !void {
         const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = self.transparency };
-        std.debug.print("COLOR {any}", .{color});
+        // std.debug.print("COLOR {any}", .{color});
         const circle = RenderCircle{ .x = self.x, .y = self.y, .r = self.r, .rotation = 0, .color = color.toRl(), .filled = true };
         const command = RendererCommand{
             .zOrder = 0,
