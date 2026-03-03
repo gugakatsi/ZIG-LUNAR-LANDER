@@ -23,6 +23,32 @@ pub const RaylibBackend = InputBackend{
     .isMouseButtonPressed = rl.isMouseButtonPressed,
 };
 
+pub const RayKey = struct {
+    // getKey(key: i32) {
+    //     return rl.KeyboardKey.
+    // }
+    pub fn getKeyUp() rl.KeyboardKey {
+        return rl.KeyboardKey.up;
+    }
+
+    pub fn getKeyDown() rl.KeyboardKey {
+        return rl.KeyboardKey.down;
+    }
+
+    pub fn getKeyRight() rl.KeyboardKey {
+        return rl.KeyboardKey.right;
+    }
+
+    pub fn getKeyLeft() rl.KeyboardKey {
+        return rl.KeyboardKey.left;
+    }
+
+    pub fn getKeySpace() rl.KeyboardKey {
+        return rl.KeyboardKey.space;
+    }
+};
+
+// TODO wrap rayKey
 pub const InputManager = struct {
     allocator: std.mem.Allocator = undefined,
     backend: InputBackend = undefined,
@@ -41,11 +67,11 @@ pub const InputManager = struct {
         self.inputRecord.deinit(self.allocator);
     }
 
-    pub fn isKeyPressed(self: *InputManager, key: i32) bool {
+    pub fn isKeyPressed(self: *InputManager, key: rl.KeyboardKey) bool {
         return self.backend.isKeyPressed(key);
     }
 
-    pub fn isMouseButtonPressed(self: *InputManager, button: i32) bool {
+    pub fn isMouseButtonPressed(self: *InputManager, button: rl.KeyboardKey) bool {
         return self.backend.isMouseButtonPressed(button);
     }
 

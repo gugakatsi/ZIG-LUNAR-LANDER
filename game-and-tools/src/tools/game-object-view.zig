@@ -169,7 +169,7 @@ pub const ToolGameObjectView = struct {
         };
         try self.starObjBackground.init(self.gpaAllocator);
         //
-        self.testLabel = try CHelper.toCString(self.gpaAllocator, "HIGH SCORES");
+        self.testLabel = try CHelper.toCString(self.gpaAllocator, "1000");
         self.dimmingLabel = DimmingLabel{
             .rendererQueue = &self.rendererQueue,
             .text = self.testLabel,
@@ -243,6 +243,33 @@ pub const ToolGameObjectView = struct {
             self.inGameIconLabel.init();
         }
         // ChooseNumberLabel
+        if (self.upButtonTexture) |upButtonText| {
+            if (self.downButtonTexture) |downButtonText| {
+                self.chooseNumberLabel = ChooseNumberLabel{
+                    .rendererQueue = &self.rendererQueue,
+                    .engineCtx = &self.engineCtx,
+                    .value = 1000,
+                    .w = 0,
+                    .h = 0,
+                    .animating = false,
+                    .inc = 100,
+                    .dec = 100,
+                    .upArrowTexture = upButtonText,
+                    .downArrowTexture = downButtonText,
+                    .title = CHelper.rlFormatStrInt(1000),
+                    .transform = .{
+                        .x = 300,
+                        .y = 300,
+                        .rotation = 0,
+                        .scale = undefined,
+                    },
+                    .titleColor = Color{ .a = 255, .b = 255, .g = 255, .r = 255 },
+                    .iconColor = Color{ .a = 255, .b = 255, .g = 255, .r = 255 },
+                    .fontSize = 30,
+                };
+                self.chooseNumberLabel.init(&self.engineCtx);
+            }
+        }
 
         // ShipUI
 
@@ -261,6 +288,7 @@ pub const ToolGameObjectView = struct {
             self.dimmingLabel.update(dt);
             try self.inGameIcon.update(dt);
             try self.inGameIconLabel.update(dt);
+            try self.chooseNumberLabel.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -275,7 +303,8 @@ pub const ToolGameObjectView = struct {
                 try self.starObjBackground.render();
                 try self.dimmingLabel.render();
                 try self.inGameIcon.render();
-                try self.inGameIconLabel.render();
+                // try self.inGameIconLabel.render();
+                try self.chooseNumberLabel.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();

@@ -1,5 +1,7 @@
 // ingame-icon-label.zig
 // label with image icon on the left
+const std = @import("std");
+
 const renderer = @import("engine");
 const rendererQueue = renderer.rendererQueue;
 const Transform = renderer.transform.Transform;
@@ -12,13 +14,20 @@ const Tween = renderer.tween.Tween;
 const Font = renderer.resManager.Font;
 const DebugOpts = @import("engine").debugOpts.DebugOptions;
 
+const ResManager = renderer.resManager;
+
 const EngineContext = @import("engine").engineContext.EngineContext;
 
 const RendererQueue = rendererQueue.RendererQueue;
 const RendererCommand = rendererQueue.RenderCommand;
 
-const InGameIcon = @import("./ingame-icon-label.zig");
-const DimmingLabel = @import("./dimming-label.zig");
+const InGameIcon = @import("./icons.zig").InGameIcon;
+const DimmingLabel = @import("./dimming-label.zig").DimmingLabel;
+
+// Chelper
+const CHelpers = renderer.cHelpers.CHelpers;
+
+const RayKey = renderer.inputManager.RayKey;
 
 pub const ChooseNumberLabel = struct {
     rendererQueue: *RendererQueue,
@@ -30,10 +39,17 @@ pub const ChooseNumberLabel = struct {
     engineCtx: *const EngineContext,
 
     transform: Transform,
-    w: f32,
-    h: f32,
+    w: i32,
+    h: i32,
 
-    title: []const u8,
+    upArrowTexture: ResManager.Texture,
+    downArrowTexture: ResManager.Texture,
+
+    title: [:0]const u8,
+    titleLen: i32 = 0,
+    titleColor: Color,
+    iconColor: Color,
+    fontSize: i32 = 30,
     text: DimmingLabel = undefined,
     leftIcon: InGameIcon = undefined,
     rightIcon: InGameIcon = undefined,
@@ -42,48 +58,56 @@ pub const ChooseNumberLabel = struct {
 
     pub fn init(self: *ChooseNumberLabel, engineCtx: *const EngineContext) void {
         self.engineCtx = engineCtx;
-        self.leftIcon = .{ .transform = Transform{
+        self.leftIcon = InGameIcon{ .rendererQueue = self.rendererQueue, .transform = Transform{
             .x = self.transform.x,
             .y = self.transform.y,
-        }, .w = self.w - 8, .h = self.h - 8, .color = Color{}, .animating = self.animating };
+            .rotation = 0,
+            .scale = undefined,
+        }, .w = self.w - 8, .h = self.h - 8, .color = self.iconColor, .texture = self.upArrowTexture };
         self.text = DimmingLabel{
+            .rendererQueue = self.rendererQueue,
             .text = self.title,
-            .fontSize = 12.0,
-            .x = self.transform.x + 16,
-            .y = self.transform.y,
+            .fontSize = self.fontSize,
+            .x = self.transform.x + self.leftIcon.texture.textureObj.width + 32,
+            .y = self.transform.y + @divFloor(self.leftIcon.texture.textureObj.height, 3),
             .w = 50,
             .h = 15,
             .animating = self.animating,
             .debug = false,
         };
-        self.rightIcon = .{ .transform = Transform{
-            .x = self.text.x + 16,
+        const titleU: [:0]const u8 = CHelpers.rlFormatStrInt(self.value);
+        self.titleLen = CHelpers.measureTextWidthWithDefaultFont(titleU, self.fontSize);
+        self.rightIcon = InGameIcon{ .rendererQueue = self.rendererQueue, .transform = Transform{
+            .x = self.text.x + self.titleLen + 32,
             .y = self.transform.y,
-        }, .w = self.w - 8, .h = self.h - 8, .color = Color{}, .animating = self.animating };
+            .rotation = 0,
+            .scale = undefined,
+        }, .w = self.w - 8, .h = self.h - 8, .color = self.iconColor, .texture = self.downArrowTexture };
     }
 
-    pub fn update(self: *ChooseNumberLabel, dt: f32) void {
+    pub fn deinit(self: *ChooseNumberLabel) void {
+        _ = self;
+    }
+
+    pub fn refreshTitle(self: *ChooseNumberLabel) void {
+        const newTitle = CHelpers.rlFormatStrInt(self.value);
+        self.text.text = newTitle;
+    }
+
+    pub fn update(self: *ChooseNumberLabel, dt: f32) !void {
         _ = dt;
-        if (self.engineCtx.inputManager.isKeyPressed(1)) {
+        if (self.engineCtx.inputManager.isKeyPressed(RayKey.getKeyUp())) {
             self.value = self.value + self.inc;
-        } else if (self.engineCtx.inputManager.isKeyPressed(2)) {
-            self.value = self.value + self.dec;
+            self.refreshTitle();
+        } else if (self.engineCtx.inputManager.isKeyPressed(RayKey.getKeyDown())) {
+            self.value = self.value - self.dec;
+            self.refreshTitle();
         }
     }
 
     pub fn render(self: *ChooseNumberLabel) !void {
-        const icon = RendererData{
-            .texture = self.leftIcon.render(),
-        };
-        const label = RendererData{ .text = self.text.render() };
-        const icon1 = RendererData{
-            .texture = self.rightIcon.render(),
-        };
-        const iconCmd = RendererCommand{ .zOrder = 0, .data = icon };
-        const labelCmd = RendererCommand{ .zOrder = 0, .data = label };
-        const icon1Cmd = RendererCommand{ .zOrder = 0, .data = icon1 };
-        try self.rendererQueue.push(iconCmd);
-        try self.rendererQueue.push(labelCmd);
-        try self.rendererQueue.push(icon1Cmd);
+        try self.leftIcon.render();
+        try self.text.render();
+        try self.rightIcon.render();
     }
 };
