@@ -169,7 +169,7 @@ pub const ToolGameObjectView = struct {
         };
         try self.starObjBackground.init(self.gpaAllocator);
         //
-        self.testLabel = try CHelper.toCString(self.gpaAllocator, "Hello dimming label");
+        self.testLabel = try CHelper.toCString(self.gpaAllocator, "HIGH SCORES");
         self.dimmingLabel = DimmingLabel{
             .rendererQueue = &self.rendererQueue,
             .text = self.testLabel,
@@ -213,7 +213,35 @@ pub const ToolGameObjectView = struct {
             } };
         }
         // InGameIconLabel
-
+        if (self.tabButtonTexture) |tabTexture| {
+            self.inGameIconLabel = IconLabel.InGameIconLabel{
+                .fontSize = 30,
+                .rendererQueue = &self.rendererQueue,
+                .transform = .{
+                    .x = 400,
+                    .y = 400,
+                    .rotation = 0,
+                    .scale = undefined,
+                },
+                .h = 50,
+                .w = 50,
+                .title = self.testLabel,
+                .iconColor = Color{
+                    .a = 255,
+                    .b = 255,
+                    .g = 255,
+                    .r = 255,
+                },
+                .textColor = Color{
+                    .a = 255,
+                    .b = 255,
+                    .g = 255,
+                    .r = 255,
+                },
+                .texture = tabTexture,
+            };
+            self.inGameIconLabel.init();
+        }
         // ChooseNumberLabel
 
         // ShipUI
@@ -232,6 +260,7 @@ pub const ToolGameObjectView = struct {
             try self.starObjBackground.update(dt);
             self.dimmingLabel.update(dt);
             try self.inGameIcon.update(dt);
+            try self.inGameIconLabel.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -246,6 +275,7 @@ pub const ToolGameObjectView = struct {
                 try self.starObjBackground.render();
                 try self.dimmingLabel.render();
                 try self.inGameIcon.render();
+                try self.inGameIconLabel.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();

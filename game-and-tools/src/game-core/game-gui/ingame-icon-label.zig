@@ -6,6 +6,7 @@ const Transform = renderer.transform.Transform;
 const RendererData = renderer.renderer.RendererData;
 const RendererText = renderer.renderer.RendererText;
 const RendererTexture = renderer.renderer.RendererTexture;
+const ResManager = renderer.resManager;
 
 const Color = renderer.color.Color;
 const Tween = renderer.tween.Tween;
@@ -15,32 +16,41 @@ const DebugOpts = @import("engine").debugOpts.DebugOptions;
 const RendererQueue = rendererQueue.RendererQueue;
 const RendererCommand = rendererQueue.RenderCommand;
 
-const InGameIcon = @import("./ingame-icon-label.zig");
-const DimmingLabel = @import("./dimming-label.zig");
+const InGameIcon = @import("./icons.zig").InGameIcon;
+const DimmingLabel = @import("./dimming-label.zig").DimmingLabel;
 
+// TODO: add animation to InGameIcon
 pub const InGameIconLabel = struct {
     rendererQueue: *RendererQueue,
 
     transform: Transform,
-    w: f32,
-    h: f32,
+    w: i32,
+    h: i32,
 
-    title: []const u8,
+    title: [:0]const u8,
+    fontSize: i32 = 12,
+    texture: ResManager.Texture,
+    iconColor: Color,
+    textColor: Color,
+
     text: DimmingLabel = undefined,
     icon: InGameIcon = undefined,
-
-    animating: bool,
+    animating: bool = false,
 
     pub fn init(self: *InGameIconLabel) void {
-        self.icon = .{ .transform = Transform{
+        self.icon = InGameIcon{ .rendererQueue = self.rendererQueue, .transform = Transform{
             .x = self.transform.x,
             .y = self.transform.y,
-        }, .w = self.w - 8, .h = self.h - 8, .color = Color{}, .animating = self.animating };
+            .rotation = 0,
+            .scale = undefined,
+        }, .texture = self.texture, .w = self.w - 8, .h = self.h - 8, .color = self.iconColor };
         self.text = DimmingLabel{
+            .rendererQueue = self.rendererQueue,
             .text = self.title,
-            .fontSize = 12.0,
-            .x = self.transform.x + 16,
-            .y = self.transform.y,
+            // .color = self.textColor,
+            .fontSize = self.fontSize,
+            .x = self.transform.x + 16 + self.texture.textureObj.width,
+            .y = self.transform.y + @divFloor(self.texture.textureObj.height, 3),
             .w = 50,
             .h = 15,
             .animating = self.animating,
@@ -48,21 +58,13 @@ pub const InGameIconLabel = struct {
         };
     }
 
-    pub fn update(dt: f32) void {
+    pub fn update(self: *InGameIconLabel, dt: f32) !void {
+        _ = self;
         _ = dt;
     }
 
     pub fn render(self: *InGameIconLabel) !void {
-        const icon = RendererData{
-            .texture = self.icon.render(),
-        };
-        const label = RendererData{ .text = self.text.render() };
-        const iconCmd = RendererCommand{
-            .zOrder = 0,
-            .data = icon,
-        };
-        const labelCmd = RendererCommand{ .zOrder = 0, .data = label };
-        try self.rendererQueue.push(iconCmd);
-        try self.rendererQueue.push(labelCmd);
+        try self.icon.render();
+        try self.text.render();
     }
 };
