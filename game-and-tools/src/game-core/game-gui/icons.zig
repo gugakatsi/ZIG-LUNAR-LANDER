@@ -12,23 +12,22 @@ const RendererQueue = rendererQueue.RendererQueue;
 const RendererCommand = rendererQueue.RenderCommand;
 
 // For res-manager
-pub const InGameIconsList = enum(i32) {
-    KEYBOARD_TAB_BUTTON,
-};
+pub const InGameIconsList = enum(i32) { KEYBOARD_TAB_BUTTON = 0, UP_ARROW_BUTTON = 1, DOWN_ARROW_BUTTON = 2 };
 
 pub const InGameIcon = struct {
     rendererQueue: *RendererQueue,
 
-    texture: Image,
+    texture: ResManager.Texture,
 
     transform: Transform,
-    w: f32,
-    h: f32,
+    w: i32,
+    h: i32,
     color: Color,
 
     pub fn init() void {}
 
-    pub fn update(dt: f32) void {
+    pub fn update(self: *InGameIcon, dt: f32) !void {
+        _ = self;
         _ = dt;
     }
 
@@ -37,10 +36,12 @@ pub const InGameIcon = struct {
             .x = self.transform.x,
             .y = self.transform.y,
             .color = self.color.toRl(),
-            .texture = self.texture,
+            .texture = self.texture.textureObj,
             .rotation = self.transform.rotation,
         };
-        const cmd = RendererCommand{ .zOrder = 0, .data = texture };
+        const cmd = RendererCommand{ .zOrder = 0, .data = RendererData{
+            .texture = texture,
+        } };
         try self.rendererQueue.push(cmd);
     }
 };

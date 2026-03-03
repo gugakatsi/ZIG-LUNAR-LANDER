@@ -47,6 +47,15 @@ const StarObj = game_core.CosmeticStar.StarCosmeticObj;
 const StarObjBackground = game_core.CosmeticStarBackground.StartBackgroundAnimationObj;
 // GAME_GUI
 const DimmingLabel = game_core.DimmingLabel.DimmingLabel;
+const ChooseNumberLabel = game_core.ChooseNumberLabel.ChooseNumberLabel;
+const InGameIcon = game_core.Icons;
+const IconLabel = game_core.InGameIconLabel;
+const ShipUi = game_core.ShipUi;
+// DEBUG MENUS
+
+// GAME MAP (BASIC)
+
+// GAME OBJS (Ship and animation)
 
 pub const ToolGameObjectView = struct {
     // Allocators
@@ -80,6 +89,17 @@ pub const ToolGameObjectView = struct {
     // in-game-gui
     testLabel: [:0]const u8 = undefined,
     dimmingLabel: DimmingLabel = undefined,
+    inGameIcon: InGameIcon.InGameIcon = undefined,
+    inGameIconLabel: IconLabel.InGameIconLabel = undefined,
+    chooseNumberLabel: ChooseNumberLabel = undefined,
+    shipUi: ShipUi.ShipUi = undefined,
+    // images
+    downButtonImage: [:0]const u8 = undefined,
+    upButtonImage: [:0]const u8 = undefined,
+    tabButtonImage: [:0]const u8 = undefined,
+    downButtonTexture: ?resManager.Texture = undefined,
+    tabButtonTexture: ?resManager.Texture = undefined,
+    upButtonTexture: ?resManager.Texture = undefined,
 
     pub fn init(self: *ToolGameObjectView) !void {
         // ALLOCATOR
@@ -163,6 +183,41 @@ pub const ToolGameObjectView = struct {
         };
         // StarObj Background
         std.debug.print("REACHED EN OF INIT", .{});
+
+        // load assets
+        self.downButtonImage = try CHelper.toCString(self.gpaAllocator, "assets/images/down-arrow-white.png");
+        self.upButtonImage = try CHelper.toCString(self.gpaAllocator, "assets/images/up-arrow-white.png");
+        self.tabButtonImage = try CHelper.toCString(self.gpaAllocator, "assets/images/tab-white.png");
+        try self.resManager.loadImagefileAs(self.downButtonImage, @intFromEnum(InGameIcon.InGameIconsList.DOWN_ARROW_BUTTON));
+        try self.resManager.loadImagefileAs(self.upButtonImage, @intFromEnum(InGameIcon.InGameIconsList.UP_ARROW_BUTTON));
+        try self.resManager.loadImagefileAs(self.tabButtonImage, @intFromEnum(InGameIcon.InGameIconsList.KEYBOARD_TAB_BUTTON));
+        try self.resManager.loadTextureAs(self.downButtonImage, @intFromEnum(InGameIcon.InGameIconsList.DOWN_ARROW_BUTTON));
+        try self.resManager.loadTextureAs(self.upButtonImage, @intFromEnum(InGameIcon.InGameIconsList.UP_ARROW_BUTTON));
+        try self.resManager.loadTextureAs(self.tabButtonImage, @intFromEnum(InGameIcon.InGameIconsList.KEYBOARD_TAB_BUTTON));
+        self.downButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.DOWN_ARROW_BUTTON));
+        self.upButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.UP_ARROW_BUTTON));
+        self.tabButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.KEYBOARD_TAB_BUTTON));
+        // InGameIcon
+        if (self.tabButtonTexture) |tabTexture| {
+            std.debug.print("TEXTURE {any}", .{tabTexture});
+            self.inGameIcon = InGameIcon.InGameIcon{ .rendererQueue = &self.rendererQueue, .color = Color{
+                .a = 255,
+                .b = 255,
+                .g = 255,
+                .r = 255,
+            }, .h = 32, .w = 32, .texture = tabTexture, .transform = .{
+                .rotation = 0,
+                .x = 100,
+                .y = 100,
+                .scale = undefined,
+            } };
+        }
+        // InGameIconLabel
+
+        // ChooseNumberLabel
+
+        // ShipUI
+
     }
 
     pub fn loop(self: *ToolGameObjectView) !void {
@@ -176,19 +231,21 @@ pub const ToolGameObjectView = struct {
             self.starObj.update(dt);
             try self.starObjBackground.update(dt);
             self.dimmingLabel.update(dt);
+            try self.inGameIcon.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
             DrawManager.clearBackground();
             // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
             {
-                self.camera.begin();
-                defer self.camera.end();
+                // self.camera.begin();
+                // defer self.camera.end();
                 // Render queue
                 // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});
                 // try self.starObj.render();
                 try self.starObjBackground.render();
                 try self.dimmingLabel.render();
+                try self.inGameIcon.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();

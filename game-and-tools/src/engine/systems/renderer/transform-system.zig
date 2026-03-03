@@ -2,8 +2,8 @@
 const rl = @import("raylib");
 
 pub const Transform = struct {
-    x: f32,
-    y: f32,
-    rotation: f32,
+    x: i32,
+    y: i32,
+    rotation: i32,
     scale: rl.Vector2,
 };

@@ -18,6 +18,11 @@ pub const Sound = struct {
     soundObj: rl.Sound,
 };
 
+pub const Texture = struct {
+    name: i32,
+    textureObj: rl.Texture2D,
+};
+
 pub const Image = struct {
     name: i32,
     imageObj: rl.Image,
@@ -33,6 +38,7 @@ pub const ResManager = struct {
     soundMap: std.AutoHashMap(i32, Sound) = undefined,
     imageMap: std.AutoHashMap(i32, Image) = undefined,
     fontMap: std.AutoHashMap(i32, Font) = undefined,
+    textureMap: std.AutoHashMap(i32, Texture) = undefined,
 
     // pub fn loadFontsFromDir(dir: []u8) !void {}
     pub fn init(self: *ResManager, allocator: std.mem.Allocator, debugOpts: DebugOpts) void {
@@ -40,6 +46,7 @@ pub const ResManager = struct {
         self.soundMap = .init(allocator);
         self.imageMap = .init(allocator);
         self.fontMap = .init(allocator);
+        self.textureMap = .init(allocator);
     }
 
     pub fn deinit(self: *ResManager) void {
@@ -61,6 +68,13 @@ pub const ResManager = struct {
         var itF = self.fontMap.iterator();
         while (itF.next()) |font| {
             rl.unloadFont(font.value_ptr.fontObj);
+        }
+        self.fontMap.deinit();
+
+        // unload textures
+        var itT = self.textureMap.iterator();
+        while (itT.next()) |texture| {
+            rl.unloadTexture(texture.value_ptr.textureObj);
         }
         self.fontMap.deinit();
     }
@@ -95,6 +109,18 @@ pub const ResManager = struct {
         }
         const image: rl.Image = try rl.loadImage(from);
         try self.imageMap.put(as, Image{ .name = as, .imageObj = image });
+    }
+
+    pub fn loadTextureAs(self: *ResManager, from: [:0]const u8, as: i32) !void {
+        if (self.debugOpts.disableImage) {
+            return;
+        }
+        const texture: rl.Texture = try rl.Texture.init(from);
+        try self.textureMap.put(as, Texture{ .name = as, .textureObj = texture });
+    }
+
+    pub fn getTexture(self: *ResManager, key: i32) ?Texture {
+        return self.textureMap.get(key);
     }
 };
 

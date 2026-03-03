@@ -171,6 +171,7 @@ pub const Renderer = struct {
     }
 
     pub fn renderTexture(textureData: *const RendererTexture, debugOverlay: bool) !void {
+        // std.debug.print("TEXTURE {any}", .{tex})
         rl.drawTexture(
             textureData.texture,
             textureData.x,
