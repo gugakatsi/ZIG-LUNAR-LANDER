@@ -272,7 +272,15 @@ pub const ToolGameObjectView = struct {
         }
 
         // ShipUI
-
+        self.shipUi = ShipUi.ShipUi{
+            .rendererQueue = &self.rendererQueue,
+            .allocator = self.gpaAllocator,
+            .x = 32,
+            .y = 132,
+            .x1 = self.screenWidth - 140,
+            .y2 = 132,
+        };
+        try self.shipUi.init(self.gpaAllocator);
     }
 
     pub fn loop(self: *ToolGameObjectView) !void {
@@ -289,6 +297,7 @@ pub const ToolGameObjectView = struct {
             try self.inGameIcon.update(dt);
             try self.inGameIconLabel.update(dt);
             try self.chooseNumberLabel.update(dt);
+            try self.shipUi.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -305,6 +314,7 @@ pub const ToolGameObjectView = struct {
                 try self.inGameIcon.render();
                 // try self.inGameIconLabel.render();
                 try self.chooseNumberLabel.render();
+                try self.shipUi.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();

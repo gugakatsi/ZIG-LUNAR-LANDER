@@ -19,11 +19,11 @@ pub const DimmingLabel = struct {
     text: [:0]const u8,
 
     font: ?Font = null,
-    fontSize: i32,
+    fontSize: i32 = 18,
     x: i32,
     y: i32,
-    w: i32,
-    h: i32,
+    w: i32 = 0,
+    h: i32 = 0,
 
     animating: bool = false,
 
