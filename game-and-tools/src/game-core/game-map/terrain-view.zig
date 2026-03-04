@@ -25,13 +25,20 @@ pub const TerrainView = struct {
     rendererQueue: *RendererQueue,
 
     terrain: terrainGenerator.Terrain,
-    w: f32,
-    h: f32,
-    thickness: f32,
+    rotation: i32 = 0,
+    w: i32 = 0,
+    h: i32 = 0,
+    thickness: i32 = 1,
     color: Color,
+    padColor: Color = Color{
+        .r = 0,
+        .g = 255,
+        .b = 0,
+        .a = 25,
+    },
 
-    offsetX: f32 = 0.0,
-    offsetY: f32 = 0.0,
+    offsetX: i32 = 0,
+    offsetY: i32 = 0,
 
     transparency: u8 = 255,
     tween: Tween = .{
@@ -56,17 +63,20 @@ pub const TerrainView = struct {
 
     pub fn render(self: *TerrainView) !void {
         const a = if (self.animating) self.transparency else 255;
-        const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = a }; // TODO color or thickness different when isPad + DimmingLabel indicxating 2x or
+        var color = if (self.terrain.isPad) self.padColor else self.color;
+        color.a = a;
         const line = RendererLine{
             .x1 = self.terrain.x1 + self.offsetX,
             .y1 = self.terrain.y1 + self.offsetY,
-            .x2 = self.terrain.x1 + self.offsetX,
-            .y2 = self.terrain.y1 + self.offsetY,
+            .x2 = self.terrain.x2 + self.offsetX,
+            .y2 = self.terrain.y2 + self.offsetY,
             .thickness = self.thickness,
             .color = color.toRl(),
-            .rotation = self.transform.rotation,
+            .rotation = self.rotation,
         };
-        const cmd = RendererCommand{ .zOrder = 0, .data = line };
+        const cmd = RendererCommand{ .zOrder = 0, .data = RendererData{
+            .line = line,
+        } };
         try self.rendererQueue.push(cmd);
     }
 };

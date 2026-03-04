@@ -16,6 +16,10 @@ pub const InGameIconLabel = @import("./game-gui/ingame-icon-label.zig");
 pub const ShipLabel = @import("./game-gui/ingame-icon-label.zig");
 pub const ShipUi = @import("./game-gui/ship-ui.zig");
 
+// Debug ui
+pub const GameDebugMenu = @import("./game-gui/game-debug-menu.zig");
+pub const EngineDebugMenu = @import("./game-gui/engine-debug-menu.zig");
+
 // Game Map
 pub const MapView = @import("./game-map/map-view.zig");
 pub const TerrainChunk = @import("./game-map/terrain-chunk.zig");

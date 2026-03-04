@@ -27,28 +27,30 @@ const RendererQueue = rendererQueue.RendererQueue;
 const RendererCommand = rendererQueue.RenderCommand;
 
 pub const TerrainChunk = struct {
+    rendererQueue: *RendererQueue,
     allocator: std.mem.Allocator,
 
     visible: bool = true,
 
-    x: f32,
-    y: f32,
-    w: f32,
-    h: f32,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
     color: Color,
 
-    segWidth: f32,
+    segWidth: i32 = 25,
     padCount: usize,
 
-    offsetX: f32 = 0.0,
-    offsetY: f32 = 0.0,
+    offsetX: i32 = 0,
+    offsetY: i32 = 0,
 
-    chunk: std.ArrayList(Terrain),
+    chunk: std.ArrayList(Terrain) = .empty,
 
     // initialize single chunk or should it?
     pub fn init(self: *TerrainChunk, allocator: std.mem.Allocator) !void {
         self.allocator = allocator;
         self.chunk = try TerrainGenerator.generateTerrain(self.allocator, self.w, self.segWidth, self.h, self.padCount);
+        TerrainGenerator.applyOffsets(&self.chunk, 0, self.y);
     }
 
     pub fn deinit(self: *TerrainChunk) void {
@@ -56,15 +58,16 @@ pub const TerrainChunk = struct {
     }
 
     // move whole chunk by offset
-    pub fn move(self: *TerrainChunk, offsetX: f32, offsetY: f32) void {
+    pub fn move(self: *TerrainChunk, offsetX: i32, offsetY: i32) void {
         self.offsetX = self.offsetX + offsetX;
         self.offsetY = self.offsetY + offsetY;
     }
 
     // render IGNORE TYPE ISSUES JSUT FOR CONECPT
     pub fn render(self: *TerrainChunk) !void {
-        for (self.chunk.items) |item| {
-            const trrn = TerrainView{ .terrain = item, .color = self.color, .offsetX = self.offsetX, .offsetY = self.offsetY };
+        for (self.chunk.items) |*item| {
+            const animating = if (item.isPad) true else false;
+            var trrn = TerrainView{ .rendererQueue = self.rendererQueue, .terrain = item.*, .color = self.color, .offsetX = self.offsetX, .offsetY = self.offsetY, .animating = animating };
             try trrn.render();
         }
     }

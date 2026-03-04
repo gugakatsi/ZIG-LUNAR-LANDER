@@ -22,8 +22,8 @@ const RendererCommand = rendererQueue.RenderCommand;
 const DimmingLabel = @import("./dimming-label.zig").DimmingLabel;
 
 pub const GameDebugMenu = struct {
-    x: f32,
-    y: f32,
+    x: i32,
+    y: i32,
 
     fps: f32,
     velX: f32,

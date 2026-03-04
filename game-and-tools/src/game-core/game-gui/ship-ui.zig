@@ -19,6 +19,7 @@ const cHelpers = renderer.cHelpers.CHelpers;
 
 const DimmingLabel = @import("./dimming-label.zig").DimmingLabel;
 
+// TOOD FIX buffer issue in CHelpers
 pub const ShipUi = struct {
     rendererQueue: *RendererQueue,
     allocator: std.mem.Allocator = undefined,

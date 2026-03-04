@@ -157,7 +157,8 @@ pub const Renderer = struct {
         rl.drawLine(line.x1, line.y1, line.x2, line.y2, line.color);
         if (debugOverlay) {
             rl.drawCircle(line.x1, line.y1, 5, .green);
-            rl.drawCircle(line.x2, line.y2, 5, .green);
+            rl.drawCircle(line.x2, line.y2, 5, .red);
+            // rl.drawCircle(line.x2 + 5, line.y2, 5, .red);
             // renderIdInMiddleOf(line);
         }
     }

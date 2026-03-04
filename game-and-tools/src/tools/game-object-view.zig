@@ -52,10 +52,15 @@ const InGameIcon = game_core.Icons;
 const IconLabel = game_core.InGameIconLabel;
 const ShipUi = game_core.ShipUi;
 // DEBUG MENUS
-
+const GameDebugMenu = game_core.GameDebugMenu;
+const EngineDebugMenu = game_core.EngineDebugMenu;
 // GAME MAP (BASIC)
-
+const MapView = game_core.MapView;
 // GAME OBJS (Ship and animation)
+const Ship = game_core.Ship;
+const ShipEngine = game_core.ShipEngine;
+const FloatingShip = game_core.FloatingShipAnim;
+const CrashingShip = game_core.CrashingShipAnim;
 
 pub const ToolGameObjectView = struct {
     // Allocators
@@ -100,6 +105,16 @@ pub const ToolGameObjectView = struct {
     downButtonTexture: ?resManager.Texture = undefined,
     tabButtonTexture: ?resManager.Texture = undefined,
     upButtonTexture: ?resManager.Texture = undefined,
+    // debug menus
+    gameDebugMenu: GameDebugMenu.GameDebugMenu = undefined,
+    engineDebugMenu: EngineDebugMenu.EngineDebugMenu = undefined,
+    // mapview
+    mapView: MapView.MapView = undefined,
+    // ship
+    ship: Ship.Ship = undefined,
+    shipEngine: ShipEngine.ShipEngine = undefined,
+    floatingShip: FloatingShip.FloatingShipAnim = undefined,
+    crashingShip: CrashingShip.CrashShipAnim = undefined,
 
     pub fn init(self: *ToolGameObjectView) !void {
         // ALLOCATOR
@@ -281,6 +296,24 @@ pub const ToolGameObjectView = struct {
             .y2 = 132,
         };
         try self.shipUi.init(self.gpaAllocator);
+
+        // Game-map basic
+        self.mapView = MapView.MapView{
+            .rendererQueue = &self.rendererQueue,
+            .allocator = self.gpaAllocator,
+            .x = 0,
+            .y = 250,
+            .w = self.screenWidth,
+            .h = self.screenHeight,
+            .animating = false,
+        };
+        try self.mapView.init(self.gpaAllocator);
+        // Ship
+
+        // FloatShipAnim
+
+        // CrashShipAnim
+
     }
 
     pub fn loop(self: *ToolGameObjectView) !void {
@@ -304,8 +337,8 @@ pub const ToolGameObjectView = struct {
             DrawManager.clearBackground();
             // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
             {
-                // self.camera.begin();
-                // defer self.camera.end();
+                self.camera.begin();
+                defer self.camera.end();
                 // Render queue
                 // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});
                 // try self.starObj.render();
@@ -315,6 +348,7 @@ pub const ToolGameObjectView = struct {
                 // try self.inGameIconLabel.render();
                 try self.chooseNumberLabel.render();
                 try self.shipUi.render();
+                try self.mapView.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();
