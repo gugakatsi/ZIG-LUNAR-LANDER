@@ -80,7 +80,7 @@ pub const ToolGameObjectView = struct {
     inputManager: InputManager = undefined,
     debugOpts: DebugOpts = undefined,
     // Engine-tools
-    physics: SimplePhysics = undefined,
+    physics: SimplePhysics.SimplePhysics = undefined,
     camera: CameraWrapper = undefined,
     cameraConfig: CameraConfig = undefined,
     stateMachine: StateMachine = undefined,
@@ -142,7 +142,7 @@ pub const ToolGameObjectView = struct {
         self.inputManager = InputManager{};
         self.inputManager.init(self.gpaAllocator, inputManager.RaylibBackend);
         // Engine tools
-        self.physics = SimplePhysics{};
+        self.physics = SimplePhysics.SimplePhysics{};
         // Camera
         self.cameraConfig = CameraConfig{
             .offsetX = 0,
@@ -318,9 +318,9 @@ pub const ToolGameObjectView = struct {
             .rendererQueue = &self.rendererQueue,
             .bodyRadius = 35,
             .transform = .{
-                .x = 180,
-                .y = 190,
-                .rotation = 45,
+                .xv = 180,
+                .yv = 190,
+                .rotationV = 45,
                 .scale = undefined,
             },
         };
@@ -346,7 +346,8 @@ pub const ToolGameObjectView = struct {
             try self.inGameIconLabel.update(dt);
             try self.chooseNumberLabel.update(dt);
             try self.shipUi.update(dt);
-            self.ship.update(dt);
+            // try self.physics.applyGravity(&self.ship.shipEngine.velY, dt);
+            try self.ship.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();

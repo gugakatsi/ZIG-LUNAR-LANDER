@@ -6,11 +6,11 @@ const MathHelper = engine.math.MathHelper;
 const std = @import("std");
 
 pub const ShipEngine = struct {
-    x: f32,
-    y: f32,
+    x: f32 = 0.0,
+    y: f32 = 0.0,
 
-    velX: f32,
-    velY: f32,
+    velX: f32 = 0.0,
+    velY: f32 = 0.0,
 
     maxHSpeed: f32 = 200.0,
     maxVSpeed: f32 = 200.0,
@@ -27,12 +27,17 @@ pub const ShipEngine = struct {
     pub fn init(self: *ShipEngine, startX: f32, startY: f32) void {
         self.x = startX;
         self.y = startY;
+
+        // self.velY = 12.0;
     }
 
     pub fn update(self: *ShipEngine, dt: f32) void {
         // Clamp speeds
         self.velX = MathHelper.clamp(self.velX, -self.maxHSpeed, self.maxHSpeed);
         self.velY = MathHelper.clamp(self.velY, -self.maxVSpeed, self.maxVSpeed);
+
+        // // gravity
+        // self.velY = self.velY - (12.0 * dt);
 
         // Integrate
         self.x += self.velX * dt;

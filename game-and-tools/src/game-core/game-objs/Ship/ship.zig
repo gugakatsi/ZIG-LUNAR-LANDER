@@ -24,6 +24,7 @@ const DebugOpts = @import("engine").debugOpts.DebugOptions;
 const EngineContext = @import("engine").engineContext.EngineContext;
 const SimplePhysics = renderer.physics;
 const InputManager = renderer.inputManager.InputManager;
+const InputHelper = renderer.inputManager.RayKey;
 
 const ShipEngine = @import("./ship-engine.zig").ShipEngine;
 
@@ -37,6 +38,8 @@ pub const ShipMath = struct {
 };
 
 pub const Ship = struct {
+    debug: bool = true,
+
     allocator: std.mem.Allocator = undefined,
     rendererQueue: *RendererQueue,
 
@@ -46,7 +49,7 @@ pub const Ship = struct {
     h: f32, // 200
 
     colliderObject: SimplePhysics.Coll_Shape_Points = undefined, // from engine
-    shipEngine: ShipEngine = undefined,
+    shipEngine: ShipEngine = ShipEngine{},
 
     color: Color = Color{ .r = 0, .g = 0, .b = 255, .a = 255 },
     body: RendererCircle = undefined,
@@ -62,19 +65,18 @@ pub const Ship = struct {
 
         self.initBody();
         try self.initCollisionPoints();
-        // self.shipEngine.init(self.x, self.y);
+        self.shipEngine.init(self.transform.xv, self.transform.yv);
     }
 
     pub fn deinit(self: *Ship) void {
         self.colliderObject.deinit();
     }
 
-    pub fn update(self: *Ship, dt: f32) void {
-        _ = dt;
+    pub fn update(self: *Ship, dt: f32) !void {
+        try self.handleKeyboard(dt);
+        self.shipEngine.update(dt);
+        self.syncShipAndEngine();
         self.updateCollisionPoints();
-        // self.handleKeyboard(dt);
-        // self.shipEngine.update(dt);
-        // self.syncShipAndEngine();
     }
 
     pub fn rotate(px: f32, py: f32, cosA: f32, sinA: f32) struct { x: f32, y: f32 } {
@@ -85,9 +87,9 @@ pub const Ship = struct {
     }
 
     pub fn render(self: *Ship) !void {
-        const worldX = @as(f32, @floatFromInt(self.transform.x));
-        const worldY = @as(f32, @floatFromInt(self.transform.y));
-        const rotationV = @as(f32, @floatFromInt(self.transform.rotation));
+        const worldX = self.transform.xv;
+        const worldY = self.transform.yv;
+        const rotationV = self.transform.rotationV;
 
         const rad: f32 = std.math.degreesToRadians(rotationV);
         const cosA = std.math.cos(rad);
@@ -199,17 +201,26 @@ pub const Ship = struct {
         try self.colliderObject.render();
     }
 
-    pub fn handleKeyboard(self: *Ship, dt: f32) void {
-        _ = dt;
-        self.inputManager.handleKeyPress(1);
-        self.inputManager.handleKeyPress(2);
-        self.inputManager.handleKeyPress(3);
+    pub fn handleKeyboard(self: *Ship, dt: f32) !void {
+        try self.inputManager.handleKeyPress(InputHelper.getKeySpace());
+        try self.inputManager.handleKeyPress(InputHelper.getKeyLeft());
+        try self.inputManager.handleKeyPress(InputHelper.getKeyDown());
+
+        if (self.debug) {
+            if (self.inputManager.isKeyPressed(InputHelper.getKeySpace())) {
+                self.shipEngine.thrust(dt);
+            } else if (self.inputManager.isKeyPressed(InputHelper.getKeyLeft())) {
+                self.shipEngine.rotate(-1, dt);
+            } else if (self.inputManager.isKeyPressed(InputHelper.getKeyRight())) {
+                self.shipEngine.rotate(1, dt);
+            }
+        }
     }
 
     pub fn syncShipAndEngine(self: *Ship) void {
-        self.transform.position.x = self.shipEngine.x;
-        self.transform.position.y = self.shipEngine.y;
-        self.transform.rotation = self.shipEngine.currentRotationAngle;
+        self.transform.xv = self.shipEngine.x;
+        self.transform.yv = self.shipEngine.y;
+        self.transform.rotationV = self.shipEngine.currentRotationAngle;
     }
 
     pub fn initCollisionPoints(self: *Ship) !void {
@@ -265,8 +276,8 @@ pub const Ship = struct {
         const cosA = std.math.cos(rad);
         const sinA = std.math.sin(rad);
 
-        const ox = @as(f32, @floatFromInt(self.transform.x));
-        const oy = @as(f32, @floatFromInt(self.transform.y));
+        const ox = self.transform.xv;
+        const oy = self.transform.yv;
 
         for (self.colliderObject.points.items) |*p| {
             // Treat p.localX, p.localY as the local offset from ship origin

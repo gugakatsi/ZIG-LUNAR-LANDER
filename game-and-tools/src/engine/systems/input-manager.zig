@@ -8,8 +8,8 @@ pub const InputEventType = enum {
 
 pub const InputEvent = struct {
     event_type: InputEventType,
-    key: i32,
-    mouse_button: i32,
+    key: rl.KeyboardKey = undefined,
+    mouse_button: rl.MouseButton = undefined,
 };
 
 // TODO FIX TYPES for KEYBOARD !!!
@@ -82,12 +82,11 @@ pub const InputManager = struct {
         return self.inputQueue.pop();
     }
 
-    pub fn handleKeyPress(self: *InputManager, key: i32) !void {
+    pub fn handleKeyPress(self: *InputManager, key: rl.KeyboardKey) !void {
         if (self.backend.isKeyPressed(key)) {
             const event = InputEvent{
                 .event_type = .key_down,
                 .key = key,
-                .mouse_button = -1,
             };
 
             try self.inputQueue.append(self.allocator, event);
@@ -95,12 +94,11 @@ pub const InputManager = struct {
         }
     }
 
-    pub fn handleMouse(self: *InputManager, button: i32) !void {
+    pub fn handleMouse(self: *InputManager, button: rl.MouseButton) !void {
         if (self.backend.isMouseButtonPressed(button)) {
             const event = InputEvent{
                 .event_type = .mouse_button_down,
                 .mouse_button = button,
-                .key = -1,
             };
 
             try self.inputQueue.append(self.allocator, event);
