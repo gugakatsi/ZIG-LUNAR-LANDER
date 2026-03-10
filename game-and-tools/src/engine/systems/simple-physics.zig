@@ -1,5 +1,5 @@
 // physics.zig
-// Gravity and collision checker for now
+// Gravity and collision checker for nowconst std = @import("std");
 const std = @import("std");
 
 const trnsfrm = @import("./renderer/transform-system.zig");

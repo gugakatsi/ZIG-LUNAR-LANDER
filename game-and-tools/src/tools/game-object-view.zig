@@ -70,8 +70,8 @@ pub const ToolGameObjectView = struct {
     frameAllocator: std.heap.ArenaAllocator = undefined,
     // Screen
     windowWrapper: WindowWrapper = undefined,
-    screenWidth: i32 = 1200,
-    screenHeight: i32 = 800,
+    screenWidth: i32 = 1500,
+    screenHeight: i32 = 1200,
     screenConfig: WindowConfig = undefined,
     // Engine-core-modules
     rendererQueue: RendererQueue = undefined,
@@ -298,18 +298,33 @@ pub const ToolGameObjectView = struct {
         try self.shipUi.init(self.gpaAllocator);
 
         // Game-map basic
+        // TODO y thing issue maxHeight?
         self.mapView = MapView.MapView{
             .rendererQueue = &self.rendererQueue,
             .allocator = self.gpaAllocator,
             .x = 0,
             .y = 250,
             .w = self.screenWidth,
-            .h = self.screenHeight,
+            .h = self.screenHeight - 250,
             .animating = false,
         };
         try self.mapView.init(self.gpaAllocator);
+        // try self.mapView.update(1199, 33.0);
         // Ship
-
+        self.ship = Ship.Ship{
+            .w = 45,
+            .h = 45,
+            .inputManager = &self.inputManager,
+            .rendererQueue = &self.rendererQueue,
+            .bodyRadius = 35,
+            .transform = .{
+                .x = 180,
+                .y = 190,
+                .rotation = 0,
+                .scale = undefined,
+            },
+        };
+        self.ship.init();
         // FloatShipAnim
 
         // CrashShipAnim
@@ -349,6 +364,7 @@ pub const ToolGameObjectView = struct {
                 try self.chooseNumberLabel.render();
                 try self.shipUi.render();
                 try self.mapView.render();
+                try self.ship.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();

@@ -15,18 +15,28 @@ const defaultColor = rl.Color{
 
 const rendererShapes = @import("./renderer-types.zig");
 
-pub const RectType = enum { DEFAULT, LINE, GRADIENT };
+pub const RectType = enum { DEFAULT, LINE, GRADIENT, VECTOR };
 
-pub const CircleType = enum { DEFAULT, LINE, GRADIENT };
+pub const CircleType = enum { DEFAULT, LINE, GRADIENT, VECTOR };
+
+pub const LineType = enum { DEFAULT, VECTOR };
 
 pub const RendererRectangle = struct {
     id: [:0]const u8 = "0",
     type: RectType = RectType.DEFAULT,
-    x: i32,
-    y: i32,
-    w: i32,
-    h: i32,
-    rotation: i32,
+    // int32 rect
+    x: i32 = 0,
+    y: i32 = 0,
+    w: i32 = 0,
+    h: i32 = 0,
+    rotation: i32 = 0,
+    // f32 rect
+    xv: f32 = 0.0,
+    yv: f32 = 0.0,
+    wv: f32 = 0.0,
+    hv: f32 = 0.0,
+    rotationV: f32 = 0.0,
+    // default props
     thickness: i32 = 1,
     color: rl.Color,
     color1: rl.Color = defaultColor,
@@ -35,10 +45,17 @@ pub const RendererRectangle = struct {
 pub const RendererCircle = struct {
     id: [:0]const u8 = "0",
     type: CircleType = CircleType.DEFAULT,
-    x: i32,
-    y: i32,
-    r: f32,
-    rotation: i32,
+    // i32 circle
+    x: i32 = 0,
+    y: i32 = 0,
+    r: f32 = 0,
+    rotation: i32 = 0,
+    // f32 circle
+    xv: f32 = 0.0,
+    yv: f32 = 0.0,
+    rv: f32 = 0.0,
+    rotationV: f32 = 0.0,
+    // default props
     filled: bool = false,
     thickness: i32 = 1,
     color: rl.Color,
@@ -47,11 +64,20 @@ pub const RendererCircle = struct {
 
 pub const RendererLine = struct {
     id: [:0]const u8 = "0",
-    x1: i32,
-    y1: i32,
-    x2: i32,
-    y2: i32,
-    rotation: i32,
+    type: LineType = LineType.DEFAULT,
+    // i32 line
+    x1: i32 = 0,
+    y1: i32 = 0,
+    x2: i32 = 0,
+    y2: i32 = 0,
+    rotation: i32 = 0,
+    // f32 line
+    xv1: f32 = 0.0,
+    yv1: f32 = 0.0,
+    xv2: f32 = 0.0,
+    yv2: f32 = 0.0,
+    rotationV: f32 = 0.0,
+    // default props
     thickness: i32 = 1,
     color: rl.Color,
 };
@@ -125,14 +151,27 @@ pub const Renderer = struct {
             .DEFAULT => rl.drawRectangle(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color),
             .LINE => rl.drawRectangleLines(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color), // NOTE: Uses QUADS internally, not lines,
             .GRADIENT => rl.drawRectangleGradientH(rectangle.x, rectangle.y, rectangle.w, rectangle.h, rectangle.color, rectangle.color1),
+            .VECTOR => {
+                const rect = rl.Rectangle{
+                    .x = rectangle.xv,
+                    .y = rectangle.yv,
+                    .width = rectangle.wv,
+                    .height = rectangle.hv,
+                };
+                const origin = rl.Vector2{
+                    .x = 0,
+                    .y = 0,
+                };
+                rl.drawRectanglePro(rect, origin, rectangle.rotationV, rectangle.color);
+            },
         }
         if (debugOverlay == true) {
             // LEFT
             rl.drawCircle(rectangle.x, rectangle.y, 5, .green);
             rl.drawCircle(rectangle.x, rectangle.y - rectangle.h, 5, .green);
             // RIGHT
-            rl.drawCircle(rectangle.x + rectangle.w, rectangle.y, 5, .green);
-            rl.drawCircle(rectangle.x + rectangle.w, rectangle.y - rectangle.h, 5, .green);
+            rl.drawCircle(rectangle.x + rectangle.w, rectangle.y, 5, .red);
+            rl.drawCircle(rectangle.x + rectangle.w, rectangle.y - rectangle.h, 5, .red);
             // ID LAST
             // try renderIdInMiddleOf(&RendererData{
             //     .rectangle = rectangle.*,
@@ -145,6 +184,9 @@ pub const Renderer = struct {
             .DEFAULT => rl.drawCircle(circle.x, circle.y, circle.r, circle.color),
             .LINE => rl.drawCircleGradient(circle.x, circle.y, circle.r, circle.color, circle.color1), // NOTE: Uses QUADS internally, not lines,
             .GRADIENT => rl.drawCircleLines(circle.x, circle.y, circle.r, circle.color),
+            .VECTOR => {
+                rl.drawCircleV(rl.Vector2{ .x = circle.xv, .y = circle.yv }, circle.rv, circle.color);
+            },
         }
         // std.debug.print("DREW CIRCLE", .{});
         if (debugOverlay) {
@@ -154,7 +196,13 @@ pub const Renderer = struct {
     }
 
     pub fn renderLine(line: *const RendererLine, debugOverlay: bool) !void {
-        rl.drawLine(line.x1, line.y1, line.x2, line.y2, line.color);
+        switch (line.type) {
+            .DEFAULT => rl.drawLine(line.x1, line.y1, line.x2, line.y2, line.color),
+            .VECTOR => {
+                rl.drawLineV(rl.Vector2{ .x = line.xv1, .y = line.yv1 }, rl.Vector2{ .x = line.xv2, .y = line.yv2 }, line.color);
+            },
+        }
+
         if (debugOverlay) {
             rl.drawCircle(line.x1, line.y1, 5, .green);
             rl.drawCircle(line.x2, line.y2, 5, .red);

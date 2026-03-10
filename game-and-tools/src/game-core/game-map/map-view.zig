@@ -54,16 +54,16 @@ pub const MapView = struct {
         self.minOffset = self.x - self.w;
         self.maxOffset = self.x + self.w * 2;
 
-        // try self.chunks.append(allocator, TerrainChunk{
-        //     .rendererQueue = self.rendererQueue,
-        //     .color = self.terrainColor,
-        //     .allocator = allocator,
-        //     .x = self.x - self.w,
-        //     .y = self.y,
-        //     .h = self.h,
-        //     .w = self.w,
-        //     .padCount = 4,
-        // });
+        try self.chunks.append(allocator, TerrainChunk{
+            .rendererQueue = self.rendererQueue,
+            .color = self.terrainColor,
+            .allocator = allocator,
+            .x = self.x - self.w,
+            .y = self.y,
+            .h = self.h,
+            .w = self.w,
+            .padCount = 4,
+        });
         try self.chunks.append(allocator, TerrainChunk{
             .rendererQueue = self.rendererQueue,
             .color = self.terrainColor,
@@ -74,16 +74,16 @@ pub const MapView = struct {
             .w = self.w,
             .padCount = 4,
         });
-        // try self.chunks.append(allocator, TerrainChunk{
-        //     .rendererQueue = self.rendererQueue,
-        //     .color = self.terrainColor,
-        //     .allocator = allocator,
-        //     .x = self.x + self.w,
-        //     .y = self.y,
-        //     .h = self.h,
-        //     .w = self.w,
-        //     .padCount = 4,
-        // });
+        try self.chunks.append(allocator, TerrainChunk{
+            .rendererQueue = self.rendererQueue,
+            .color = self.terrainColor,
+            .allocator = allocator,
+            .x = self.x + self.w,
+            .y = self.y,
+            .h = self.h,
+            .w = self.w,
+            .padCount = 4,
+        });
 
         try self.initChunks(self.chunks.items);
         std.debug.print("TERRAIN 1 DATA {any}", .{self.chunks.items[0].chunk.items});
@@ -128,12 +128,12 @@ pub const MapView = struct {
         }
     }
 
-    pub fn addNewChunkIfNeeded(self: *MapView, x: i32) void {
+    pub fn addNewChunkIfNeeded(self: *MapView, x: i32) !void {
         const offset = self.needNewChunk(x);
         if (offset == OFFSET.MAX) {
-            self.chunks.append(self.allocator, TerrainChunk{
+            try self.chunks.append(self.allocator, TerrainChunk{
                 .color = self.terrainColor,
-                .renderingQueue = self.rendererQueue,
+                .rendererQueue = self.rendererQueue,
                 .allocator = self.allocator,
                 .x = self.maxOffset,
                 .y = self.y,
@@ -143,9 +143,9 @@ pub const MapView = struct {
             });
             self.maxOffset = self.maxOffset + self.w;
         } else if (offset == OFFSET.MIN) {
-            self.chunks.append(self.allocator, TerrainChunk{
+            try self.chunks.append(self.allocator, TerrainChunk{
                 .color = self.terrainColor,
-                .renderingQueue = self.rendererQueue,
+                .rendererQueue = self.rendererQueue,
                 .allocator = self.allocator,
                 .x = self.minOffset - self.w,
                 .y = self.y,
@@ -157,9 +157,9 @@ pub const MapView = struct {
         }
     }
 
-    pub fn update(self: *MapView, x: i32, dt: f32) void {
+    pub fn update(self: *MapView, x: i32, dt: f32) !void {
         _ = dt;
-        self.addNewChunkIfNeeded(x);
+        try self.addNewChunkIfNeeded(x);
         self.markNotVisibleChunks(x);
 
         // // update

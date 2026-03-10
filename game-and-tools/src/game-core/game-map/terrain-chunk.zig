@@ -50,7 +50,7 @@ pub const TerrainChunk = struct {
     pub fn init(self: *TerrainChunk, allocator: std.mem.Allocator) !void {
         self.allocator = allocator;
         self.chunk = try TerrainGenerator.generateTerrain(self.allocator, self.w, self.segWidth, self.h, self.padCount);
-        TerrainGenerator.applyOffsets(&self.chunk, 0, self.y);
+        TerrainGenerator.applyOffsets(&self.chunk, self.x, self.y);
     }
 
     pub fn deinit(self: *TerrainChunk) void {
