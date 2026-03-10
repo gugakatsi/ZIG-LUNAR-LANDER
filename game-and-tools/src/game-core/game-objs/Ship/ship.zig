@@ -37,6 +37,7 @@ pub const ShipMath = struct {
 };
 
 pub const Ship = struct {
+    allocator: std.mem.Allocator = undefined,
     rendererQueue: *RendererQueue,
 
     transform: Transform,
@@ -56,16 +57,24 @@ pub const Ship = struct {
 
     inputManager: *InputManager,
 
-    pub fn init(self: *Ship) void {
+    pub fn init(self: *Ship, allocator: std.mem.Allocator) !void {
+        self.allocator = allocator;
+
         self.initBody();
-        self.initCollisionPoints();
+        try self.initCollisionPoints();
         // self.shipEngine.init(self.x, self.y);
     }
 
+    pub fn deinit(self: *Ship) void {
+        self.colliderObject.deinit();
+    }
+
     pub fn update(self: *Ship, dt: f32) void {
-        self.handleKeyboard(dt);
-        self.shipEngine.update(dt);
-        self.syncShipAndEngine();
+        _ = dt;
+        self.updateCollisionPoints();
+        // self.handleKeyboard(dt);
+        // self.shipEngine.update(dt);
+        // self.syncShipAndEngine();
     }
 
     pub fn rotate(px: f32, py: f32, cosA: f32, sinA: f32) struct { x: f32, y: f32 } {
@@ -186,6 +195,8 @@ pub const Ship = struct {
             .circle = origin,
         } };
         try self.rendererQueue.push(originCmd);
+
+        try self.colliderObject.render();
     }
 
     pub fn handleKeyboard(self: *Ship, dt: f32) void {
@@ -201,55 +212,69 @@ pub const Ship = struct {
         self.transform.rotation = self.shipEngine.currentRotationAngle;
     }
 
-    pub fn initCollisionPoints(self: *Ship) void {
-        _ = self;
-        // self.colliderObject = SimplePhysics.Coll_Shape{
-        //     // On circle body
-        //     .points = [_]SimplePhysics.CollPoint{
-        //         SimplePhysics.CollPoint{ .coords = .{
-        //             .x = self.body.xv,
-        //             .y = self.body.yv + self.body.rv,
-        //         } },
-        //         SimplePhysics.CollPoint{ .coords = .{
-        //             .x = self.body.xv - self.body.rv,
-        //             .y = self.body.yv,
-        //         } },
-        //         SimplePhysics.CollPoint{ .coords = .{
-        //             .x = self.body.xv + self.body.rv,
-        //             .y = self.body.yv,
-        //         } },
-        //         // On connector rectangle (in middle bottom) NO NEED CURRENTYL
-        //         // SimplePhysics.CollPoint{ .coords = .{
-        //         //     .x = self.bodyConnector.rectangle.x + self.bodyConnector.rectangle.w / 2,
-        //         //     .y = self.bodyConnector.rectangle.y + self.bodyConnector.rectangle.h,
-        //         // } },
-        //         // On bottom of legs
-        //         SimplePhysics.CollPoint{ .coords = .{
-        //             .x = self.leg1.xv2,
-        //             .y = self.leg2.yv2,
-        //         } },
-        //         SimplePhysics.CollPoint{ .coords = .{
-        //             .x = self.leg2.xv2,
-        //             .y = self.leg2.yv2,
-        //         } },
-        //     },
-        // };
+    pub fn initCollisionPoints(self: *Ship) !void {
+        // const worldX = @as(f32, @floatFromInt(self.transform.x));
+        // const worldY = @as(f32, @floatFromInt(self.transform.y));
+
+        self.colliderObject = SimplePhysics.Coll_Shape_Points{
+            .allocator = self.allocator,
+            .rendererQueue = self.rendererQueue,
+            .debug = true,
+        };
+        self.colliderObject.init(self.allocator);
+
+        // Body bottom point
+        try self.colliderObject.appendPoint(SimplePhysics.CollPoint{
+            .coords = .{ .x = 0, .y = 0 },
+            .localX = 0,
+            .localY = -self.body.rv,
+        });
+
+        // Body left
+        try self.colliderObject.appendPoint(SimplePhysics.CollPoint{
+            .coords = .{ .x = 0, .y = 0 },
+            .localX = -self.body.rv,
+            .localY = 0,
+        });
+
+        // Body right
+        try self.colliderObject.appendPoint(SimplePhysics.CollPoint{
+            .coords = .{ .x = 0, .y = 0 },
+            .localX = self.body.rv,
+            .localY = 0,
+        });
+
+        // Leg 1 bottom (relative to ship origin)
+        try self.colliderObject.appendPoint(SimplePhysics.CollPoint{
+            .coords = .{ .x = 0, .y = 0 },
+            .localX = self.leg1.xv2,
+            .localY = self.leg1.yv2,
+        });
+
+        // Leg 2 bottom (relative to ship origin)
+        try self.colliderObject.appendPoint(SimplePhysics.CollPoint{
+            .coords = .{ .x = 0, .y = 0 },
+            .localX = self.leg2.xv2,
+            .localY = self.leg2.yv2,
+        });
     }
 
     // internals
     pub fn updateCollisionPoints(self: *Ship) void {
-        const rad = std.math.degreesToRadians(self.transform.rotation);
+        const rad = std.math.degreesToRadians(@as(f32, @floatFromInt(self.transform.rotation)));
         const cosA = std.math.cos(rad);
         const sinA = std.math.sin(rad);
 
-        for (self.colliderObject.points, 0..) |*p, i| {
-            const local = self.localCollsionPoints[i];
+        const ox = @as(f32, @floatFromInt(self.transform.x));
+        const oy = @as(f32, @floatFromInt(self.transform.y));
 
-            const rx = local.x * cosA - local.y * sinA;
-            const ry = local.x * sinA + local.y * cosA;
+        for (self.colliderObject.points.items) |*p| {
+            // Treat p.localX, p.localY as the local offset from ship origin
+            const rx = p.localX * cosA - p.localY * sinA;
+            const ry = p.localX * sinA + p.localY * cosA;
 
-            p.coords.x = self.transform.position.x + rx;
-            p.coords.y = self.transform.position.y + ry;
+            p.coords.x = ox + rx;
+            p.coords.y = oy + ry;
         }
     }
 

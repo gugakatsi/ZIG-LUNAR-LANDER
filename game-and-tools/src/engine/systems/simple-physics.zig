@@ -2,21 +2,64 @@
 // Gravity and collision checker for nowconst std = @import("std");
 const std = @import("std");
 
+const renderer = @import("renderer/renderer.zig");
+const RendererQueue = @import("./renderer/renderer-queue.zig").RendererQueue;
+const RendererCommand = @import("./renderer/renderer-queue.zig").RenderCommand;
+const RendererData = @import("./renderer/renderer.zig").RendererData;
+const RenderCircle = @import("./renderer/renderer.zig").RendererCircle;
+const Color = @import("./color.zig").Color;
+
 const trnsfrm = @import("./renderer/transform-system.zig");
 const mathHelper = @import("./math-helper.zig");
 const Vec2 = mathHelper.Vec2;
 
-pub const CollPoint = struct { coords: Vec2, w: f32 = 0, h: f32 = 0 };
+pub const CollPoint = struct { coords: Vec2, w: f32 = 0, h: f32 = 0, localX: f32 = 0.0, localY: f32 = 0.0 };
 
 pub const Coll_Shape_Points = struct {
-    points: []const CollPoint,
+    allocator: std.mem.Allocator,
+    rendererQueue: *RendererQueue,
+
+    points: std.ArrayList(CollPoint) = .empty,
     w: f32 = 0,
     h: f32 = 0,
 
-    pub fn update(self: *Coll_Shape_Points, offsetX: f32, offsetY: f32) void {
-        for (self.points) |*p| {
-            p.x = p.x + offsetX;
-            p.y = p.y + offsetY;
+    debugColor: Color = Color{
+        .r = 255,
+        .g = 0,
+        .b = 0,
+        .a = 255,
+    },
+    debug: bool = false,
+
+    pub fn init(self: *Coll_Shape_Points, allocator: std.mem.Allocator) void {
+        self.allocator = allocator;
+        self.points = .empty;
+    }
+
+    pub fn deinit(self: *Coll_Shape_Points) void {
+        self.points.deinit(self.allocator);
+    }
+
+    pub fn appendPoint(self: *Coll_Shape_Points, point: CollPoint) !void {
+        try self.points.append(self.allocator, point);
+    }
+
+    pub fn updateCoords(self: *Coll_Shape_Points, offsetX: f32, offsetY: f32) void {
+        for (self.points.items) |*p| {
+            p.coords.x = p.coords.x + offsetX;
+            p.coords.y = p.coords.y + offsetY;
+        }
+    }
+
+    pub fn render(self: *Coll_Shape_Points) !void {
+        if (self.debug) {
+            for (self.points.items) |*point| {
+                const cmd = RendererCommand{
+                    .data = RendererData{ .circle = RenderCircle{ .type = renderer.CircleType.VECTOR, .xv = point.coords.x, .yv = point.coords.y, .color = self.debugColor.toRl(), .rv = 5 } },
+                    .zOrder = 0,
+                };
+                try self.rendererQueue.push(cmd);
+            }
         }
     }
 };

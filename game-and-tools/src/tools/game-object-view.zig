@@ -320,11 +320,11 @@ pub const ToolGameObjectView = struct {
             .transform = .{
                 .x = 180,
                 .y = 190,
-                .rotation = 0,
+                .rotation = 45,
                 .scale = undefined,
             },
         };
-        self.ship.init();
+        try self.ship.init(self.gpaAllocator);
         // FloatShipAnim
 
         // CrashShipAnim
@@ -346,6 +346,7 @@ pub const ToolGameObjectView = struct {
             try self.inGameIconLabel.update(dt);
             try self.chooseNumberLabel.update(dt);
             try self.shipUi.update(dt);
+            self.ship.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
