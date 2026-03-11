@@ -320,7 +320,7 @@ pub const ToolGameObjectView = struct {
             .transform = .{
                 .xv = 180,
                 .yv = 190,
-                .rotationV = 45,
+                .rotationV = 0,
                 .scale = undefined,
             },
         };
@@ -346,7 +346,7 @@ pub const ToolGameObjectView = struct {
             try self.inGameIconLabel.update(dt);
             try self.chooseNumberLabel.update(dt);
             try self.shipUi.update(dt);
-            // try self.physics.applyGravity(&self.ship.shipEngine.velY, dt);
+            try self.physics.applyGravity(&self.ship.shipEngine.velY, dt);
             try self.ship.update(dt);
             // draw
             DrawManager.beginFrame();
@@ -355,6 +355,7 @@ pub const ToolGameObjectView = struct {
             // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
             {
                 self.camera.begin();
+                // self.camera.follow(self.ship.transform);
                 defer self.camera.end();
                 // Render queue
                 // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});

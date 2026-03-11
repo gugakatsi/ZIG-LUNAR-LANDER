@@ -66,6 +66,9 @@ pub const Ship = struct {
         self.initBody();
         try self.initCollisionPoints();
         self.shipEngine.init(self.transform.xv, self.transform.yv);
+        self.shipEngine.currentRotationAngle = self.transform.rotationV;
+
+        std.debug.print("ROTATION OF SHIP {any}", .{self.transform.rotationV});
     }
 
     pub fn deinit(self: *Ship) void {
@@ -207,11 +210,15 @@ pub const Ship = struct {
         try self.inputManager.handleKeyPress(InputHelper.getKeyDown());
 
         if (self.debug) {
-            if (self.inputManager.isKeyPressed(InputHelper.getKeySpace())) {
+            if (self.inputManager.isKeyDown(InputHelper.getKeySpace())) {
                 self.shipEngine.thrust(dt);
-            } else if (self.inputManager.isKeyPressed(InputHelper.getKeyLeft())) {
+            }
+
+            if (self.inputManager.isKeyDown(InputHelper.getKeyLeft())) {
                 self.shipEngine.rotate(-1, dt);
-            } else if (self.inputManager.isKeyPressed(InputHelper.getKeyRight())) {
+            }
+
+            if (self.inputManager.isKeyDown(InputHelper.getKeyRight())) {
                 self.shipEngine.rotate(1, dt);
             }
         }
@@ -272,7 +279,7 @@ pub const Ship = struct {
 
     // internals
     pub fn updateCollisionPoints(self: *Ship) void {
-        const rad = std.math.degreesToRadians(@as(f32, @floatFromInt(self.transform.rotation)));
+        const rad = std.math.degreesToRadians(self.transform.rotationV);
         const cosA = std.math.cos(rad);
         const sinA = std.math.sin(rad);
 

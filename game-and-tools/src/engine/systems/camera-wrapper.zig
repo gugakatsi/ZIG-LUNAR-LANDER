@@ -33,7 +33,7 @@ pub const CameraWrapper = struct {
     }
 
     pub fn follow(self: *CameraWrapper, transform2d: transform.Transform) void {
-        self.camera.target = .init(transform2d.x, transform2d.y);
+        self.camera.target = .init(transform2d.xv, transform2d.yv);
     }
 
     pub fn zoom(self: *CameraWrapper, zoomScale: i32) void {

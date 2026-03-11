@@ -56,8 +56,8 @@ pub const ShipEngine = struct {
     pub fn thrust(self: *ShipEngine, dt: f32) void {
         const radians = std.math.degreesToRadians(self.currentRotationAngle);
 
-        const dirX = std.math.cos(radians);
-        const dirY = -std.math.sin(radians);
+        const dirX = std.math.sin(radians);
+        const dirY = -std.math.cos(radians);
 
         self.velX += dirX * self.thrustPower * dt;
         self.velY += dirY * self.thrustPower * dt;

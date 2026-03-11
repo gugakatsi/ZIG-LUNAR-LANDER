@@ -14,11 +14,13 @@ pub const InputEvent = struct {
 
 // TODO FIX TYPES for KEYBOARD !!!
 pub const InputBackend = struct {
+    isKeyDown: *const fn (key: rl.KeyboardKey) bool,
     isKeyPressed: *const fn (key: rl.KeyboardKey) bool,
     isMouseButtonPressed: *const fn (button: rl.MouseButton) bool,
 };
 
 pub const RaylibBackend = InputBackend{
+    .isKeyDown = rl.isKeyDown,
     .isKeyPressed = rl.isKeyPressed,
     .isMouseButtonPressed = rl.isMouseButtonPressed,
 };
@@ -49,6 +51,7 @@ pub const RayKey = struct {
 };
 
 // TODO wrap rayKey
+// 1. isKeyDown(key: rl.KeyboardKey) compatiblity with handleKeyPress etc....
 pub const InputManager = struct {
     allocator: std.mem.Allocator = undefined,
     backend: InputBackend = undefined,
@@ -65,6 +68,10 @@ pub const InputManager = struct {
     pub fn deinit(self: *InputManager) void {
         self.inputQueue.deinit(self.allocator);
         self.inputRecord.deinit(self.allocator);
+    }
+
+    pub fn isKeyDown(self: *InputManager, key: rl.KeyboardKey) bool {
+        return self.backend.isKeyDown(key);
     }
 
     pub fn isKeyPressed(self: *InputManager, key: rl.KeyboardKey) bool {
