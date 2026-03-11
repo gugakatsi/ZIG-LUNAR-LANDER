@@ -13,6 +13,7 @@ const DebugOpts = @import("engine").debugOpts.DebugOptions;
 const RendererQueue = rendererQueue.RendererQueue;
 const RendererCommand = rendererQueue.RenderCommand;
 
+// TOOD: color issue
 pub const DimmingLabel = struct {
     rendererQueue: *RendererQueue,
 

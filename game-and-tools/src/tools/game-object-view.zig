@@ -339,7 +339,12 @@ pub const ToolGameObjectView = struct {
             .y = 300,
         };
         self.gameDebugMenu.init();
-        // self.engineDebugMenu = EngineDebugMenu.EngineDebugMenu{};
+        self.engineDebugMenu = EngineDebugMenu.EngineDebugMenu{
+            .rendererQueue = &self.rendererQueue,
+            .x = self.screenWidth - 250,
+            .y = 300,
+        };
+        self.engineDebugMenu.init();
     }
 
     pub fn loop(self: *ToolGameObjectView) !void {
@@ -386,6 +391,7 @@ pub const ToolGameObjectView = struct {
                 try self.mapView.render();
                 try self.floatingShip.render();
                 try self.gameDebugMenu.render();
+                try self.engineDebugMenu.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();
