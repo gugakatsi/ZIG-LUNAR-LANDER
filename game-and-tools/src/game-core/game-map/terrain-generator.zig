@@ -27,6 +27,7 @@ pub fn sortPadsByX(context: void, lhs: Pad, rhs: Pad) bool {
     return lhs.x < rhs.x;
 }
 
+// TODO: 1. partiioniing or feature to connect 2 terrain chunks
 pub fn generateTerrain(
     allocator: std.mem.Allocator,
     width: i32,

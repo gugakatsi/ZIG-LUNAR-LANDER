@@ -3,6 +3,9 @@
 pub const DebugOptions = struct {
     freezePhysics: bool = false,
     collisionOverlays: bool = false,
+    renderOverlays: bool = false,
+    renderCenterOverlays: bool = false,
+    renderIdsOverlays: bool = false,
     frameByFrameLoop: bool = false,
     disableAudio: bool = false,
     disableFont: bool = false,
