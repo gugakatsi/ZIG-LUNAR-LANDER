@@ -5,6 +5,7 @@ const MathHelper = engine.math.MathHelper;
 
 const std = @import("std");
 
+// TODO: 1. thurst more sexy
 pub const ShipEngine = struct {
     x: f32 = 0.0,
     y: f32 = 0.0,

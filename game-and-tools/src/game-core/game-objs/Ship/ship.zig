@@ -37,6 +37,7 @@ pub const ShipMath = struct {
     }
 };
 
+// TODO: 1. Thurst animation 2. Size 3. Camera follow compatibility
 pub const Ship = struct {
     debug: bool = true,
 

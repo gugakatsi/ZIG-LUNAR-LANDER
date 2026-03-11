@@ -326,7 +326,10 @@ pub const ToolGameObjectView = struct {
         };
         try self.ship.init(self.gpaAllocator);
         // FloatShipAnim
-
+        self.floatingShip = FloatingShip.FloatingShipAnim{
+            .ship = &self.ship,
+        };
+        self.floatingShip.init(100, 100);
         // CrashShipAnim
 
     }
@@ -347,7 +350,7 @@ pub const ToolGameObjectView = struct {
             try self.chooseNumberLabel.update(dt);
             try self.shipUi.update(dt);
             try self.physics.applyGravity(&self.ship.shipEngine.velY, dt);
-            try self.ship.update(dt);
+            try self.floatingShip.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -367,7 +370,7 @@ pub const ToolGameObjectView = struct {
                 try self.chooseNumberLabel.render();
                 try self.shipUi.render();
                 try self.mapView.render();
-                try self.ship.render();
+                try self.floatingShip.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();

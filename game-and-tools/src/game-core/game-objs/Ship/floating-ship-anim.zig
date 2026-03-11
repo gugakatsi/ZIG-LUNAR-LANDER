@@ -8,18 +8,20 @@ pub const FloatingShipAnim = struct {
     ship: *Ship,
 
     pub fn init(self: *FloatingShipAnim, x: f32, y: f32) void {
-        self.ship.transform.x = x;
-        self.ship.transform.y = y;
+        self.ship.transform.xv = x;
+        self.ship.transform.yv = y;
 
-        self.ship.transform.rotation = 90;
-        self.ship.shipEngine.currentRotationAngle = 90;
+        self.ship.transform.rotationV = 90.0;
+        self.ship.shipEngine.currentRotationAngle = 90.0;
+        self.ship.shipEngine.x = x;
+        self.ship.shipEngine.y = y;
 
         self.ship.shipEngine.velX = self.ship.shipEngine.maxHSpeed - 15;
-        self.ship.shipEngine.velY = -100; // small upward kick
+        self.ship.shipEngine.velY = -1; // small upward kick
     }
 
-    pub fn update(self: *FloatingShipAnim, dt: f32) void {
-        self.ship.update(dt);
+    pub fn update(self: *FloatingShipAnim, dt: f32) !void {
+        try self.ship.update(dt);
     }
 
     pub fn render(self: *FloatingShipAnim) !void {
