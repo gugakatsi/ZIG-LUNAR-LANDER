@@ -7,6 +7,10 @@ pub const CHelpers = struct {
         return cStr;
     }
 
+    pub fn toCStackString(buf: *[128:0]u8, text: []const u8) ![:0]const u8 {
+        return try std.fmt.bufPrintZ(buf, "{s}", .{text});
+    }
+
     pub fn rlFormatStrInt(number: i32) [:0]const u8 {
         return rl.textFormat("FUEL: %i", .{number});
     }

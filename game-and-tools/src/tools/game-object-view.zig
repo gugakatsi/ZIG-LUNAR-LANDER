@@ -332,6 +332,14 @@ pub const ToolGameObjectView = struct {
         self.floatingShip.init(100, 100);
         // CrashShipAnim
 
+        // Debug menus
+        self.gameDebugMenu = GameDebugMenu.GameDebugMenu{
+            .rendererQueue = &self.rendererQueue,
+            .x = 50,
+            .y = 300,
+        };
+        self.gameDebugMenu.init();
+        // self.engineDebugMenu = EngineDebugMenu.EngineDebugMenu{};
     }
 
     pub fn loop(self: *ToolGameObjectView) !void {
@@ -340,6 +348,12 @@ pub const ToolGameObjectView = struct {
             // inputs
             // std.debug.print("REACHED INSIDE LOOP", .{});
             // update
+            // TOOD manually update gameDebugMenu
+            self.gameDebugMenu.fps = @as(f32, @floatFromInt(self.windowWrapper.getFps()));
+            self.gameDebugMenu.velX = self.ship.shipEngine.velX;
+            self.gameDebugMenu.refresh();
+
+            //
             const dt = self.windowWrapper.getFrameTime();
             // std.debug.print("DT {any}", .{dt});
             self.starObj.update(dt);
@@ -371,6 +385,7 @@ pub const ToolGameObjectView = struct {
                 try self.shipUi.render();
                 try self.mapView.render();
                 try self.floatingShip.render();
+                try self.gameDebugMenu.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();
