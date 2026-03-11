@@ -318,9 +318,9 @@ pub const ToolGameObjectView = struct {
             .rendererQueue = &self.rendererQueue,
             .bodyRadius = 35,
             .transform = .{
-                .xv = 180,
-                .yv = 190,
-                .rotationV = 0,
+                .xv = 0,
+                .yv = 0,
+                .rotationV = -45,
                 .scale = undefined,
             },
         };
@@ -331,6 +331,8 @@ pub const ToolGameObjectView = struct {
         };
         self.floatingShip.init(100, 100);
         // CrashShipAnim
+        self.crashingShip = CrashingShip.CrashShipAnim{ .rendererQueue = &self.rendererQueue, .ship = &self.ship };
+        try self.crashingShip.init();
 
         // Debug menus
         self.gameDebugMenu = GameDebugMenu.GameDebugMenu{
@@ -356,6 +358,7 @@ pub const ToolGameObjectView = struct {
             // TOOD manually update gameDebugMenu
             self.gameDebugMenu.fps = @as(f32, @floatFromInt(self.windowWrapper.getFps()));
             self.gameDebugMenu.velX = self.ship.shipEngine.velX;
+            self.gameDebugMenu.velY = self.ship.shipEngine.velY;
             self.gameDebugMenu.refresh();
 
             //
@@ -369,7 +372,8 @@ pub const ToolGameObjectView = struct {
             try self.chooseNumberLabel.update(dt);
             try self.shipUi.update(dt);
             try self.physics.applyGravity(&self.ship.shipEngine.velY, dt);
-            try self.floatingShip.update(dt);
+            self.crashingShip.update(dt);
+            // try self.floatingShip.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -389,9 +393,10 @@ pub const ToolGameObjectView = struct {
                 try self.chooseNumberLabel.render();
                 try self.shipUi.render();
                 try self.mapView.render();
-                try self.floatingShip.render();
+                // try self.floatingShip.render();
                 try self.gameDebugMenu.render();
                 try self.engineDebugMenu.render();
+                try self.crashingShip.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();
