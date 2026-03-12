@@ -119,6 +119,10 @@ pub const ResManager = struct {
         try self.textureMap.put(as, Texture{ .name = as, .textureObj = texture });
     }
 
+    pub fn getFont(self: *ResManager, key: i32) ?Font {
+        return self.fontMap.get(key);
+    }
+
     pub fn getTexture(self: *ResManager, key: i32) ?Texture {
         return self.textureMap.get(key);
     }

@@ -49,15 +49,27 @@ pub const DimmingLabel = struct {
     pub fn render(self: *DimmingLabel) !void {
         const a = if (self.animating) self.transparency else 255;
         const color: Color = .{ .r = 255, .g = 255, .b = 255, .a = a };
-        const text = RendererText{
-            .color = color.toRl(),
-            .x = self.x,
-            .y = self.y,
-            .fontSize = self.fontSize,
-            // .font = self.font.fontObj,
-            .rotation = 0,
-            .text = self.text,
-        };
+        var text: RendererText = undefined;
+        if (self.font) |font| {
+            text = RendererText{
+                .color = color.toRl(),
+                .x = self.x,
+                .y = self.y,
+                .fontSize = self.fontSize,
+                .font = font.fontObj,
+                .rotation = 0,
+                .text = self.text,
+            };
+        } else {
+            text = RendererText{
+                .color = color.toRl(),
+                .x = self.x,
+                .y = self.y,
+                .fontSize = self.fontSize,
+                .rotation = 0,
+                .text = self.text,
+            };
+        }
         const cmd = RendererCommand{ .zOrder = 0, .data = RendererData{
             .text = text,
         } };

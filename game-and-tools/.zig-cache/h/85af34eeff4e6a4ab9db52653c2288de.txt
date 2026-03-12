@@ -849,11 +849,11 @@
 1121 10469765 1772473465129151374 02b1750c51f1912c8fd9f3bc1cb930c1 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/main.zig
 755 10469766 1770484694724487853 2bba894099517c5964b8ab4cda17b74e 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/root.zig
 130 10490457 1772386673397345606 3fa2600a2b52c0a9803099d58fb61695 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/tools/game-tools.zig
-17072 10480059 1773318371412823489 c2e73df27e5439b0d2074b4165010b45 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/tools/game-object-view.zig
+17440 10480059 1773321713380396418 9756a0f3903c5d834f161fdc4d8ac869 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/tools/game-object-view.zig
 438 10469831 1772386690844737989 a8ba5e4909373c85ffd78e943031cf9f 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/tools/tool-terrain-view.zig
 1959 10478235 1772554639580209301 dfaf2776455789d17dc3cb0d58d8c1b6 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/engine.zig
 1704 10478238 1772618223004065225 b57a530ab4abf0a5991e454d68097995 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-core.zig
-7604 10469810 1773166553900723826 1a480e790747080299f73b31cfd959cc 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/renderer/renderer.zig
+7902 10469810 1773321493094399024 eb54f1823716e568ed254e0ad1005a1f 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/renderer/renderer.zig
 2816 10469812 1770907816827445951 3066aa0c4cdf764f5da3c9a02b7ec113 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/renderer/gui-renderer.zig
 2751 10472993 1772471237825249938 77d551dcc5405efe30ee2bd18d13fa47 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/renderer/renderer-queue.zig
 2587 10473089 1770910012673046155 e1a60d7b09b72ad2d1563a6feff36235 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/renderer/ui-event-queue.zig
@@ -869,7 +869,7 @@
 1306 10469857 1772470107968575150 52935bbec460c8aad4e123279a53ed0e 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/engine-context.zig
 2826 10469805 1771451499975079206 6b954358d69608f7c193ef823be44237 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/shared-event.zig
 989 10469808 1771527500053037628 113e32c5fae61c45ff764f7eb4bf5a5c 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/audio-renderer.zig
-6143 10469813 1772548844039816702 d857577843e7fd74f73c7278e84a2799 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/res-manager.zig
+6244 10469813 1773320511764160923 d639040d9e4d7dfc5427f2dfd52aaa33 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/res-manager.zig
 2742 10469806 1773231965629257039 4c7cb334865b27dd235d0ac183b6c3a2 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/debug/debug-options.zig
 5503 10472811 1773219015620837877 32ba638587fa21965d12e7dcdc08bcf8 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/systems/input-manager.zig
 1357 10469807 1772197756872220442 36ad1c84639129ba14a0d57b777b8560 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/engine/helpers/file-sys.zig
@@ -886,8 +886,8 @@
 11146 10469790 1773316139107430309 b77ce7b7aea4686d9b82de1d6ce1ef6f 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-objs/Ship/ship.zig
 954 10469792 1773219739260538368 c98a586e9677a9cbcb24bc85a8beb61a 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-objs/Ship/floating-ship-anim.zig
 6482 10469791 1773256068670418066 c201cfce1c0432103940744b68430348 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-objs/Ship/crashing-ship-anim.zig
-3777 10469782 1772556627984080165 be1fb453e471f9fb853e2c048aefb904 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-gui/choose-number-label.zig
-4552 10469781 1773227151144467418 59b7897019a2fd8a4040ec958e39e6ef 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-gui/dimming-label.zig
+3849 10469782 1773321653331950377 828b226ce8275399f197dcd60727dad0 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-gui/choose-number-label.zig
+4931 10469781 1773321650059545384 fb4bdda218e5a0454d2e748d39165260 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-gui/dimming-label.zig
 1421 10470719 1772547199004342649 a7549a69490db29b359060816e39bedf 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-gui/icons.zig
 2250 10469783 1772552446776053427 d3ed4d35b0562253ef826ceb76e4534f 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-gui/ingame-icon-label.zig
 4738 10469820 1772559921438321502 b170596f24fca4fbaeceeb98ea8c3d7a 0 /Volumes/outerspace/Desktop-backup/zig-lundar-lander/game-and-tools/src/game-core/game-gui/ship-ui.zig

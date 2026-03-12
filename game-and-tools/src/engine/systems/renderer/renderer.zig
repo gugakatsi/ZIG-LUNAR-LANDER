@@ -212,7 +212,15 @@ pub const Renderer = struct {
     }
 
     pub fn renderText(text: *const RendererText, debugOverlay: bool) !void {
-        rl.drawText(text.text, text.x, text.y, text.fontSize, text.color);
+        if (text.font) |font| {
+            rl.drawTextEx(font, text.text, rl.Vector2{
+                .x = @as(f32, @floatFromInt(text.x)),
+                .y = @as(f32, @floatFromInt(text.y)),
+            }, @as(f32, @floatFromInt(text.fontSize)), 0, text.color);
+        } else {
+            rl.drawText(text.text, text.x, text.y, text.fontSize, text.color);
+        }
+
         if (debugOverlay) {
             rl.drawLine(text.x, text.y, text.x + 30, text.y, .green);
             // renderIdInMiddleOf(text);

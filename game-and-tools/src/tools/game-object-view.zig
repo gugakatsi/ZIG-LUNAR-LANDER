@@ -93,6 +93,8 @@ pub const ToolGameObjectView = struct {
     starObjBackground: StarObjBackground = undefined,
     // in-game-gui
     testLabel: [:0]const u8 = undefined,
+    testFontPath: [:0]const u8 = undefined,
+    testFont: ?resManager.Font = undefined,
     dimmingLabel: DimmingLabel = undefined,
     inGameIcon: InGameIcon.InGameIcon = undefined,
     inGameIconLabel: IconLabel.InGameIconLabel = undefined,
@@ -212,6 +214,12 @@ pub const ToolGameObjectView = struct {
         self.downButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.DOWN_ARROW_BUTTON));
         self.upButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.UP_ARROW_BUTTON));
         self.tabButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.KEYBOARD_TAB_BUTTON));
+
+        // Fonts
+        self.testFontPath = try CHelper.toCString(self.gpaAllocator, "assets/fonts/BenderLight.ttf");
+        try self.resManager.loadFontAs(self.testFontPath, 99);
+        self.testFont = self.resManager.getFont(99);
+
         // InGameIcon
         if (self.tabButtonTexture) |tabTexture| {
             std.debug.print("TEXTURE {any}", .{tabTexture});
@@ -262,6 +270,7 @@ pub const ToolGameObjectView = struct {
             if (self.downButtonTexture) |downButtonText| {
                 self.chooseNumberLabel = ChooseNumberLabel{
                     .rendererQueue = &self.rendererQueue,
+                    .font = self.testFont,
                     .engineCtx = &self.engineCtx,
                     .value = 1000,
                     .w = 0,

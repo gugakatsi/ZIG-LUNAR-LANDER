@@ -54,6 +54,8 @@ pub const ChooseNumberLabel = struct {
     leftIcon: InGameIcon = undefined,
     rightIcon: InGameIcon = undefined,
 
+    font: ?ResManager.Font = undefined,
+
     animating: bool,
 
     pub fn init(self: *ChooseNumberLabel, engineCtx: *const EngineContext) void {
@@ -66,6 +68,7 @@ pub const ChooseNumberLabel = struct {
         }, .w = self.w - 8, .h = self.h - 8, .color = self.iconColor, .texture = self.upArrowTexture };
         self.text = DimmingLabel{
             .rendererQueue = self.rendererQueue,
+            .font = self.font,
             .text = self.title,
             .fontSize = self.fontSize,
             .x = self.transform.x + self.leftIcon.texture.textureObj.width + 32,
