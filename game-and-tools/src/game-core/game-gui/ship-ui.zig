@@ -29,92 +29,60 @@ pub const ShipUi = struct {
     x1: i32,
     y2: i32,
 
-    fontSize: i32 = 18,
+    fontSize: i32 = 22,
+    font: ?renderer.resManager.Font,
     score: DimmingLabel = undefined,
-    scoreBuffer: [:0]const u8 = undefined,
+    scoreBuffer: [64:0]u8 = undefined,
     scoreTotal: i32 = 0,
 
     time: DimmingLabel = undefined,
-    timeBuffer: [:0]const u8 = undefined,
+    timeBuffer: [64:0]u8 = undefined,
     timeMs: f32 = 0.0,
 
     fuel: DimmingLabel = undefined,
-    fuelBuffer: [:0]const u8 = undefined,
+    fuelBuffer: [64:0]u8 = undefined,
     fuelTotal: f32 = 100.0,
 
     altitude: DimmingLabel = undefined,
     alt: f32 = 0.0,
-    altBuffer: [:0]const u8 = undefined,
+    altBuffer: [64:0]u8 = undefined,
     hspeed: DimmingLabel = undefined,
     hs: f32 = 0.0,
-    hBuffer: [:0]const u8 = undefined,
+    hBuffer: [64:0]u8 = undefined,
     vspeed: DimmingLabel = undefined,
     vs: f32 = 0.0,
-    vBuffer: [:0]const u8 = undefined,
+    vBuffer: [64:0]u8 = undefined,
 
     pub fn init(self: *ShipUi, allocator: std.mem.Allocator) !void {
         self.allocator = allocator;
         // LEFT
-        self.score = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x, .y = self.y, .text = "" };
-        self.time = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x, .y = self.y - 32, .text = "" };
-        self.fuel = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x, .y = self.y - 64, .text = "" };
+        self.score = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x, .y = self.y, .text = "", .font = self.font };
+        self.time = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x, .y = self.y - 32, .text = "", .font = self.font };
+        self.fuel = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x, .y = self.y - 64, .text = "", .font = self.font };
 
         // RIGHT
-        self.altitude = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x1, .y = self.y, .text = "" };
-        self.hspeed = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x1, .y = self.y - 32, .text = "" };
-        self.vspeed = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x1, .y = self.y - 64, .text = "" };
+        self.altitude = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x1, .y = self.y, .text = "", .font = self.font };
+        self.hspeed = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x1, .y = self.y - 32, .text = "", .font = self.font };
+        self.vspeed = DimmingLabel{ .rendererQueue = self.rendererQueue, .animating = false, .x = self.x1, .y = self.y - 64, .text = "", .font = self.font };
 
         // Assign labels again
-        try self.initTitleBuffers();
         try self.refresh();
-    }
-
-    // pub fn deinit(self: *ShipUi) void {
-    //     self.allocator.free(self.scoreBuffer);
-    //     self.allocator.free(self.timeBuffer);
-    //     self.allocator.free(self.fuelBuffer);
-    //     self.allocator.free(self.altBuffer);
-    //     self.allocator.free(self.hBuffer);
-    //     self.allocator.free(self.vBuffer);
-    // }
-
-    pub fn initTitleBuffers(self: *ShipUi) !void {
-        // LEFT
-        self.scoreBuffer = try cHelpers.toCString(self.allocator, "SCORE: %d");
-        self.timeBuffer = try cHelpers.toCString(self.allocator, "TIME: %.1f");
-        self.fuelBuffer = try cHelpers.toCString(self.allocator, "FUEL: %.1f");
-        // RIGHT
-        self.altBuffer = try cHelpers.toCString(self.allocator, "ALT: %.1f");
-        self.hBuffer = try cHelpers.toCString(self.allocator, "HSPEED: %.1f");
-        self.vBuffer = try cHelpers.toCString(self.allocator, "VSPEED: %.1f");
-    }
-
-    pub fn deinit() void {
-        // deinit strings
     }
 
     pub fn refresh(self: *ShipUi) !void {
         // LEFT
-        self.score.text = cHelpers.rlFormatStrInt2("SCORE: %d", self.scoreTotal);
-        self.time.text = cHelpers.rlFormatStrDouble(self.timeBuffer, self.timeMs);
-        self.fuel.text = cHelpers.rlFormatStrDouble(self.fuelBuffer, self.fuelTotal);
+        self.score.text = std.fmt.bufPrintZ(&self.scoreBuffer, "SCORE: {}", .{self.scoreTotal}) catch return;
+        self.time.text = std.fmt.bufPrintZ(&self.timeBuffer, "TIME: {}", .{self.timeMs}) catch return;
+        self.fuel.text = std.fmt.bufPrintZ(&self.fuelBuffer, "FUEL: {}", .{self.fuelTotal}) catch return;
         // RIGHT
-        self.altitude.text = cHelpers.rlFormatStrDouble(self.altBuffer, self.alt);
-        self.hspeed.text = cHelpers.rlFormatStrDouble(self.hBuffer, self.hs);
-        self.vspeed.text = cHelpers.rlFormatStrDouble(self.vBuffer, self.vs);
+        self.altitude.text = std.fmt.bufPrintZ(&self.altBuffer, "ALT: {}", .{self.alt}) catch return;
+        self.hspeed.text = std.fmt.bufPrintZ(&self.hBuffer, "HSPEED: {}", .{self.hs}) catch return;
+        self.vspeed.text = std.fmt.bufPrintZ(&self.vBuffer, "VSPEED: {}", .{self.vs}) catch return;
     }
 
     pub fn update(self: *ShipUi, dt: f32) !void {
         _ = self;
         _ = dt;
-        // left
-        // self.score.update(dt);
-        // self.time.update(dt);
-        // self.fuel.update(dt);
-        // // right
-        // self.altitude.update(dt);
-        // self.hspeed.update(dt);
-        // self.vspeed.update(dt);
     }
 
     pub fn render(self: *ShipUi) !void {

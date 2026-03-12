@@ -303,6 +303,7 @@ pub const ToolGameObjectView = struct {
             .y = 132,
             .x1 = self.screenWidth - 140,
             .y2 = 132,
+            .font = self.testFont,
         };
         try self.shipUi.init(self.gpaAllocator);
 

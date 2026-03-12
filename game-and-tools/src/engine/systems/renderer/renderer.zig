@@ -216,7 +216,7 @@ pub const Renderer = struct {
             rl.drawTextEx(font, text.text, rl.Vector2{
                 .x = @as(f32, @floatFromInt(text.x)),
                 .y = @as(f32, @floatFromInt(text.y)),
-            }, @as(f32, @floatFromInt(text.fontSize)), 0, text.color);
+            }, @as(f32, @floatFromInt(text.fontSize)), 4, text.color);
         } else {
             rl.drawText(text.text, text.x, text.y, text.fontSize, text.color);
         }
