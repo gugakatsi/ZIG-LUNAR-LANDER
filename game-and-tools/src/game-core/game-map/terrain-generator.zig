@@ -34,6 +34,8 @@ pub fn generateTerrain(
     segmentWidth: i32,
     height: i32,
     padCount: usize,
+    startY: ?i32,
+    endY: ?i32,
 ) !std.ArrayList(Terrain) {
     var pads: std.ArrayList(Pad) = .empty;
     var terrain: std.ArrayList(Terrain) = .empty;
@@ -46,12 +48,10 @@ pub fn generateTerrain(
     });
     const rand = prng.random();
 
+    // Generate pads
     for (0..padCount) |_| {
-        // padX: 0 .. width - segmentWidth*4
         const padX = rand.intRangeLessThan(i32, 0, width - segmentWidth * 4);
-        // padW: 1..4
         const padW = rand.intRangeLessThan(i32, 1, 5);
-        // padY: 30% to 80% of height
         const padY = @divFloor((height * 3), 10) + rand.intRangeLessThan(i32, 0, @divFloor(height * 5, 10 + 1));
 
         const bonus: i8 = switch (padW) {
@@ -76,8 +76,9 @@ pub fn generateTerrain(
         sortPadsByX,
     );
 
+    // Determine starting Y
     var x: i32 = 0;
-    var y: i32 = @divFloor(height * 6, 10); // 60% of height
+    var y: i32 = if (startY) |sy| sy else if (endY) |ey| ey else @divFloor(height * 6, 10);
     var pad_idx: usize = 0;
 
     while (x < width) {
@@ -117,7 +118,7 @@ pub fn generateTerrain(
         // Random walk: dy -30..30
         var x2 = x + segmentWidth;
         if (x2 > width) x2 = width;
-        const dy = rand.intRangeLessThan(i32, -30, 31); // -30..30
+        const dy = rand.intRangeLessThan(i32, -30, 31);
         var y2 = y + dy;
 
         // Clamp
@@ -135,6 +136,12 @@ pub fn generateTerrain(
 
         x = x2;
         y = y2;
+    }
+
+    // Fix last terrain Y2 if endY is provided (to connect backward chunks)
+    if (endY) |ey| {
+        const last_idx = terrain.items.len - 1;
+        terrain.items[last_idx].y2 = ey;
     }
 
     return terrain;

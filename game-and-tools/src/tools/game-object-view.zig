@@ -384,6 +384,7 @@ pub const ToolGameObjectView = struct {
             try self.physics.applyGravity(&self.ship.shipEngine.velY, dt);
             // self.crashingShip.update(dt);
             try self.ship.update(dt);
+            try self.mapView.update(@as(i32, @intFromFloat(self.camera.camera.target.x)), dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -393,8 +394,12 @@ pub const ToolGameObjectView = struct {
                 self.camera.begin();
                 // self.camera.follow((self.ship.transform.xv - @as(f32, @floatFromInt(self.screenWidth)) / 4), 0);
                 const target = self.ship.transform.xv - @as(f32, @floatFromInt(self.screenWidth)) * 0.25;
-                if (target > self.camera.camera.target.x)
+                if (target > self.camera.camera.target.x) {
                     self.camera.camera.target.x = target;
+                } else if (target < self.camera.camera.target.x) {
+                    self.camera.camera.target.x = target;
+                }
+
                 defer self.camera.end();
                 // Render queue
                 // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});
