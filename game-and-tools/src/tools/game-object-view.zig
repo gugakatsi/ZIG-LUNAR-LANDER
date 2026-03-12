@@ -318,21 +318,21 @@ pub const ToolGameObjectView = struct {
             .rendererQueue = &self.rendererQueue,
             .bodyRadius = 35,
             .transform = .{
-                .xv = 0,
-                .yv = 0,
+                .xv = 150,
+                .yv = 150,
                 .rotationV = -45,
                 .scale = undefined,
             },
         };
         try self.ship.init(self.gpaAllocator);
         // FloatShipAnim
-        self.floatingShip = FloatingShip.FloatingShipAnim{
-            .ship = &self.ship,
-        };
-        self.floatingShip.init(100, 100);
+        // self.floatingShip = FloatingShip.FloatingShipAnim{
+        //     .ship = &self.ship,
+        // };
+        // self.floatingShip.init(100, 100);
         // CrashShipAnim
-        self.crashingShip = CrashingShip.CrashShipAnim{ .rendererQueue = &self.rendererQueue, .ship = &self.ship };
-        try self.crashingShip.init();
+        // self.crashingShip = CrashingShip.CrashShipAnim{ .rendererQueue = &self.rendererQueue, .ship = &self.ship };
+        // try self.crashingShip.init();
 
         // Debug menus
         self.gameDebugMenu = GameDebugMenu.GameDebugMenu{
@@ -372,8 +372,8 @@ pub const ToolGameObjectView = struct {
             try self.chooseNumberLabel.update(dt);
             try self.shipUi.update(dt);
             try self.physics.applyGravity(&self.ship.shipEngine.velY, dt);
-            self.crashingShip.update(dt);
-            // try self.floatingShip.update(dt);
+            // self.crashingShip.update(dt);
+            try self.ship.update(dt);
             // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
@@ -381,7 +381,10 @@ pub const ToolGameObjectView = struct {
             // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
             {
                 self.camera.begin();
-                // self.camera.follow(self.ship.transform);
+                // self.camera.follow((self.ship.transform.xv - @as(f32, @floatFromInt(self.screenWidth)) / 4), 0);
+                const target = self.ship.transform.xv - @as(f32, @floatFromInt(self.screenWidth)) * 0.25;
+                if (target > self.camera.camera.target.x)
+                    self.camera.camera.target.x = target;
                 defer self.camera.end();
                 // Render queue
                 // std.debug.print("REACHED BEFORE INSIDE SCOPE", .{});
@@ -396,7 +399,7 @@ pub const ToolGameObjectView = struct {
                 // try self.floatingShip.render();
                 try self.gameDebugMenu.render();
                 try self.engineDebugMenu.render();
-                try self.crashingShip.render();
+                try self.ship.render();
                 // Rendering
                 // std.debug.print("REACHED BEFORE FLUSH SCOPE", .{});
                 try self.flushRenderQueue();
