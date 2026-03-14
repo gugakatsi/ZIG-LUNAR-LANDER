@@ -62,7 +62,7 @@ pub const GameEventsProcessor = struct {
         if (std.mem.eql(u8, event.name, shipThrust)) {
             // play audio
             const thrustSound = self.engineCtx.*.resManager.soundMap.get(1);
-            try self.engineCtx.audio.*.playAudio(thrustSound);
+            try self.engineCtx.audio.playAudio(thrustSound);
             try self.logAction(event);
         } else if (std.mem.eql(u8, event.name, shipCrash)) {
             // play audio

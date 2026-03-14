@@ -52,11 +52,11 @@ pub const EngineDebugHelper = struct {
 
     pub fn registerDebugHotKeys(self: *EngineDebugHelper) void {
         // render overlays
-        if (self.inputManager.isKeyPressed(rl.KeyboardKey.kp_1)) {
+        if (self.inputManager.isKeyPressed(rl.KeyboardKey.one)) {
             self.debugOpts.renderOverlays = !self.debugOpts.renderOverlays;
         }
         // collision overlays
-        if (self.inputManager.isKeyPressed(rl.KeyboardKey.kp_2)) {
+        if (self.inputManager.isKeyPressed(rl.KeyboardKey.two)) {
             self.debugOpts.collisionOverlays = !self.debugOpts.collisionOverlays;
         }
     }

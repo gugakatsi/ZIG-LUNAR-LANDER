@@ -8,7 +8,7 @@ pub const SceneShipCrashed = struct {
     stars: StartBackgroundAnimationObj,
     replayLoop: ReplayLoop,
 
-    BooooDimmingLabel: DimmingLabel,
+    BoooomDimmingLabel: DimmingLabel,
 
     pub fn init() void {}
 
