@@ -15,57 +15,40 @@ const Transition = stateMachine.Transition;
 // States
 // FLOATING MENU
 const floatingMenuTransitions = [_]Transition{
-    .{
-        .event = "sceneHighScores",
-        .to = "highScores",
-    },
-    .{
-        .event = "scenePlaying",
-        .to = "playing",
-    },
+    .{ .event = "sceneHighScores", .to = "highScores" },
+    .{ .event = "scenePlaying", .to = "playing" },
 };
+
 const floatingMenu = State{
-    .id = "idle",
+    .id = "floatingMenu",
     .transitions = &floatingMenuTransitions,
 };
 
-// HIGH SCORES MENU
 const highScoresTransitions = [_]Transition{
-    .{
-        .event = "sceneFloatingMenu",
-        .to = "floatingMenu",
-    },
+    .{ .event = "sceneFloatingMenu", .to = "floatingMenu" },
 };
+
 const highScores = State{
-    .id = "run",
+    .id = "highScores",
     .transitions = &highScoresTransitions,
 };
 
-// PLAYING
 const playingTransitions = [_]Transition{
-    .{
-        .event = "sceneFloatingMenu",
-        .to = "floatingMenu",
-    },
-    .{
-        .event = "sceneReplaying",
-        .to = "replaying",
-    },
+    .{ .event = "sceneFloatingMenu", .to = "floatingMenu" },
+    .{ .event = "sceneReplaying", .to = "replaying" },
 };
+
 const playing = State{
-    .id = "run",
+    .id = "playing",
     .transitions = &playingTransitions,
 };
 
-// REPLAYING
 const replayingTransitions = [_]Transition{
-    .{
-        .event = "sceneFloatingMenu",
-        .to = "floatingMenu",
-    },
+    .{ .event = "sceneFloatingMenu", .to = "floatingMenu" },
 };
+
 const replaying = State{
-    .id = "run",
+    .id = "replaying",
     .transitions = &replayingTransitions,
 };
 
