@@ -53,14 +53,21 @@ const SceneManager = engine.SceneManager;
 
 const GameContext = @import("./main-game.zig");
 
+// GameStates
+const GameStates = @import("./scene-states.zig");
+
+// GameScenes
+const GameScenes = @import("./game-scenes.zig");
+const GameScenesMapper = @import("./scene-game-mapper.zig");
+
 // As sharedContext for scenes (engineCtx, maybe ship and terrain such data)
 // Passed each scene, scenes use enginneCtx.sharedEvent ( to msg with parent, like 'END_SCENE' )
 pub const SceneContext = struct {
-    gameCtx: GameContext.MainGame = undefined,
-    engineCtx: EngineCtx = undefined,
-    ship: ?Ship.Ship = undefined,
-    background: ?StarObjBackground = undefined,
-    terrain: ?MapView.MapView = undefined,
+    gameCtx: *GameContext.MainGame = undefined,
+    engineCtx: *EngineCtx = undefined,
+    ship: *?Ship.Ship = undefined,
+    background: *?StarObjBackground = undefined,
+    terrain: *?MapView.MapView = undefined,
 };
 
 pub const GameManager = struct {
@@ -80,11 +87,36 @@ pub const GameManager = struct {
     playScene: i32 = undefined,
     replayScene: i32 = undefined,
 
-    pub fn init() void {}
+    // StateMachine
+    ctx: u8 = 0,
+    sceneStateMachine: stateMachine.StateMachine = undefined,
+
+    pub fn init(self: *GameManager, gameContext: *GameContext) void {
+        // GameCtx
+        self.gameContext = gameContext;
+
+        // SceneCtx
+        self.sceneContext = SceneContext{
+            .engineCtx = self.gameContext.engineCtx,
+        };
+
+        // SceneStateMachine
+        const currentState = if (self.debugScene) self.debugSceneState else GameStates.floatingMenu;
+        self.sceneStateMachine = stateMachine.StateMachine{
+            .current = currentState,
+            .ctx = &self.ctx,
+            .getStateForId = GameStates.getStateForSceneResolver,
+        };
+
+        // SceneManager init
+        const currentScene = try GameScenesMapper.GameSceneMapper(currentState, self.sceneContext);
+        self.gameContext.sceneManager.changeScene(currentScene);
+        self.gameContext.init();
+    }
 
     pub fn loop(self: *GameManager) !void {
         std.debug.print("REACHED LOOP", .{});
-        while (!self.windowWrapper.shouldClose()) {
+        while (!self.gameContext.windowWrapper.shouldClose()) {
             const dt = self.windowWrapper.getFrameTime();
 
             // TOOD manually update gameDebugMenu
@@ -94,6 +126,7 @@ pub const GameManager = struct {
             self.gameDebugMenu.refresh();
 
             // scene update()
+            self.gameContext.sceneManager.update(dt);
 
             // draw
             DrawManager.beginFrame();
@@ -102,18 +135,21 @@ pub const GameManager = struct {
             // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
             {
                 // scene render()
+                self.gameContext.sceneManager.render();
                 try self.flushRenderQueue();
             }
         }
     }
 
     pub fn flushRenderQueue(self: *GameManager) !void {
-        for (self.rendererQueue.queue.items) |cmd| {
+        for (self.gameContext.rendererQueue.queue.items) |cmd| {
             try Renderer.render(&cmd.data, false);
         }
 
-        self.rendererQueue.queue.clearRetainingCapacity();
+        self.gameContext.rendererQueue.queue.clearRetainingCapacity();
     }
 
-    pub fn deinit() void {}
+    pub fn deinit(self: *GameManager) void {
+        self.gameContext.deinit();
+    }
 };

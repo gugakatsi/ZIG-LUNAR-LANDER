@@ -14,40 +14,40 @@ const Transition = stateMachine.Transition;
 
 // States
 // FLOATING MENU
-const floatingMenuTransitions = [_]Transition{
+pub const floatingMenuTransitions = [_]Transition{
     .{ .event = "sceneHighScores", .to = "highScores" },
     .{ .event = "scenePlaying", .to = "playing" },
 };
 
-const floatingMenu = State{
+pub const floatingMenu = State{
     .id = "floatingMenu",
     .transitions = &floatingMenuTransitions,
 };
 
-const highScoresTransitions = [_]Transition{
+pub const highScoresTransitions = [_]Transition{
     .{ .event = "sceneFloatingMenu", .to = "floatingMenu" },
 };
 
-const highScores = State{
+pub const highScores = State{
     .id = "highScores",
     .transitions = &highScoresTransitions,
 };
 
-const playingTransitions = [_]Transition{
+pub const playingTransitions = [_]Transition{
     .{ .event = "sceneFloatingMenu", .to = "floatingMenu" },
     .{ .event = "sceneReplaying", .to = "replaying" },
 };
 
-const playing = State{
+pub const playing = State{
     .id = "playing",
     .transitions = &playingTransitions,
 };
 
-const replayingTransitions = [_]Transition{
+pub const replayingTransitions = [_]Transition{
     .{ .event = "sceneFloatingMenu", .to = "floatingMenu" },
 };
 
-const replaying = State{
+pub const replaying = State{
     .id = "replaying",
     .transitions = &replayingTransitions,
 };

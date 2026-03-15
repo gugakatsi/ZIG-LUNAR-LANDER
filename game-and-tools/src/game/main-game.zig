@@ -105,6 +105,9 @@ pub const MainGame = struct {
     tabButtonTexture: ?resManager.Texture = undefined,
     upButtonTexture: ?resManager.Texture = undefined,
 
+    // font
+    spaceFont: ?resManager.Font = undefined,
+
     // debug menus
     gameDebugMenu: GameDebugMenu.GameDebugMenu = undefined,
     engineDebugMenu: EngineDebugMenu.EngineDebugMenu = undefined,
@@ -177,7 +180,7 @@ pub const MainGame = struct {
         // Fonts
         self.testFontPath = try CHelper.toCString(self.gpaAllocator, "assets/fonts/BenderLight.ttf");
         try self.resManager.loadFontAs(self.testFontPath, 99);
-        self.testFont = self.resManager.getFont(99);
+        self.spaceFont = self.resManager.getFont(99);
 
         // Debug menus
         self.gameDebugMenu = GameDebugMenu.GameDebugMenu{
