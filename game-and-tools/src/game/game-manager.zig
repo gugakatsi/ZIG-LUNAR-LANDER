@@ -51,7 +51,7 @@ const MapView = game_core.MapView;
 // SceneManager
 const SceneManager = engine.SceneManager;
 
-const GameContext = @import("./main-game.zig");
+const GameContext = @import("./main-game.zig").MainGame;
 
 // GameStates
 const GameStates = @import("./scene-states.zig");
@@ -63,70 +63,75 @@ const GameScenesMapper = @import("./scene-game-mapper.zig");
 // As sharedContext for scenes (engineCtx, maybe ship and terrain such data)
 // Passed each scene, scenes use enginneCtx.sharedEvent ( to msg with parent, like 'END_SCENE' )
 pub const SceneContext = struct {
-    gameCtx: *GameContext.MainGame = undefined,
+    gameCtx: *GameContext = undefined,
     engineCtx: *EngineCtx = undefined,
-    ship: *?Ship.Ship = undefined,
-    background: *?StarObjBackground = undefined,
-    terrain: *?MapView.MapView = undefined,
+    ship: ?*Ship.Ship,
+    background: ?*StarObjBackground,
+    terrain: ?*MapView.MapView,
 };
 
 pub const GameManager = struct {
     // debug
     debugScene: bool = false,
-    debugSceneState: stateMachine.State = undefined,
+    debugSceneState: ?stateMachine.State = GameStates.floatingMenu,
 
     // GameContext
-    gameContext: GameContext.MainGame = undefined,
+    gameContext: *GameContext = undefined,
 
     // SceneContext
     sceneContext: SceneContext = undefined,
-
-    // Scenes
-    mainMenuScene: i32 = undefined,
-    highScoresScene: i32 = undefined,
-    playScene: i32 = undefined,
-    replayScene: i32 = undefined,
 
     // StateMachine
     ctx: u8 = 0,
     sceneStateMachine: stateMachine.StateMachine = undefined,
 
-    pub fn init(self: *GameManager, gameContext: *GameContext) void {
+    pub fn init(self: *GameManager, gameContext: *GameContext) !void {
+        std.debug.print("GAME_MANAGEER INIT\n", .{});
         // GameCtx
         self.gameContext = gameContext;
 
         // SceneCtx
         self.sceneContext = SceneContext{
-            .engineCtx = self.gameContext.engineCtx,
+            .engineCtx = &self.gameContext.engineCtx,
+            .gameCtx = self.gameContext,
+            .ship = null,
+            .background = null,
+            .terrain = null,
         };
 
+        std.debug.print("BEFORE FSM INIT\n", .{});
         // SceneStateMachine
         const currentState = if (self.debugScene) self.debugSceneState else GameStates.floatingMenu;
-        self.sceneStateMachine = stateMachine.StateMachine{
-            .current = currentState,
-            .ctx = &self.ctx,
-            .getStateForId = GameStates.getStateForSceneResolver,
-        };
+        if (currentState) |state| {
+            self.sceneStateMachine = stateMachine.StateMachine{
+                .current = state,
+                .ctx = &self.ctx,
+                .getStateForId = GameStates.getStateForSceneResolver,
+            };
 
-        // SceneManager init
-        const currentScene = try GameScenesMapper.GameSceneMapper(currentState, self.sceneContext);
-        self.gameContext.sceneManager.changeScene(currentScene);
-        self.gameContext.init();
+            // SceneManager init
+            const currentScene = try GameScenesMapper.GameSceneMapper(state, self.sceneContext);
+            self.gameContext.sceneManager.changeScene(currentScene);
+            std.debug.print("SCENE FSM {any} \n", .{currentScene});
+            try self.gameContext.sceneManager.init();
+            std.debug.print("REACHED INIT SCENE 1st", .{});
+        } else {
+            std.debug.print("[ERROR]: no state found for initialisation. \n", .{});
+            return error.NoInitialScene;
+        }
     }
 
     pub fn loop(self: *GameManager) !void {
         std.debug.print("REACHED LOOP", .{});
         while (!self.gameContext.windowWrapper.shouldClose()) {
-            const dt = self.windowWrapper.getFrameTime();
+            const dt = self.gameContext.windowWrapper.getFrameTime();
 
             // TOOD manually update gameDebugMenu
-            self.gameDebugMenu.fps = @as(f32, @floatFromInt(self.windowWrapper.getFps()));
-            self.gameDebugMenu.velX = self.ship.shipEngine.velX;
-            self.gameDebugMenu.velY = self.ship.shipEngine.velY;
-            self.gameDebugMenu.refresh();
+            self.gameContext.gameDebugMenu.fps = @as(f32, @floatFromInt(self.gameContext.windowWrapper.getFps()));
+            self.gameContext.gameDebugMenu.refresh();
 
             // scene update()
-            self.gameContext.sceneManager.update(dt);
+            try self.gameContext.sceneManager.update(dt);
 
             // draw
             DrawManager.beginFrame();
@@ -135,7 +140,7 @@ pub const GameManager = struct {
             // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
             {
                 // scene render()
-                self.gameContext.sceneManager.render();
+                try self.gameContext.sceneManager.render();
                 try self.flushRenderQueue();
             }
         }

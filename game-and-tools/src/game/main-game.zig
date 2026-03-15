@@ -65,7 +65,15 @@ const CrashingShip = game_core.CrashingShipAnim;
 // SceneManager
 const SceneManager = engine.SceneManager;
 
+// GameManager
+const GameManager = @import("./game-manager.zig").GameManager;
+const GameStates = @import("./scene-states.zig");
+
 pub const MainGame = struct {
+    // optional flags
+    debugScene: bool = false,
+    debugSceneName: []const u8 = undefined,
+
     // Allocators
     gpa: std.heap.DebugAllocator(.{}) = undefined,
     gpaAllocator: std.mem.Allocator = undefined,
@@ -106,11 +114,15 @@ pub const MainGame = struct {
     upButtonTexture: ?resManager.Texture = undefined,
 
     // font
+    fontPath: [:0]const u8 = undefined,
     spaceFont: ?resManager.Font = undefined,
 
     // debug menus
     gameDebugMenu: GameDebugMenu.GameDebugMenu = undefined,
     engineDebugMenu: EngineDebugMenu.EngineDebugMenu = undefined,
+
+    // gameManager
+    gameManager: GameManager,
 
     pub fn init(self: *MainGame) !void {
         // ALLOCATOR
@@ -155,10 +167,7 @@ pub const MainGame = struct {
         };
         self.camera = CameraWrapper{};
         self.camera.init(self.cameraConfig);
-        // Other tools
-        self.stateMachine = StateMachine{
-            .current = undefined,
-        };
+
         // self.tween = Tween{};
         // Engine CTX
         self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = self.frameAllocator, .level_arena = self.levelAllocator }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = self.debugOpts, .guiRenderer = undefined, .sharedEvent = undefined, .uiQueue = undefined, .renderer = undefined };
@@ -178,8 +187,8 @@ pub const MainGame = struct {
         self.tabButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.KEYBOARD_TAB_BUTTON));
 
         // Fonts
-        self.testFontPath = try CHelper.toCString(self.gpaAllocator, "assets/fonts/BenderLight.ttf");
-        try self.resManager.loadFontAs(self.testFontPath, 99);
+        self.fontPath = try CHelper.toCString(self.gpaAllocator, "assets/fonts/BenderLight.ttf");
+        try self.resManager.loadFontAs(self.fontPath, 99);
         self.spaceFont = self.resManager.getFont(99);
 
         // Debug menus
@@ -195,6 +204,11 @@ pub const MainGame = struct {
             .y = 300,
         };
         self.engineDebugMenu.init();
+
+        // Launch GameManager (Scenes)
+        const debugSceneState = if (self.debugScene) GameStates.getStateForSceneResolver(undefined, self.debugSceneName) else null;
+        self.gameManager = GameManager{ .debugScene = false, .debugSceneState = debugSceneState };
+        try self.gameManager.init(self);
     }
 
     pub fn deinit(self: *MainGame) void {

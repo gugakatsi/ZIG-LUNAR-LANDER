@@ -170,13 +170,6 @@ pub fn build(b: *std.Build) void {
     });
     game_core_module.addImport("engine", engine_module);
 
-    const scenes_module = b.addModule("game-scenes", .{
-        .root_source_file = b.path("src/game-scenes/game-scenes.zig"),
-        .target = target,
-    });
-    scenes_module.addImport("engine", engine_module);
-    scenes_module.addImport("game-core", game_core_module);
-
     const game_tools_module = b.addModule("game-tools", .{
         .root_source_file = b.path("src/tools/game-tools.zig"),
         .target = target,
@@ -191,17 +184,18 @@ pub fn build(b: *std.Build) void {
 
     exe.root_module.addImport("engine", engine_module);
     exe.root_module.addImport("game-core", game_core_module);
-    exe.root_module.addImport("game-scenes", scenes_module);
     exe.root_module.addImport("game-tools", game_tools_module);
 
     // Game module
-    const game_module = b.addModule("game-tools", .{
-        .root_source_file = b.path("src/tools/game-tools.zig"),
+    const game_module = b.addModule("game", .{
+        .root_source_file = b.path("src/game/game.zig"),
         .target = target,
     });
     game_module.addImport("engine", engine_module);
     game_module.addImport("game-core", game_core_module);
-    game_module.addImport("game-scenes", scenes_module);
+
+    // Game
+    exe.root_module.addImport("game", game_module);
 
     // Launcher: GAME, TOOL:XYZ
 

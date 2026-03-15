@@ -53,7 +53,7 @@ pub const replaying = State{
 };
 
 // StateMapping helper
-pub fn getStateForSceneResolver(ctx: *anyopaque, scene: []const u8) !State {
+pub fn getStateForSceneResolver(ctx: *anyopaque, scene: []const u8) State {
     _ = ctx;
     if (std.mem.eql(u8, scene, "floatingMenu")) {
         return floatingMenu;
@@ -65,7 +65,8 @@ pub fn getStateForSceneResolver(ctx: *anyopaque, scene: []const u8) !State {
         return replaying;
     }
 
-    return error.InvalidScene;
+    // defaultScene
+    return floatingMenu;
 }
 
 const testing = std.testing;

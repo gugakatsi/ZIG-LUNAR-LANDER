@@ -85,14 +85,17 @@ pub const FloatingMenuScene = struct {
     // Refactor let, dimmingLabel handle it
     goToHighScoresBuffer: [64:0]u8 = undefined,
     chooseFuelLabelBuffer: [64:0]u8 = undefined,
+    highScoresTitle: [:0]const u8 = undefined,
+    chooseFuelTitle: [:0]const u8 = undefined,
 
     fn init(ptr: *anyopaque) !void {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
 
         // Ship
         self.ship = Ship.Ship{
-            .inputManager = &self.sceneCtx.engineCtx.inputManager,
-            .rendererQueue = &self.sceneCtx.engineCtx.rendererQueue,
+            .allocator = self.sceneCtx.engineCtx.allocators.gpa,
+            .inputManager = self.sceneCtx.engineCtx.inputManager,
+            .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
             .w = 45,
             .h = 45,
             .bodyRadius = 35,
@@ -107,11 +110,11 @@ pub const FloatingMenuScene = struct {
         self.shipAnimation = FloatingShip.FloatingShipAnim{
             .ship = &self.ship,
         };
-        try self.shipAnimation.init(50, 50);
+        self.shipAnimation.init(50, 50);
 
         // ShipUi
         self.shipUi = ShipUi.ShipUi{
-            .rendererQueue = &self.sceneCtx.engineCtx.rendererQueue,
+            .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
             .allocator = self.sceneCtx.engineCtx.allocators.gpa,
             .x = 32,
             .y = 132,
@@ -123,9 +126,9 @@ pub const FloatingMenuScene = struct {
 
         // Gotohighscores
         if (self.sceneCtx.gameCtx.tabButtonTexture) |tabTexture| {
-            const title = std.fmt.bufPrintZ(&self.goToHighScoresBuffer, "PRESS TAB FOR SCORES", .{}) catch return;
+            self.highScoresTitle = std.fmt.bufPrintZ(&self.goToHighScoresBuffer, "PRESS TAB FOR SCORES {}", .{300}) catch return;
             self.goToHighScores = IconLabel.InGameIconLabel{
-                .rendererQueue = &self.sceneCtx.engineCtx.rendererQueue,
+                .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
                 .fontSize = 30,
                 .transform = .{
                     .x = 400,
@@ -135,7 +138,7 @@ pub const FloatingMenuScene = struct {
                 },
                 .h = 50,
                 .w = 50,
-                .title = title,
+                .title = self.highScoresTitle,
                 .iconColor = Color{
                     .a = 255,
                     .b = 255,
@@ -150,17 +153,19 @@ pub const FloatingMenuScene = struct {
                 },
                 .texture = tabTexture,
             };
-            self.goToHighScores.init();
+            if (self.goToHighScores) |*goToHighScores| {
+                goToHighScores.init();
+            }
         }
 
         // HighScores label
         if (self.sceneCtx.gameCtx.upButtonTexture) |upButtonTexture| {
             if (self.sceneCtx.gameCtx.downButtonTexture) |downButtonTexture| {
-                const title = std.fmt.bufPrintZ(&self.goToHighScoresBuffer, "FUEL {}", .{}) catch return;
+                self.chooseFuelTitle = std.fmt.bufPrintZ(&self.goToHighScoresBuffer, "FUEL {}", .{300}) catch return;
                 self.chooseFuelLabel = ChooseNumberLabel{
-                    .rendererQueue = &self.sceneCtx.engineCtx.rendererQueue,
+                    .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
                     .font = self.sceneCtx.gameCtx.spaceFont,
-                    .engineCtx = &self.sceneCtx.engineCtx,
+                    .engineCtx = self.sceneCtx.engineCtx,
                     .value = 1000,
                     .w = 0,
                     .h = 0,
@@ -169,7 +174,7 @@ pub const FloatingMenuScene = struct {
                     .dec = 100,
                     .upArrowTexture = upButtonTexture,
                     .downArrowTexture = downButtonTexture,
-                    .title = title,
+                    .title = self.chooseFuelTitle,
                     .transform = .{
                         .x = 300,
                         .y = 300,
@@ -180,13 +185,15 @@ pub const FloatingMenuScene = struct {
                     .iconColor = Color{ .a = 255, .b = 255, .g = 255, .r = 255 },
                     .fontSize = 30,
                 };
-                self.chooseFuelLabel.init(&self.sceneCtx.engineCtx);
+                if (self.chooseFuelLabel) |*chooseFuelLabel| {
+                    chooseFuelLabel.init(self.sceneCtx.engineCtx);
+                }
             }
         }
 
         // MapView
         self.map = MapView.MapView{
-            .rendererQueue = &self.sceneCtx.engineCtx.rendererQueue,
+            .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
             .allocator = self.sceneCtx.engineCtx.allocators.gpa,
             .x = 0,
             .y = 250,
@@ -198,7 +205,7 @@ pub const FloatingMenuScene = struct {
 
         // StarsBackground
         self.stars = StarObjBackground{
-            .rendererQueue = &self.sceneCtx.engineCtx.rendererQueue,
+            .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
             .x = 0,
             .y = 0,
             .r = 1,
@@ -225,7 +232,7 @@ pub const FloatingMenuScene = struct {
         try self.map.update(0, dt);
         try self.stars.update(dt);
 
-        if (self.chooseFuelLabel) |chooseFuel| {
+        if (self.chooseFuelLabel) |*chooseFuel| {
             try chooseFuel.update(dt);
         }
     }
@@ -236,15 +243,15 @@ pub const FloatingMenuScene = struct {
         try self.shipUi.render();
         try self.stars.render();
 
-        if (self.chooseFuelLabel) |fuelLabel| {
+        if (self.chooseFuelLabel) |*fuelLabel| {
             try fuelLabel.render();
         }
-        if (self.goToHighScores) |goToHighScores| {
+        if (self.goToHighScores) |*goToHighScores| {
             try goToHighScores.render();
         }
     }
 
-    const vtable = SceneVTable{
+    pub const vtable = SceneVTable{
         .init = init,
         .update = update,
         .render = render,

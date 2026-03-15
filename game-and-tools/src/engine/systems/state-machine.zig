@@ -15,7 +15,7 @@ pub const StateMachine = struct {
     current: State,
     ctx: ?*anyopaque = null,
 
-    getStateForId: *const fn (ctx: *anyopaque, id: []const u8) State = null,
+    getStateForId: ?*const fn (ctx: *anyopaque, id: []const u8) State = null,
     onStateChanged: ?*const fn (ctx: *anyopaque, from: State, to: State) void = null,
 
     pub fn init(self: *StateMachine, ptr: *anyopaque) void {

@@ -13,7 +13,7 @@ const GameScenes = @import("./game-scenes.zig");
 
 pub fn GameSceneMapper(state: State, ctx: SceneContext) !Scene {
     if (std.mem.eql(u8, state.id, "floatingMenu")) {
-        const sceneObj: GameScenes.FloatingMenu.FloatingMenuScene = GameScenes.FloatingMenu.FloatingMenuScene{
+        var sceneObj: GameScenes.FloatingMenu.FloatingMenuScene = GameScenes.FloatingMenu.FloatingMenuScene{
             .sceneCtx = ctx,
         };
         const scene: Scene = Scene{
