@@ -1,20 +1,38 @@
 // scene-floating-menu.zig
 // menu scene init(), update(), render()
 // 1. inits playing scene's map, animates ship without ui that's all later might pass data to playing as its next in flow
-pub const SceneFloatingMenu = struct {
+const FloatingMenuScene = struct {
     shipAnimation: FloatingShipAnimation,
     shipUi: ShipUi,
-
     goToHighScores: InGameIconLabel,
-
     chooseFuelLabel: ChooseNumberLabel,
-
     map: MapView,
     stars: StartBackgroundAnimationObj,
 
-    pub fn init() void {}
+    init_called: bool = false,
+    update_called: bool = false,
+    render_called: bool = false,
+    last_dt: f32 = 0,
 
-    pub fn update(dt: f32) void {}
+    fn init(ptr: *anyopaque) void {
+        const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
+        self.init_called = true;
+    }
 
-    pub fn render() []RenderData {}
+    fn update(ptr: *anyopaque, dt: f32) void {
+        const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
+        self.update_called = true;
+        self.last_dt = dt;
+    }
+
+    fn render(ptr: *anyopaque) void {
+        const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
+        self.render_called = true;
+    }
+
+    const vtable = SceneVTable{
+        .init = init,
+        .update = update,
+        .render = render,
+    };
 };

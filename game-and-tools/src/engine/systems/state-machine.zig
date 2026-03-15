@@ -2,9 +2,8 @@ const std = @import("std");
 
 // Transition callbacks: 1. Callbacks 2. delta time for anims? 3. conditions? 4. Observilibilty?
 pub const Transition = struct {
-    from: State,
     event: []const u8,
-    to: State,
+    to: []const u8,
 };
 
 pub const State = struct {
@@ -15,6 +14,8 @@ pub const State = struct {
 pub const StateMachine = struct {
     current: State,
     ctx: ?*anyopaque = null,
+
+    getStateForId: *const fn (ctx: *anyopaque, id: []const u8) State = null,
     onStateChanged: ?*const fn (ctx: *anyopaque, from: State, to: State) void = null,
 
     pub fn init(self: *StateMachine, ptr: *anyopaque) void {
@@ -25,7 +26,10 @@ pub const StateMachine = struct {
         for (self.current.transitions) |transition| {
             if (std.mem.eql(u8, transition.event, event)) {
                 const old = self.current;
-                self.current = transition.to;
+
+                const resolver = self.getStateForId orelse return error.NoResolver;
+                const ctx = self.ctx orelse return error.NoContext;
+                self.current = resolver(ctx, transition.to);
 
                 if (self.onStateChanged) |cb| {
                     cb(self.ctx.?, old, self.current);
@@ -51,32 +55,45 @@ pub const StateMachine = struct {
 // + callback stuff in zig usually handled how
 const testing = std.testing;
 
+fn resolver1(ctx: *anyopaque, id: []const u8) State {
+    _ = ctx;
+
+    if (std.mem.eql(u8, id, "run")) {
+        return State{
+            .id = "run",
+            .transitions = &[_]Transition{},
+        };
+    }
+
+    if (std.mem.eql(u8, id, "idle")) {
+        return State{
+            .id = "idle",
+            .transitions = &[_]Transition{},
+        };
+    }
+
+    return State{
+        .id = "unknown",
+        .transitions = &[_]Transition{},
+    };
+}
+
 test "state transition works" {
-    const idle = State{
-        .id = "idle",
-        .transitions = &[_]Transition{},
-    };
-
-    const run = State{
-        .id = "run",
-        .transitions = &[_]Transition{},
-    };
-
     const transitions = [_]Transition{
-        .{
-            .from = idle,
-            .event = "move",
-            .to = run,
-        },
+        .{ .event = "move", .to = "run" },
     };
 
-    const idle_with_transition = State{
+    const idle = State{
         .id = "idle",
         .transitions = &transitions,
     };
 
+    var ctx: u8 = 0;
+
     var sm = StateMachine{
-        .current = idle_with_transition,
+        .current = idle,
+        .ctx = &ctx,
+        .getStateForId = resolver1,
     };
 
     try sm.handleEvent("move");
@@ -90,8 +107,12 @@ test "invalid transition returns error" {
         .transitions = &[_]Transition{},
     };
 
+    var ctx: u8 = 0;
+
     var sm = StateMachine{
         .current = idle,
+        .ctx = &ctx,
+        .getStateForId = resolver1,
     };
 
     try testing.expectError(
@@ -100,7 +121,53 @@ test "invalid transition returns error" {
     );
 }
 
-test "force set state works" {
+test "missing resolver returns error" {
+    const transitions = [_]Transition{
+        .{ .event = "move", .to = "run" },
+    };
+
+    const idle = State{
+        .id = "idle",
+        .transitions = &transitions,
+    };
+
+    var ctx: u8 = 0;
+
+    var sm = StateMachine{
+        .current = idle,
+        .ctx = &ctx,
+        .getStateForId = null,
+    };
+
+    try testing.expectError(
+        error.NoResolver,
+        sm.handleEvent("move"),
+    );
+}
+
+test "missing context returns error" {
+    const transitions = [_]Transition{
+        .{ .event = "move", .to = "run" },
+    };
+
+    const idle = State{
+        .id = "idle",
+        .transitions = &transitions,
+    };
+
+    var sm = StateMachine{
+        .current = idle,
+        .ctx = null,
+        .getStateForId = resolver1,
+    };
+
+    try testing.expectError(
+        error.NoContext,
+        sm.handleEvent("move"),
+    );
+}
+
+test "forceSetState works" {
     const a = State{
         .id = "A",
         .transitions = &[_]Transition{},

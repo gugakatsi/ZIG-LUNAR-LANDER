@@ -64,6 +64,10 @@ pub const SceneContext = struct {
 };
 
 pub const GameManager = struct {
+    // debug
+    debugScene: bool = false,
+    debugSceneState: stateMachine.State = undefined,
+
     // GameContext
     gameContext: GameContext.MainGame = undefined,
 

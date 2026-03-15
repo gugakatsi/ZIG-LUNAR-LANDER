@@ -194,11 +194,21 @@ pub fn build(b: *std.Build) void {
     exe.root_module.addImport("game-scenes", scenes_module);
     exe.root_module.addImport("game-tools", game_tools_module);
 
+    // Game module
+    const game_module = b.addModule("game-tools", .{
+        .root_source_file = b.path("src/tools/game-tools.zig"),
+        .target = target,
+    });
+    game_module.addImport("engine", engine_module);
+    game_module.addImport("game-core", game_core_module);
+    game_module.addImport("game-scenes", scenes_module);
+
     // Launcher: GAME, TOOL:XYZ
 
     // CENTRELIZED TEST
     centr_test_module.addImport("engine", engine_module);
     centr_test_module.addImport("game_core", game_core_module);
+    centr_test_module.addImport("game", game_module);
     centr_test_module.linkLibrary(raylib_artifact);
     centr_test_module.addImport("raylib", raylib);
     centr_test_module.addImport("raygui", raygui);

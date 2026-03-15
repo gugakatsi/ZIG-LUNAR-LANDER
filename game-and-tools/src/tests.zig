@@ -11,7 +11,10 @@ test {
 
     // Terrain
     // _ = @import("./game-core/game-map/terrain-generator.zig");
-    _ = @import("./game-core/game-objs/Ship/ship-engine.zig");
+    // _ = @import("./game-core/game-objs/Ship/ship-engine.zig");
+
+    // Scene-states
+    _ = @import("./game/scene-states.zig");
 }
 
 test "physics test" {
