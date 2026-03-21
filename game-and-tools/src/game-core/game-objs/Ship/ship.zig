@@ -242,7 +242,20 @@ pub const Ship = struct {
         };
         self.colliderObject.init(self.allocator);
 
+        std.debug.print("len: {}, cap: {}\n", .{ self.colliderObject.points.items.len, self.colliderObject.points.capacity });
+        std.debug.print("physics allocator: {any}\n", .{self.allocator});
+        // std.debug.print("physics allocator vtable: {*}\n", .{self.allocator.vtable});
+
         // Body bottom point
+        std.debug.print(
+            "colliderObject addr={*} points_ptr={*} len={} cap={}\n",
+            .{
+                &self.colliderObject,
+                self.colliderObject.points.items.ptr,
+                self.colliderObject.points.items.len,
+                self.colliderObject.points.capacity,
+            },
+        );
         try self.colliderObject.appendPoint(SimplePhysics.CollPoint{
             .coords = .{ .x = 0, .y = 0 },
             .localX = 0,
@@ -250,6 +263,15 @@ pub const Ship = struct {
         });
 
         // Body left
+        std.debug.print(
+            "colliderObject addr={*} points_ptr={*} len={} cap={}\n",
+            .{
+                &self.colliderObject,
+                self.colliderObject.points.items.ptr,
+                self.colliderObject.points.items.len,
+                self.colliderObject.points.capacity,
+            },
+        );
         try self.colliderObject.appendPoint(SimplePhysics.CollPoint{
             .coords = .{ .x = 0, .y = 0 },
             .localX = -self.body.rv,

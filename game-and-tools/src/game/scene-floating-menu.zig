@@ -91,11 +91,18 @@ pub const FloatingMenuScene = struct {
     fn init(ptr: *anyopaque) !void {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
 
+        std.debug.print("scene self: {*}\n", .{self});
+        std.debug.print("Scene GameCtx ptr: {*}\n", .{self.sceneCtx.gameCtx});
+        // std.debug.print("PTR {any}", .{self.sceneCtx.gameCtx});
+
+        // std.debug.print("gameCtx.gpaAllocator = {any}\n", .{self.sceneCtx.gameCtx.gpaAllocator});
+        std.debug.print("engineCtx.allocators.gpa = {any}\n", .{self.sceneCtx.gameCtx.engineCtx.allocators.gpa});
+
         // Ship
         self.ship = Ship.Ship{
-            .allocator = self.sceneCtx.engineCtx.allocators.gpa,
-            .inputManager = self.sceneCtx.engineCtx.inputManager,
-            .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
+            .allocator = self.sceneCtx.gameCtx.engineCtx.allocators.gpa,
+            .inputManager = self.sceneCtx.gameCtx.engineCtx.inputManager,
+            .rendererQueue = self.sceneCtx.gameCtx.engineCtx.rendererQueue,
             .w = 45,
             .h = 45,
             .bodyRadius = 35,
@@ -106,7 +113,10 @@ pub const FloatingMenuScene = struct {
                 .scale = undefined,
             },
         };
-        try self.ship.init(self.sceneCtx.engineCtx.allocators.gpa);
+        // std.debug.print("ENGINE_CTX {any}", .{self.sceneCtx});
+        try self.ship.init(self.sceneCtx.gameCtx.engineCtx.allocators.gpa);
+        std.debug.print("Ship addr: {*}\n", .{&self.ship});
+
         self.shipAnimation = FloatingShip.FloatingShipAnim{
             .ship = &self.ship,
         };
@@ -161,7 +171,7 @@ pub const FloatingMenuScene = struct {
         // HighScores label
         if (self.sceneCtx.gameCtx.upButtonTexture) |upButtonTexture| {
             if (self.sceneCtx.gameCtx.downButtonTexture) |downButtonTexture| {
-                self.chooseFuelTitle = std.fmt.bufPrintZ(&self.goToHighScoresBuffer, "FUEL {}", .{300}) catch return;
+                self.chooseFuelTitle = std.fmt.bufPrintZ(&self.chooseFuelLabelBuffer, "FUEL {}", .{300}) catch return;
                 self.chooseFuelLabel = ChooseNumberLabel{
                     .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
                     .font = self.sceneCtx.gameCtx.spaceFont,
@@ -194,7 +204,7 @@ pub const FloatingMenuScene = struct {
         // MapView
         self.map = MapView.MapView{
             .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
-            .allocator = self.sceneCtx.engineCtx.allocators.gpa,
+            .allocator = self.sceneCtx.gameCtx.gpaAllocator,
             .x = 0,
             .y = 250,
             .w = self.sceneCtx.gameCtx.screenWidth,
@@ -211,7 +221,7 @@ pub const FloatingMenuScene = struct {
             .r = 1,
             .w = self.sceneCtx.gameCtx.screenWidth,
             .h = @divFloor(self.sceneCtx.gameCtx.screenHeight, 2),
-            .allocator = self.sceneCtx.engineCtx.allocators.gpa,
+            .allocator = self.sceneCtx.gameCtx.gpaAllocator,
             .stars = undefined,
             .debug = false,
         };

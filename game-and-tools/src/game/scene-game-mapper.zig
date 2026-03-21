@@ -11,16 +11,26 @@ const SceneContext = @import("./game-manager.zig").SceneContext;
 
 const GameScenes = @import("./game-scenes.zig");
 
+// TODO dealloc with allocator each scene at the end of the game!!!
+// One other option::
+
+// fn destroy(ptr: *anyopaque, allocator: std.mem.Allocator) void {
+//     const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
+//     self.deinit();
+//     allocator.destroy(self);
+// }
+
 pub fn GameSceneMapper(state: State, ctx: SceneContext) !Scene {
     if (std.mem.eql(u8, state.id, "floatingMenu")) {
-        var sceneObj: GameScenes.FloatingMenu.FloatingMenuScene = GameScenes.FloatingMenu.FloatingMenuScene{
+        const sceneObj = try ctx.gameCtx.gpaAllocator.create(GameScenes.FloatingMenu.FloatingMenuScene);
+        sceneObj.* = .{
             .sceneCtx = ctx,
         };
-        const scene: Scene = Scene{
-            .ptr = &sceneObj,
+
+        return Scene{
+            .ptr = sceneObj,
             .vtable = &GameScenes.FloatingMenu.FloatingMenuScene.vtable,
         };
-        return scene;
     } else if (std.mem.eql(u8, state.id, "highScores")) {
         return error.NoSuchSceneVTable;
     } else if (std.mem.eql(u8, state.id, "playing")) {

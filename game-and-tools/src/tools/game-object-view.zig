@@ -162,7 +162,7 @@ pub const ToolGameObjectView = struct {
         };
         // self.tween = Tween{};
         // Engine CTX
-        self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = self.frameAllocator, .level_arena = self.levelAllocator }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = self.debugOpts, .guiRenderer = undefined, .sharedEvent = undefined, .uiQueue = undefined, .renderer = undefined };
+        self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = &self.frameAllocator, .level_arena = &self.levelAllocator }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = self.debugOpts, .guiRenderer = undefined, .sharedEvent = undefined, .uiQueue = undefined, .renderer = undefined };
 
         // StarObj
         self.starObj = StarObj{

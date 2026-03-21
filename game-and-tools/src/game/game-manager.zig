@@ -51,7 +51,7 @@ const MapView = game_core.MapView;
 // SceneManager
 const SceneManager = engine.SceneManager;
 
-const GameContext = @import("./main-game.zig").MainGame;
+const GameContext = @import("./game-context.zig").GameContext;
 
 // GameStates
 const GameStates = @import("./scene-states.zig");
@@ -85,6 +85,9 @@ pub const GameManager = struct {
     ctx: u8 = 0,
     sceneStateMachine: stateMachine.StateMachine = undefined,
 
+    // currentScene
+    currentScene: SceneManager.Scene = undefined,
+
     pub fn init(self: *GameManager, gameContext: *GameContext) !void {
         std.debug.print("GAME_MANAGEER INIT\n", .{});
         // GameCtx
@@ -110,10 +113,11 @@ pub const GameManager = struct {
             };
 
             // SceneManager init
-            const currentScene = try GameScenesMapper.GameSceneMapper(state, self.sceneContext);
-            self.gameContext.sceneManager.changeScene(currentScene);
-            std.debug.print("SCENE FSM {any} \n", .{currentScene});
+            self.currentScene = try GameScenesMapper.GameSceneMapper(state, self.sceneContext);
+            self.gameContext.sceneManager.changeScene(self.currentScene);
+            std.debug.print("SCENE FSM {any} \n", .{self.currentScene});
             try self.gameContext.sceneManager.init();
+            try self.loop();
             std.debug.print("REACHED INIT SCENE 1st", .{});
         } else {
             std.debug.print("[ERROR]: no state found for initialisation. \n", .{});
@@ -123,7 +127,7 @@ pub const GameManager = struct {
 
     pub fn loop(self: *GameManager) !void {
         std.debug.print("REACHED LOOP", .{});
-        while (!self.gameContext.windowWrapper.shouldClose()) {
+        while (!WindowWrapper.windowShouldClose()) {
             const dt = self.gameContext.windowWrapper.getFrameTime();
 
             // TOOD manually update gameDebugMenu

@@ -44,7 +44,6 @@ pub fn launchGame(args: [][:0]u8) !void {
         debugSceneName = args[2];
     }
     var mainGame = game.mainGame.MainGame{
-        .gameManager = undefined,
         .debugScene = debug,
         .debugSceneName = debugSceneName,
     };

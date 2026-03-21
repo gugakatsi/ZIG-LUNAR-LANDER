@@ -15,8 +15,8 @@ const inputManager = @import("./input-manager.zig");
 
 pub const Allocators = struct {
     gpa: std.mem.Allocator,
-    level_arena: std.heap.ArenaAllocator,
-    frame_arena: std.heap.ArenaAllocator,
+    level_arena: *std.heap.ArenaAllocator,
+    frame_arena: *std.heap.ArenaAllocator,
 };
 
 pub const EngineContext = struct {
