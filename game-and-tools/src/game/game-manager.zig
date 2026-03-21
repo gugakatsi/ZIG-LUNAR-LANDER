@@ -60,6 +60,9 @@ const GameStates = @import("./scene-states.zig");
 const GameScenes = @import("./game-scenes.zig");
 const GameScenesMapper = @import("./scene-game-mapper.zig");
 
+// Frame recorder
+const FrameRecorder = game_core.ReplayRecord;
+
 // As sharedContext for scenes (engineCtx, maybe ship and terrain such data)
 // Passed each scene, scenes use enginneCtx.sharedEvent ( to msg with parent, like 'END_SCENE' )
 pub const SceneContext = struct {
@@ -68,6 +71,7 @@ pub const SceneContext = struct {
     ship: ?*Ship.Ship,
     background: ?*StarObjBackground,
     terrain: ?*MapView.MapView,
+    frameRecorder: *FrameRecorder.SceneFrameRingBuffer,
 };
 
 pub const GameManager = struct {

@@ -16,7 +16,7 @@ pub const FloatingShipAnim = struct {
         self.ship.shipEngine.x = x;
         self.ship.shipEngine.y = y;
 
-        self.ship.shipEngine.velX = self.ship.shipEngine.maxHSpeed - 15;
+        self.ship.shipEngine.velX = self.ship.shipEngine.maxHSpeed - 60;
         self.ship.shipEngine.velY = -1; // small upward kick
     }
 

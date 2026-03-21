@@ -108,7 +108,7 @@ pub const FloatingMenuScene = struct {
             .bodyRadius = 35,
             .transform = .{
                 .xv = 150,
-                .yv = 150,
+                .yv = 0,
                 .rotationV = -45,
                 .scale = undefined,
             },
@@ -120,7 +120,7 @@ pub const FloatingMenuScene = struct {
         self.shipAnimation = FloatingShip.FloatingShipAnim{
             .ship = &self.ship,
         };
-        self.shipAnimation.init(50, 50);
+        self.shipAnimation.init(50, 200);
 
         // ShipUi
         self.shipUi = ShipUi.ShipUi{
@@ -138,11 +138,12 @@ pub const FloatingMenuScene = struct {
         if (self.sceneCtx.gameCtx.tabButtonTexture) |tabTexture| {
             self.highScoresTitle = std.fmt.bufPrintZ(&self.goToHighScoresBuffer, "PRESS TAB FOR SCORES {}", .{300}) catch return;
             self.goToHighScores = IconLabel.InGameIconLabel{
+                .animating = true,
                 .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
                 .fontSize = 30,
                 .transform = .{
                     .x = 400,
-                    .y = 400,
+                    .y = 70,
                     .rotation = 0,
                     .scale = undefined,
                 },
@@ -186,8 +187,8 @@ pub const FloatingMenuScene = struct {
                     .downArrowTexture = downButtonTexture,
                     .title = self.chooseFuelTitle,
                     .transform = .{
-                        .x = 300,
-                        .y = 300,
+                        .x = @divFloor(self.sceneCtx.gameCtx.screenWidth, 3),
+                        .y = 250,
                         .rotation = 0,
                         .scale = undefined,
                     },
@@ -226,6 +227,11 @@ pub const FloatingMenuScene = struct {
             .debug = false,
         };
         try self.stars.init(self.sceneCtx.engineCtx.allocators.gpa);
+
+        // Save Ship, Terrain, Background in ctx if not already
+        self.sceneCtx.ship = &self.ship;
+        self.sceneCtx.terrain = &self.map;
+        self.sceneCtx.background = &self.stars;
     }
 
     pub fn deinit(ptr: *anyopaque) void {
@@ -237,6 +243,11 @@ pub const FloatingMenuScene = struct {
 
     fn update(ptr: *anyopaque, dt: f32) !void {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
+
+        self.shipUi.vs = self.ship.shipEngine.velX;
+        self.shipUi.hs = self.ship.shipEngine.velY;
+        try self.shipUi.refresh();
+
         try self.shipAnimation.update(dt);
         try self.shipUi.update(dt);
         try self.map.update(0, dt);
@@ -245,6 +256,10 @@ pub const FloatingMenuScene = struct {
         if (self.chooseFuelLabel) |*chooseFuel| {
             try chooseFuel.update(dt);
         }
+
+        // if (self.goToHighScores) |*highScores| {
+        //     try highScores.update(dt);
+        // }
     }
 
     fn render(ptr: *anyopaque) !void {
@@ -252,6 +267,7 @@ pub const FloatingMenuScene = struct {
         try self.shipAnimation.render();
         try self.shipUi.render();
         try self.stars.render();
+        try self.map.render();
 
         if (self.chooseFuelLabel) |*fuelLabel| {
             try fuelLabel.render();

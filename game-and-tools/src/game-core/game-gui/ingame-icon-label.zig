@@ -59,8 +59,9 @@ pub const InGameIconLabel = struct {
     }
 
     pub fn update(self: *InGameIconLabel, dt: f32) !void {
-        _ = self;
-        _ = dt;
+        if (self.animating) {
+            self.text.update(dt);
+        }
     }
 
     pub fn render(self: *InGameIconLabel) !void {

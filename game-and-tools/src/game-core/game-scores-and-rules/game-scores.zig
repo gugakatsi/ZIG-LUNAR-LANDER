@@ -7,10 +7,10 @@ const SimpleEncoder = engine.SimpleEncoder;
 const FsHelper = engine.FsHelper;
 
 pub const GameScores = struct {
-    allocator: std.mem.Allocator,
+    allocator: std.mem.Allocator = undefined,
 
-    rawData: []u8,
-    displayData: std.ArrayList(u8),
+    rawData: []u8 = undefined,
+    displayData: std.ArrayList(u8) = undefined,
 
     path: []const u8 = "test-tmp/test.txt",
 

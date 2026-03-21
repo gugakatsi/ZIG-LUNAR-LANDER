@@ -36,3 +36,6 @@ pub const GameScores = @import("./game-scores-and-rules/game-scores.zig");
 // EVENTS
 pub const GameEventsList = @import("./events/events-list.zig");
 pub const GameEventsProcessor = @import("./events/events-processor.zig");
+
+// Replay
+pub const ReplayRecord = @import("./game-replay-looper/replay-loop.zig");
