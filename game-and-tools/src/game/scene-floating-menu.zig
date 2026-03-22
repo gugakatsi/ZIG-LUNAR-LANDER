@@ -244,6 +244,16 @@ pub const FloatingMenuScene = struct {
     fn update(ptr: *anyopaque, dt: f32) !void {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
 
+        if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEnter())) {
+            self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_PLAYING");
+            return;
+        }
+
+        if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyTab())) {
+            self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_HIGH_SCORES");
+            return;
+        }
+
         self.shipUi.vs = self.ship.shipEngine.velX;
         self.shipUi.hs = self.ship.shipEngine.velY;
         try self.shipUi.refresh();

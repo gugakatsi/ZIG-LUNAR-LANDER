@@ -8,6 +8,7 @@ pub const LANDING_TYPES = enum {
     OKAY,
     COMM_DISABLED,
     MAROONED,
+    CRASH,
 };
 
 pub const CRASH_TYPES = enum { FATAL };
@@ -37,7 +38,7 @@ pub const GameRulesChecker = struct {
     const MAX_SAFE_VEL_X = 2.0;
     const MAX_SAFE_ROT = 5.0;
 
-    pub fn checkLanding(self: *GameRulesChecker, velX: f32, velY: f32, rotationAngle: f32, terrainBonus: i8) !void {
+    pub fn checkLanding(self: *GameRulesChecker, velX: f32, velY: f32, rotationAngle: f32, terrainBonus: i8) !LANDING_TYPES {
         const absVX = @abs(velX);
         const absVY = @abs(velY);
         const absRot = @abs(rotationAngle);
@@ -46,22 +47,24 @@ pub const GameRulesChecker = struct {
             try self.engineCtx.sharedEvent.fireEvent(
                 landingRuleToString(.PERFECT),
             );
-            return;
+            // SEND BONUS indicator, as we process events bottom down (1st then last)
+            try self.engineCtx.sharedEvent.fireEvent(@intCast(terrainBonus));
+            return LANDING_TYPES.PERFECT;
         }
 
         if (absVX <= 2.5 and absVY <= 3.5 and absRot <= 5.0) {
             try self.engineCtx.sharedEvent.fireEvent(
                 landingRuleToString(.OKAY),
             );
-            return;
+            try self.engineCtx.sharedEvent.fireEvent(@intCast(terrainBonus));
+            return LANDING_TYPES.OKAY;
         }
 
-        try self.engineCtx.sharedEvent.fireEvent(
-            landingRuleToString(.MAROONED),
-        );
+        return LANDING_TYPES.CRASH;
+        // try self.engineCtx.sharedEvent.fireEvent(
+        //     landingRuleToString(.MAROONED),
+        // );
 
-        // SEND BONUS indicator, as we process events bottom down (1st then last)
-        try self.engineCtx.sharedEvent.fireEvent(@intCast(terrainBonus));
     }
 
     pub fn checkCrash(self: *GameRulesChecker) !void {

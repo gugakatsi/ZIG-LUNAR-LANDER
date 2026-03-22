@@ -58,6 +58,7 @@ const GameDebugMenu = game_core.GameDebugMenu;
 const EngineDebugMenu = game_core.EngineDebugMenu;
 // GAME MAP (BASIC)
 const MapView = game_core.MapView;
+const TerrainChunkl = game_core.TerrainChunk;
 // GAME OBJS (Ship and animation)
 const Ship = game_core.Ship;
 const ShipEngine = game_core.ShipEngine;
@@ -72,7 +73,10 @@ const SceneContext = @import("./game-manager.zig").SceneContext;
 
 const FrameRecorder = game_core.ReplayRecord;
 
-const PlayingScene = struct {
+const GameRulesChecker = game_core.GameRules;
+const GameScores = game_core.GameScores;
+
+pub const PlayingScene = struct {
     sceneCtx: SceneContext = undefined,
 
     ship: Ship.Ship = undefined,
@@ -85,15 +89,45 @@ const PlayingScene = struct {
 
     shouldRecordFrames: bool = true,
 
+    // FIXME: later
+    label: DimmingLabel = undefined,
+
+    showBonusLabel: bool = false,
+    bonusLabel: [:0]const u8 = undefined,
+    bonusLabelBuffer: [64:0]u8 = undefined,
+    showCrashLabel: bool = false,
+    crashLabel: [:0]const u8 = undefined,
+    crashLabelBuffer: [64:0]u8 = undefined,
+
+    pendingSceneChange: bool = false,
+    pendingSceneTimer: f32 = 2.5,
+
     fn init(ptr: *anyopaque) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
 
         // Game rules checker and GameScores
-        self.gameRulesChecker = game_core.GameRules.GameRulesChecker {
+        self.gameRulesChecker = game_core.GameRules.GameRulesChecker{
             .engineCtx = self.sceneCtx.engineCtx,
         };
         self.gameScores = game_core.GameScores.GameScores{};
         self.gameScores.init(self.sceneCtx.engineCtx.allocators.gpa);
+
+        // Label gui
+        self.label = DimmingLabel{
+            .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
+            .text = "",
+            .fontSize = 16.0,
+            .font = self.sceneCtx.gameCtx.spaceFont,
+            .x = 16,
+            .y = 16,
+            .w = 100,
+            .h = 20,
+            .debug = false,
+            .animating = true,
+        };
+
+        // C-Labels
+        self.crashLabel = CHelper.toCStackString(&self.crashLabelBuffer, "CRASHED");
 
         // Set ship coords
         self.ship.transform.xv = 50;
@@ -104,6 +138,27 @@ const PlayingScene = struct {
 
     fn update(ptr: *anyopaque, dt: f32) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
+
+        // ChangeScene
+        if (self.pendingSceneChange) {
+            self.pendingSceneTimer = self.pendingSceneTimer - dt;
+            if (self.pendingSceneTimer <= 0) {
+                // send event via SharedEvent
+                self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_REPLAY");
+                return;
+            }
+            if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeySpace())) {
+                self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
+                return;
+            }
+        }
+
+        // Force exit to main menu by user
+        if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEscape())) {
+            self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
+            return;
+        }
+
         self.sceneCtx.shipUi.vs = self.sceneCtx.ship.shipEngine.velX;
         self.sceneCtx.shipUi.hs = self.sceneCtx.ship.shipEngine.velY;
         try self.sceneCtx.shipUi.refresh();
@@ -118,7 +173,7 @@ const PlayingScene = struct {
 
         // Capture frame record for replay
         if (self.shouldRecordFrames) {
-            self.sceneCtx.frameRecorder.addFrame(FrameRecorder.SceneFrame{
+            try self.sceneCtx.frameRecorder.addFrame(FrameRecorder.SceneFrame{
                 .shipX = self.ship.transform.xv,
                 .shipY = self.ship.transform.yv,
                 .shipRotation = self.ship.transform.rotationV,
@@ -138,31 +193,60 @@ const PlayingScene = struct {
     }
 
     // TODO: optimize with indexes, of active right/left chunks
-    fn checkShipAndTerrainCollision(self: *PlayingScene) void {
-        if (self.sceneCtx.terrain) |*terrain| {
-            for (terrain.rightChunks) |rightChunk| {
-                if (rightChunk.active and (SimplePhysics.SimplePhysics.pointsVsLine(self.ship.colliderObject.points.items, SimplePhysics.Coll_Shape_Line {
-                    .coords1 = .{
-                        .x = rightChunk.x1,
-                        .y = rightChunk.y1,
-                    },
-                    .coords2 = .{
-                        .x = rightChunk.x2,
-                        .y = rightChunk.y2,
-                    },
-                    .thickness = 0,
-                }))) {
-                    // check for landing
-                    // check for crash
-                }
-            }
-            for (terrain.leftChunks) |leftChunk| {
-                if (leftChunk.active and (SimplePhysics.SimplePhysics.pointsVsLine(points: *const Coll_Shape_Points, line: *const Coll_Shape_Line))) {
-                    // check for landing
-                    // check for crash
+    fn checkShipAndTerrainCollision(self: *PlayingScene) !void {
+        if (self.sceneCtx.terrain) |map| {
+            try self.checkChunkForCollision(&map.rightChunks);
+            try self.checkChunkForCollision(&map.leftChunks);
+        }
+    }
+
+    fn checkChunkForCollision(self: *PlayingScene, terrainChunks: *std.ArrayList(TerrainChunkl.TerrainChunk)) !void {
+        for (terrainChunks.items) |chunk| {
+            if (!chunk.visible) continue;
+
+            for (chunk.chunk.items) |terrain| {
+                if (!self.isTerrainInShipRange(terrain)) continue;
+
+                const terrainShape = SimplePhysics.Coll_Shape_Line{
+                    .coords1 = .{ .x = terrain.x1, .y = terrain.y1 },
+                    .coords2 = .{ .x = terrain.x2, .y = terrain.y2 },
+                };
+
+                if (SimplePhysics.SimplePhysics.pointsVsLine(
+                    self.ship.colliderObject.points.items,
+                    terrainShape,
+                )) {
+                    const landed = try self.gameRulesChecker.checkLanding(
+                        self.ship.shipEngine.velX,
+                        self.ship.shipEngine.velY,
+                        self.ship.transform.rotationV,
+                        terrain.bonus,
+                    );
+
+                    if (landed == GameRulesChecker.LANDING_TYPES.CRASH) {
+                        // win
+                        try self.gameRulesChecker.checkCrash();
+                        self.showCrashLabel = true;
+                        self.pendingSceneChange = true;
+                    } else {
+                        self.bonusLabel = CHelper.toCStackString(&self.bonusLabelBuffer, GameRulesChecker.landingRuleToString(landed));
+                        self.showBonusLabel = true;
+                        self.pendingSceneChange = true;
+                    }
+
+                    return;
                 }
             }
         }
+    }
+
+    fn isTerrainInShipRange(self: *PlayingScene, terrain: game_core.TerrainGenerator.Terrain) bool {
+        const ship_x = self.ship.transform.xv;
+        const min_x = @min(terrain.x1, terrain.x2);
+        const max_x = @max(terrain.x1, terrain.x2);
+        const padding = 50.0;
+
+        return ship_x >= min_x - padding and ship_x <= max_x + padding;
     }
 
     fn render(ptr: *anyopaque) !void {
@@ -171,6 +255,11 @@ const PlayingScene = struct {
         try self.shipUi.render();
         try self.stars.render();
         try self.map.render();
+
+        if (self.showBonusLabel or self.showCrashLabel) {
+            self.label.text = if (self.showBonusLabel) self.bonusLabel else self.crashLabel;
+            try self.label.render();
+        }
     }
 
     const vtable = SceneVTable{

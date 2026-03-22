@@ -48,6 +48,18 @@ pub const RayKey = struct {
     pub fn getKeySpace() rl.KeyboardKey {
         return rl.KeyboardKey.space;
     }
+
+    pub fn getKeyEnter() rl.KeyboardKey {
+        return rl.KeyboardKey.enter;
+    }
+
+    pub fn getKeyEscape() rl.KeyboardKey {
+        return rl.KeyboardKey.escape;
+    }
+
+    pub fn getKeyTab() rl.KeyboardKey {
+        return rl.KeyboardKey.tab;
+    }
 };
 
 // TODO wrap rayKey
