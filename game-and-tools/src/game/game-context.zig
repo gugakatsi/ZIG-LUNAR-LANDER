@@ -38,6 +38,9 @@ const WindowConfig = engine.WindowWrapper.ScreenConfig;
 const DebugLog = engine.DebugLog.DebugLog;
 const DebugOpts = engine.debugOpts.DebugOptions;
 
+//GameEventsProcessor
+const gameEventsProcessor = game_core.GameEventsProcessor;
+
 // Chelper
 const CHelper = engine.cHelpers.CHelpers;
 
@@ -109,6 +112,9 @@ pub const GameContext = struct {
     tabButtonTexture: ?resManager.Texture = undefined,
     upButtonTexture: ?resManager.Texture = undefined,
 
+    // gameEvsProcessor
+    gameEventsProcessor: gameEventsProcessor.GameEventsProcessor = undefined,
+
     // font
     fontPath: [:0]const u8 = undefined,
     spaceFont: ?resManager.Font = undefined,
@@ -167,6 +173,9 @@ pub const GameContext = struct {
         // self.tween = Tween{};
         // Engine CTX
         self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = undefined, .level_arena = undefined }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = self.debugOpts, .guiRenderer = undefined, .sharedEvent = undefined, .uiQueue = undefined, .renderer = undefined };
+
+        // GameEventsProcessor
+        self.gameEventsProcessor = gameEventsProcessor.GameEventsProcessor.init(self.engineCtx, self.gpaAllocator, self.debugOpts);
 
         // load assets
         self.downButtonImage = try CHelper.toCString(self.gpaAllocator, "assets/images/down-arrow-white.png");

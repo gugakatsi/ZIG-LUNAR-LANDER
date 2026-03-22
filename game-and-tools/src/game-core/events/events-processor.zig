@@ -5,17 +5,25 @@ const engine = @import("engine");
 const EngineContext = engine.engineContext.EngineContext;
 const SharedEventItem = engine.sharedEvent.SharedEventItem;
 const DebugOpts = @import("engine").debugOpts.DebugOptions;
+const sceneManager = engine.SceneManager;
 
 const GameEventsList = @import("./events-list.zig");
 
 pub const GameEventsProcessor = struct {
-    debugOpts: DebugOpts,
-    debugLog: std.ArrayList([]const u8),
-    engineCtx: *const EngineContext,
-    allocator: std.mem.Allocator,
+    debugOpts: DebugOpts = undefined,
+    debugLog: std.ArrayList([]const u8) = undefined,
+    engineCtx: *const EngineContext = undefined,
+    allocator: std.mem.Allocator = undefined,
 
-    pub fn init(engineCtx: *EngineContext, allocator: std.mem.Allocator, debOpts: DebugOpts) !GameEventsProcessor {
+    // SceneManager and callbacks
+    sceneManager: *sceneManager.SceneManager = undefined,
+    ctx: ?*anyopaque = null,
+    onSceneChangeCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
+    onLandingCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
+
+    pub fn init(engineCtx: *EngineContext, allocator: std.mem.Allocator, debOpts: DebugOpts, sManager: *sceneManager.SceneManager) !GameEventsProcessor {
         return GameEventsProcessor{
+            .sceneManager = sManager,
             .debugOpts = debOpts,
             .debugLog = .empty,
             .engineCtx = engineCtx,
@@ -33,6 +41,14 @@ pub const GameEventsProcessor = struct {
         while (self.engineCtx.*.sharedEvent.popEvent()) |event| {
             if (std.mem.startsWith(u8, event.name, "SHIP")) {
                 try self.processShipEvent(event);
+                try self.logAction(event);
+            }
+            if (std.mem.startsWith(u8, event.name, "SCENE")) {
+                try self.processSceneEvents(event);
+                try self.logAction(event);
+            }
+            if (std.mem.startsWith(u8, event.name, "LE")) {
+                try self.processShipLandingEvents(event);
                 try self.logAction(event);
             }
         }
@@ -75,6 +91,18 @@ pub const GameEventsProcessor = struct {
             try self.engineCtx.audio.playAudio(landSound);
             try self.logAction(event);
         }
+    }
+
+    pub fn processSceneEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
+        const callback = self.onSceneChangeCommand orelse return error.NoSceneChangeCallbackEvents;
+        const ctx = self.ctx orelse return error.NoSceneChangeContextEvents;
+        callback(ctx, event.name);
+    }
+
+    pub fn processShipLandingEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
+        const callback = self.onLandingCommand orelse return error.NoLandingCommandCallbackEvents;
+        const ctx = self.ctx orelse return error.NoLandingCommandContextEvents;
+        callback(ctx, event.name);
     }
 };
 
