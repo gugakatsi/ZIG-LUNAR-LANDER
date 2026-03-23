@@ -19,6 +19,7 @@ pub fn landingRuleToString(t: LANDING_TYPES) []const u8 {
         .OKAY => "LE_OKAY",
         .COMM_DISABLED => "LE_COMM_DISABLED",
         .MAROONED => "LE_MAROONED",
+        .CRASH => "LE_CRASHED",
     };
 }
 
@@ -39,6 +40,7 @@ pub const GameRulesChecker = struct {
     const MAX_SAFE_ROT = 5.0;
 
     pub fn checkLanding(self: *GameRulesChecker, velX: f32, velY: f32, rotationAngle: f32, terrainBonus: i8) !LANDING_TYPES {
+        _ = terrainBonus;
         const absVX = @abs(velX);
         const absVY = @abs(velY);
         const absRot = @abs(rotationAngle);
@@ -48,7 +50,7 @@ pub const GameRulesChecker = struct {
                 landingRuleToString(.PERFECT),
             );
             // SEND BONUS indicator, as we process events bottom down (1st then last)
-            try self.engineCtx.sharedEvent.fireEvent(@intCast(terrainBonus));
+            try self.engineCtx.sharedEvent.fireEvent("0");
             return LANDING_TYPES.PERFECT;
         }
 
@@ -56,7 +58,7 @@ pub const GameRulesChecker = struct {
             try self.engineCtx.sharedEvent.fireEvent(
                 landingRuleToString(.OKAY),
             );
-            try self.engineCtx.sharedEvent.fireEvent(@intCast(terrainBonus));
+            try self.engineCtx.sharedEvent.fireEvent("0"); // terrainBonus
             return LANDING_TYPES.OKAY;
         }
 

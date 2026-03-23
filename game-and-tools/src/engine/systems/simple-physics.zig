@@ -94,7 +94,7 @@ pub const Coll_Shape = union(enum) { rectangle: Coll_Shape_Rectangle, points: Co
 //
 
 pub const SimplePhysics = struct {
-    gravityRate: f32 = 1.2,
+    gravityRate: f32 = 50.0,
 
     pub fn setGravity(self: *SimplePhysics, value: f32) void {
         self.gravityRate = value;
@@ -120,8 +120,8 @@ pub const SimplePhysics = struct {
     //  5. Compare with coll radius
 
     // FIXME: can be extended by returning contact points
-    pub fn pointsVsLine(points: *const Coll_Shape_Points, line: *const Coll_Shape_Line) bool {
-        for (points.points) |p| {
+    pub fn pointsVsLine(points: *const Coll_Shape_Points, line: Coll_Shape_Line) bool {
+        for (points.points.items) |p| {
             if (SimplePhysics.pointVsLine(&p, line)) {
                 return true;
             }
@@ -129,25 +129,39 @@ pub const SimplePhysics = struct {
         return false;
     }
 
-    pub fn pointVsLine(point: *const CollPoint, line: *const Coll_Shape_Line) bool {
+    pub fn pointVsLine(point: *const CollPoint, line: Coll_Shape_Line) bool {
         const px = point.coords.x;
         const py = point.coords.y;
+
         const x1 = line.coords1.x;
-        const x2 = line.coords2.x;
         const y1 = line.coords1.y;
+        const x2 = line.coords2.x;
         const y2 = line.coords2.y;
-        const cross = ((px - x1) * (y2 - y1) - (py - y1) * (x2 - x1));
 
-        const eps: f32 = 0.0001;
-        if (@abs(cross) > eps) return false;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
 
-        const dot = (px - x1) * (x2 - x1) + (py - y1) * (y2 - y1);
-        if (dot < 0) return false;
+        const len_sqr = dx * dx + dy * dy;
+        if (len_sqr == 0) {
+            const dist_x = px - x1;
+            const dist_y = py - y1;
+            const dist_sqr = dist_x * dist_x + dist_y * dist_y;
+            return dist_sqr <= line.thickness * line.thickness;
+        }
 
-        const lenSqr = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
-        if (dot > lenSqr) return false;
+        var t = ((px - x1) * dx + (py - y1) * dy) / len_sqr;
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
 
-        return true;
+        const closest_x = x1 + t * dx;
+        const closest_y = y1 + t * dy;
+
+        const dist_x = px - closest_x;
+        const dist_y = py - closest_y;
+        const dist_sqr = dist_x * dist_x + dist_y * dist_y;
+
+        const radius = if (line.thickness > 0) line.thickness else 5.0;
+        return dist_sqr <= radius * radius;
     }
 
     pub fn applyGravity(self: *SimplePhysics, vy: *f32, dt: f32) !void {

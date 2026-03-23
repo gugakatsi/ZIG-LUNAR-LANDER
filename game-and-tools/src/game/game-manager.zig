@@ -45,8 +45,9 @@ const CHelper = engine.cHelpers.CHelpers;
 // GAME OBJS (Ship and animation)
 const Ship = game_core.Ship;
 const ShipEngine = game_core.ShipEngine;
-const StarObjBackground = game_core.CosmeticStarBackground.StartBackgroundAnimationObj;
 const MapView = game_core.MapView;
+const ShipUi = game_core.ShipUi.ShipUi;
+const StarObjBackground = game_core.CosmeticStarBackground.StartBackgroundAnimationObj;
 
 // SceneManager
 const SceneManager = engine.SceneManager;
@@ -61,17 +62,19 @@ const GameScenes = @import("./game-scenes.zig");
 const GameScenesMapper = @import("./scene-game-mapper.zig");
 
 // Frame recorder
-const FrameRecorder = game_core.ReplayRecord;
+const FrameRecorder = game_core.ReplayRecord.SceneFrameRingBuffer;
 
 // As sharedContext for scenes (engineCtx, maybe ship and terrain such data)
 // Passed each scene, scenes use enginneCtx.sharedEvent ( to msg with parent, like 'END_SCENE' )
 pub const SceneContext = struct {
     gameCtx: *GameContext = undefined,
     engineCtx: *EngineCtx = undefined,
-    ship: ?*Ship.Ship,
-    background: ?*StarObjBackground,
-    terrain: ?*MapView.MapView,
-    frameRecorder: *FrameRecorder.SceneFrameRingBuffer,
+    ship: ?*Ship.Ship = null,
+    shipUi: ?*ShipUi = null,
+    starObjBackground: ?*StarObjBackground = null,
+    background: ?*StarObjBackground = null,
+    terrain: ?*MapView.MapView = null,
+    frameRecorder: *FrameRecorder,
 };
 
 pub const GameManager = struct {
@@ -104,6 +107,7 @@ pub const GameManager = struct {
             .ship = null,
             .background = null,
             .terrain = null,
+            .frameRecorder = &self.gameContext.frameRecorder,
         };
 
         std.debug.print("BEFORE FSM INIT\n", .{});
@@ -122,7 +126,7 @@ pub const GameManager = struct {
             self.gameContext.gameEventsProcessor.onLandingCommand = GameManager.processGameEvents;
 
             // SceneManager init
-            self.currentScene = try GameScenesMapper.GameSceneMapper(state, self.sceneContext);
+            self.currentScene = try GameScenesMapper.GameSceneMapper(state, &self.sceneContext);
             self.gameContext.sceneManager.changeScene(self.currentScene);
             std.debug.print("SCENE FSM {any} \n", .{self.currentScene});
             try self.gameContext.sceneManager.init();
@@ -137,6 +141,7 @@ pub const GameManager = struct {
     pub fn loop(self: *GameManager) !void {
         std.debug.print("REACHED LOOP", .{});
         while (!WindowWrapper.windowShouldClose()) {
+            try self.gameContext.gameEventsProcessor.processEvents();
             const dt = self.gameContext.windowWrapper.getFrameTime();
 
             // TOOD manually update gameDebugMenu
@@ -168,10 +173,11 @@ pub const GameManager = struct {
             // CHANGE_SCENE_HIGH_SCORES
             // CHANGE_SCENE_REPLAY
             // CHANGE_SCENE_FLOATING_MENU
-            self.sceneStateMachine.handleEvent(GameStates.getEventNameForSceneEvent(undefined, event));
+            const sceneEvent = try GameStates.getEventNameForSceneEvent(undefined, event);
+            try self.sceneStateMachine.handleEvent(sceneEvent);
             const nextState = self.sceneStateMachine.current;
-            std.debug.print("CURRENT_STATE {any}", .{self.sceneStateMachine.current});
-            self.currentScene = try GameScenesMapper.GameSceneMapper(nextState, self.sceneContext);
+            std.debug.print("CURRENT_STATE {s}", .{nextState.id});
+            self.currentScene = try GameScenesMapper.GameSceneMapper(nextState, &self.sceneContext);
             self.gameContext.sceneManager.changeScene(self.currentScene);
             std.debug.print("SCENE_MNGR CURRENT {any} \n", .{self.currentScene});
             try self.gameContext.sceneManager.init();

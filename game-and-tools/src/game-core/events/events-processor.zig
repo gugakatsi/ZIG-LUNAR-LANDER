@@ -21,15 +21,14 @@ pub const GameEventsProcessor = struct {
     ctx: ?*anyopaque = null,
 
     // Ship related acllbacks
-    onShipCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
+    onShipCommand: ?*const fn (ctx: *anyopaque, command: []const u8) anyerror!void = null,
 
     // Scene related and landing
-    onSceneChangeCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
-    onLandingCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
+    onSceneChangeCommand: ?*const fn (ctx: *anyopaque, command: []const u8) anyerror!void = null,
+    onLandingCommand: ?*const fn (ctx: *anyopaque, command: []const u8) anyerror!void = null,
 
-    pub fn init(engineCtx: *EngineContext, allocator: std.mem.Allocator, debOpts: DebugOpts, sManager: *sceneManager.SceneManager) !GameEventsProcessor {
+    pub fn init(engineCtx: *EngineContext, allocator: std.mem.Allocator, debOpts: DebugOpts) !GameEventsProcessor {
         return GameEventsProcessor{
-            .sceneManager = sManager,
             .debugOpts = debOpts,
             .debugLog = .empty,
             .engineCtx = engineCtx,
@@ -46,7 +45,7 @@ pub const GameEventsProcessor = struct {
         // var event: ?SharedEventItem = self.engineCtx.*.sharedEvent.popEvent();
         while (self.engineCtx.*.sharedEvent.popEvent()) |event| {
             if (std.mem.startsWith(u8, event.name, "SHIP")) {
-                try self.processShipEvent(event);
+                try self.processShipEvents(event);
             }
             if (std.mem.startsWith(u8, event.name, "SCENE")) {
                 try self.processSceneEvents(event);
@@ -71,21 +70,21 @@ pub const GameEventsProcessor = struct {
     pub fn processShipEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
         const callback = self.onShipCommand orelse return error.NoShipCallbackEvents;
         const ctx = self.ctx orelse return error.NoShipContextEvents;
-        callback(ctx, event.name);
+        try callback(ctx, event.name);
         try self.logAction(event);
     }
 
     pub fn processSceneEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
         const callback = self.onSceneChangeCommand orelse return error.NoSceneChangeCallbackEvents;
         const ctx = self.ctx orelse return error.NoSceneChangeContextEvents;
-        callback(ctx, event.name);
+        try callback(ctx, event.name);
         try self.logAction(event);
     }
 
     pub fn processShipLandingEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
         const callback = self.onLandingCommand orelse return error.NoLandingCommandCallbackEvents;
         const ctx = self.ctx orelse return error.NoLandingCommandContextEvents;
-        callback(ctx, event.name);
+        try callback(ctx, event.name);
         try self.logAction(event);
     }
 

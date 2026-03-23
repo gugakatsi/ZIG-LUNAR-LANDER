@@ -20,7 +20,7 @@ const GameScenes = @import("./game-scenes.zig");
 //     allocator.destroy(self);
 // }
 
-pub fn GameSceneMapper(state: State, ctx: SceneContext) !Scene {
+pub fn GameSceneMapper(state: State, ctx: *SceneContext) !Scene {
     if (std.mem.eql(u8, state.id, "floatingMenu")) {
         const sceneObj = try ctx.gameCtx.gpaAllocator.create(GameScenes.FloatingMenu.FloatingMenuScene);
         sceneObj.* = .{
@@ -34,7 +34,15 @@ pub fn GameSceneMapper(state: State, ctx: SceneContext) !Scene {
     } else if (std.mem.eql(u8, state.id, "highScores")) {
         return error.NoSuchSceneVTable;
     } else if (std.mem.eql(u8, state.id, "playing")) {
-        return error.NoSuchSceneVTable;
+        const sceneObj = try ctx.gameCtx.gpaAllocator.create(GameScenes.Playing.PlayingScene);
+        sceneObj.* = .{
+            .sceneCtx = ctx,
+        };
+
+        return Scene{
+            .ptr = sceneObj,
+            .vtable = &GameScenes.Playing.PlayingScene.vtable,
+        };
     } else if (std.mem.eql(u8, state.id, "replaying")) {
         return error.NoSuchSceneVTable;
     }

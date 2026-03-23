@@ -80,6 +80,8 @@ pub fn getEventNameForSceneEvent(ctx: *anyopaque, event: []const u8) ![]const u8
     } else if (std.mem.eql(u8, event, "SCENE_CHANGE_REPLAYING")) {
         return "sceneReplaying";
     }
+
+    std.debug.print("ERROR FOR {s}", .{event});
     return error.NoEventForSuchCommand;
 }
 

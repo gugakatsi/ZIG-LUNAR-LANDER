@@ -68,6 +68,9 @@ const CrashingShip = game_core.CrashingShipAnim;
 // SceneManager
 const SceneManager = engine.SceneManager;
 
+// FrameRecorder
+const FrameRecorder = game_core.ReplayRecord.SceneFrameRingBuffer;
+
 // GameManager
 const GameManager = @import("./game-manager.zig").GameManager;
 const GameStates = @import("./scene-states.zig");
@@ -91,6 +94,7 @@ pub const GameContext = struct {
     resManager: ResManager = undefined,
     inputManager: InputManager = undefined,
     debugOpts: DebugOpts = undefined,
+    sharedEvent: engine.sharedEvent.SharedEvent = undefined,
 
     // SceneManger
     sceneManager: SceneManager.SceneManager = undefined,
@@ -126,6 +130,9 @@ pub const GameContext = struct {
     gameDebugMenu: GameDebugMenu.GameDebugMenu = undefined,
     engineDebugMenu: EngineDebugMenu.EngineDebugMenu = undefined,
 
+    // frame recorder
+    frameRecorder: FrameRecorder = undefined,
+
     // gameManager
     gameManager: GameManager = undefined,
 
@@ -155,8 +162,20 @@ pub const GameContext = struct {
         self.inputManager = InputManager{};
         self.inputManager.init(self.gpaAllocator, inputManager.RaylibBackend);
 
+        // SharedEvent
+        self.sharedEvent = engine.sharedEvent.SharedEvent{
+            .allocator = self.gpaAllocator,
+        };
+        self.sharedEvent.init(self.gpaAllocator);
+
         // SceneManager
         self.sceneManager = SceneManager.SceneManager{};
+
+        // FrameRecorder
+        self.frameRecorder = FrameRecorder{
+            .allocator = self.gpaAllocator,
+        };
+        self.frameRecorder.init();
 
         // Engine tools
         self.physics = SimplePhysics.SimplePhysics{};
@@ -175,16 +194,16 @@ pub const GameContext = struct {
 
         // self.tween = Tween{};
         // Engine CTX
-        self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = undefined, .level_arena = undefined }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = self.debugOpts, .guiRenderer = undefined, .sharedEvent = undefined, .uiQueue = undefined, .renderer = undefined };
+        self.engineCtx = EngineCtx{ .allocators = EngineAllocators{ .gpa = self.gpaAllocator, .frame_arena = undefined, .level_arena = undefined }, .audio = &self.audioRenderer, .inputManager = &self.inputManager, .rendererQueue = &self.rendererQueue, .resManager = &self.resManager, .window = &self.windowWrapper, .debugOpts = self.debugOpts, .guiRenderer = undefined, .sharedEvent = &self.sharedEvent, .uiQueue = undefined, .renderer = undefined };
 
         // GameEventsProcessor
-        self.gameEventsProcessor = gameEventsProcessor.GameEventsProcessor.init(self.engineCtx, self.gpaAllocator, self.debugOpts);
+        self.gameEventsProcessor = try gameEventsProcessor.GameEventsProcessor.init(&self.engineCtx, self.gpaAllocator, self.debugOpts);
         // Game rules checker and GameScores
         self.gameRulesChecker = game_core.GameRules.GameRulesChecker{
-            .engineCtx = self.sceneCtx.engineCtx,
+            .engineCtx = &self.engineCtx,
         };
         self.gameScores = game_core.GameScores.GameScores{};
-        self.gameScores.init(self.sceneCtx.engineCtx.allocators.gpa);
+        self.gameScores.init(self.gpaAllocator);
 
         // load assets
         self.downButtonImage = try CHelper.toCString(self.gpaAllocator, "assets/images/down-arrow-white.png");

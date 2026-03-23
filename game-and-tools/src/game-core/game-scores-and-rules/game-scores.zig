@@ -10,7 +10,7 @@ pub const GameScores = struct {
     allocator: std.mem.Allocator = undefined,
 
     rawData: []u8 = undefined,
-    displayData: std.ArrayList(u8) = undefined,
+    displayData: std.ArrayList([]const u8) = undefined,
 
     path: []const u8 = "test-tmp/test.txt",
 

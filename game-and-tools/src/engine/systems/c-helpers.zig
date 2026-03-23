@@ -7,7 +7,7 @@ pub const CHelpers = struct {
         return cStr;
     }
 
-    pub fn toCStackString(buf: *[128:0]u8, text: []const u8) ![:0]const u8 {
+    pub fn toCStackString(buf: *[64:0]u8, text: []const u8) ![:0]const u8 {
         return try std.fmt.bufPrintZ(buf, "{s}", .{text});
     }
 

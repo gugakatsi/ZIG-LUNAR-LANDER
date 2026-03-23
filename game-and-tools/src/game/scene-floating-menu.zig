@@ -72,7 +72,7 @@ const SceneVTable = SceneManager.SceneVTable;
 const SceneContext = @import("./game-manager.zig").SceneContext;
 
 pub const FloatingMenuScene = struct {
-    sceneCtx: SceneContext = undefined,
+    sceneCtx: *SceneContext = undefined,
 
     ship: Ship.Ship = undefined,
     shipAnimation: FloatingShip.FloatingShipAnim = undefined,
@@ -232,6 +232,7 @@ pub const FloatingMenuScene = struct {
         self.sceneCtx.ship = &self.ship;
         self.sceneCtx.terrain = &self.map;
         self.sceneCtx.background = &self.stars;
+        self.sceneCtx.shipUi = &self.shipUi;
     }
 
     pub fn deinit(ptr: *anyopaque) void {
@@ -245,12 +246,13 @@ pub const FloatingMenuScene = struct {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
 
         if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEnter())) {
-            self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_PLAYING");
+            try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_PLAYING");
+            std.debug.print("FIRED EVENT", .{});
             return;
         }
 
         if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyTab())) {
-            self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_HIGH_SCORES");
+            try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_HIGH_SCORES");
             return;
         }
 

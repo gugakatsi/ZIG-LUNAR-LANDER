@@ -26,7 +26,7 @@ pub const SceneFrame = struct {
 };
 
 pub const SceneFrameRingBuffer = struct {
-    allocator: std.mem.Allocator,
+    allocator: std.mem.Allocator = undefined,
     buffer: std.ArrayList(SceneFrame) = .empty,
 
     maxSize: i32 = 300, // Frames
