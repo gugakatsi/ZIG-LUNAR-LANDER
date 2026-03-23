@@ -114,6 +114,9 @@ pub const GameContext = struct {
 
     // gameEvsProcessor
     gameEventsProcessor: gameEventsProcessor.GameEventsProcessor = undefined,
+    // Scores and rules
+    gameRulesChecker: game_core.GameRules.GameRulesChecker = undefined,
+    gameScores: game_core.GameScores.GameScores = undefined,
 
     // font
     fontPath: [:0]const u8 = undefined,
@@ -176,6 +179,12 @@ pub const GameContext = struct {
 
         // GameEventsProcessor
         self.gameEventsProcessor = gameEventsProcessor.GameEventsProcessor.init(self.engineCtx, self.gpaAllocator, self.debugOpts);
+        // Game rules checker and GameScores
+        self.gameRulesChecker = game_core.GameRules.GameRulesChecker{
+            .engineCtx = self.sceneCtx.engineCtx,
+        };
+        self.gameScores = game_core.GameScores.GameScores{};
+        self.gameScores.init(self.sceneCtx.engineCtx.allocators.gpa);
 
         // load assets
         self.downButtonImage = try CHelper.toCString(self.gpaAllocator, "assets/images/down-arrow-white.png");

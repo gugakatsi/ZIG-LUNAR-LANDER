@@ -84,9 +84,6 @@ pub const PlayingScene = struct {
     map: MapView.MapView = undefined,
     stars: StarObjBackground = undefined,
 
-    gameRulesChecker: game_core.GameRules.GameRulesChecker = undefined,
-    gameScores: game_core.GameScores.GameScores = undefined,
-
     shouldRecordFrames: bool = true,
 
     // FIXME: later
@@ -104,13 +101,6 @@ pub const PlayingScene = struct {
 
     fn init(ptr: *anyopaque) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
-
-        // Game rules checker and GameScores
-        self.gameRulesChecker = game_core.GameRules.GameRulesChecker{
-            .engineCtx = self.sceneCtx.engineCtx,
-        };
-        self.gameScores = game_core.GameScores.GameScores{};
-        self.gameScores.init(self.sceneCtx.engineCtx.allocators.gpa);
 
         // Label gui
         self.label = DimmingLabel{
@@ -247,6 +237,77 @@ pub const PlayingScene = struct {
         const padding = 50.0;
 
         return ship_x >= min_x - padding and ship_x <= max_x + padding;
+    }
+
+    pub fn calculateShipAltitude(self: *PlayingScene) f32 {
+        const closestTerrain = self.getClosestTerrainToShip();
+        return self.ship.transform.yv - self.getHighestPointOfTerrain(closestTerrain);
+    }
+
+    pub fn getClosestTerrainToShip(self: *PlayingScene) game_core.TerrainGenerator.Terrain {
+        const ship_x = self.ship.transform.xv;
+
+        var found = false;
+        var closest: game_core.TerrainGenerator.Terrain = undefined;
+        var best_dist: f32 = std.math.inf(f32);
+
+        if (self.sceneCtx.terrain) |map| {
+            // right chunks
+            for (map.rightChunks.items) |chunk| {
+                if (!chunk.visible) continue;
+
+                for (chunk.chunk.items) |terrain| {
+                    const min_x = @min(terrain.x1, terrain.x2);
+                    const max_x = @max(terrain.x1, terrain.x2);
+
+                    const dist: f32 = if (ship_x < min_x)
+                        min_x - ship_x
+                    else if (ship_x > max_x)
+                        ship_x - max_x
+                    else
+                        0.0;
+
+                    if (!found or dist < best_dist) {
+                        found = true;
+                        best_dist = dist;
+                        closest = terrain;
+                    }
+                }
+            }
+
+            // left chunks
+            for (map.leftChunks.items) |chunk| {
+                if (!chunk.visible) continue;
+
+                for (chunk.chunk.items) |terrain| {
+                    const min_x = @min(terrain.x1, terrain.x2);
+                    const max_x = @max(terrain.x1, terrain.x2);
+
+                    const dist: f32 = if (ship_x < min_x)
+                        min_x - ship_x
+                    else if (ship_x > max_x)
+                        ship_x - max_x
+                    else
+                        0.0;
+
+                    if (!found or dist < best_dist) {
+                        found = true;
+                        best_dist = dist;
+                        closest = terrain;
+                    }
+                }
+            }
+        }
+
+        return closest;
+    }
+
+    pub fn getHighestPointOfTerrain(
+        self: *PlayingScene,
+        terrain: game_core.TerrainGenerator.Terrain,
+    ) f32 {
+        _ = self;
+        return @min(terrain.y1, terrain.y2);
     }
 
     fn render(ptr: *anyopaque) !void {

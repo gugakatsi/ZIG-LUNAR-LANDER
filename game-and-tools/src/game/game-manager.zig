@@ -116,6 +116,11 @@ pub const GameManager = struct {
                 .getStateForId = GameStates.getStateForSceneResolver,
             };
 
+            self.gameContext.gameEventsProcessor.ctx = self;
+            self.gameContext.gameEventsProcessor.onShipCommand = GameManager.processGameEvents;
+            self.gameContext.gameEventsProcessor.onSceneChangeCommand = GameManager.processGameEvents;
+            self.gameContext.gameEventsProcessor.onLandingCommand = GameManager.processGameEvents;
+
             // SceneManager init
             self.currentScene = try GameScenesMapper.GameSceneMapper(state, self.sceneContext);
             self.gameContext.sceneManager.changeScene(self.currentScene);
@@ -151,6 +156,54 @@ pub const GameManager = struct {
                 try self.gameContext.sceneManager.render();
                 try self.flushRenderQueue();
             }
+        }
+    }
+
+    pub fn processGameEvents(ctx: *anyopaque, event: []const u8) !void {
+        const self: *GameManager = @ptrCast(@alignCast(ctx));
+
+        // SCENE
+        if (std.mem.startsWith(u8, event, "SCENE")) {
+            // CHANGE_SCENE_PLAYING
+            // CHANGE_SCENE_HIGH_SCORES
+            // CHANGE_SCENE_REPLAY
+            // CHANGE_SCENE_FLOATING_MENU
+            self.sceneStateMachine.handleEvent(GameStates.getEventNameForSceneEvent(undefined, event));
+            const nextState = self.sceneStateMachine.current;
+            std.debug.print("CURRENT_STATE {any}", .{self.sceneStateMachine.current});
+            self.currentScene = try GameScenesMapper.GameSceneMapper(nextState, self.sceneContext);
+            self.gameContext.sceneManager.changeScene(self.currentScene);
+            std.debug.print("SCENE_MNGR CURRENT {any} \n", .{self.currentScene});
+            try self.gameContext.sceneManager.init();
+            return;
+        }
+
+        // SHIP and THURST ETC...
+        if (std.mem.startsWith(u8, event, "SHIP")) {
+            // THURST
+            return;
+        }
+
+        // LANDING and SCORES
+        if (std.mem.startsWith(u8, event, "LE")) {
+            var score: ?[]const u8 = null;
+
+            if (std.mem.eql(u8, event, "LE_PERFECT")) {
+                score = "100";
+            } else if (std.mem.eql(u8, event, "LE_OKAY")) {
+                score = "50";
+            } else if (std.mem.eql(u8, event, "LE_CRASH")) {
+                return;
+            } else {
+                return error.NoSuchLandingEvent;
+            }
+
+            if (score) |sc| {
+                try self.gameContext.gameScores.appendScore("PLAYER_TEST", sc);
+            }
+            // PERFECT
+            // OKAY
+            // CRASH
         }
     }
 

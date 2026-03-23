@@ -69,6 +69,20 @@ pub fn getStateForSceneResolver(ctx: *anyopaque, scene: []const u8) State {
     return floatingMenu;
 }
 
+pub fn getEventNameForSceneEvent(ctx: *anyopaque, event: []const u8) ![]const u8 {
+    _ = ctx;
+    if (std.mem.eql(u8, event, "SCENE_CHANGE_FLOATING_MENU")) {
+        return "sceneFloatingMenu";
+    } else if (std.mem.eql(u8, event, "SCENE_CHANGE_PLAYING")) {
+        return "scenePlaying";
+    } else if (std.mem.eql(u8, event, "SCENE_CHANGE_HIGH_SCORES")) {
+        return "sceneHighScores";
+    } else if (std.mem.eql(u8, event, "SCENE_CHANGE_REPLAYING")) {
+        return "sceneReplaying";
+    }
+    return error.NoEventForSuchCommand;
+}
+
 const testing = std.testing;
 
 test "getStateForScene returns floatingMenu" {

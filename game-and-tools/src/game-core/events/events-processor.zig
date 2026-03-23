@@ -2,6 +2,8 @@
 const std = @import("std");
 const engine = @import("engine");
 
+const FileHelper = engine.FsHelper;
+
 const EngineContext = engine.engineContext.EngineContext;
 const SharedEventItem = engine.sharedEvent.SharedEventItem;
 const DebugOpts = @import("engine").debugOpts.DebugOptions;
@@ -15,9 +17,13 @@ pub const GameEventsProcessor = struct {
     engineCtx: *const EngineContext = undefined,
     allocator: std.mem.Allocator = undefined,
 
-    // SceneManager and callbacks
-    sceneManager: *sceneManager.SceneManager = undefined,
+    // Callbacks
     ctx: ?*anyopaque = null,
+
+    // Ship related acllbacks
+    onShipCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
+
+    // Scene related and landing
     onSceneChangeCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
     onLandingCommand: ?*const fn (ctx: *anyopaque, command: []const u8) void = null,
 
@@ -41,16 +47,14 @@ pub const GameEventsProcessor = struct {
         while (self.engineCtx.*.sharedEvent.popEvent()) |event| {
             if (std.mem.startsWith(u8, event.name, "SHIP")) {
                 try self.processShipEvent(event);
-                try self.logAction(event);
             }
             if (std.mem.startsWith(u8, event.name, "SCENE")) {
                 try self.processSceneEvents(event);
-                try self.logAction(event);
             }
             if (std.mem.startsWith(u8, event.name, "LE")) {
                 try self.processShipLandingEvents(event);
-                try self.logAction(event);
             }
+            try self.logAction(event);
         }
     }
 
@@ -64,45 +68,53 @@ pub const GameEventsProcessor = struct {
     }
 
     // GAME SPECIFIC
-    pub fn processShipEvent(self: *GameEventsProcessor, event: SharedEventItem) !void {
-        const shipThrust = GameEventsList.gameEventToString(GameEventsList.gameEventsList{
-            .shipEvents = .SHIP_THRUST,
-        });
-        const shipCrash = GameEventsList.gameEventToString(GameEventsList.gameEventsList{
-            .shipEvents = .SHIP_CRASH,
-        });
-        const shipLand = GameEventsList.gameEventToString(GameEventsList.gameEventsList{
-            .shipEvents = .SHIP_LAND,
-        });
-
-        if (std.mem.eql(u8, event.name, shipThrust)) {
-            // play audio
-            const thrustSound = self.engineCtx.*.resManager.soundMap.get(1);
-            try self.engineCtx.audio.playAudio(thrustSound);
-            try self.logAction(event);
-        } else if (std.mem.eql(u8, event.name, shipCrash)) {
-            // play audio
-            const crashSound = self.engineCtx.*.resManager.soundMap.get(2);
-            try self.engineCtx.audio.playAudio(crashSound);
-            try self.logAction(event);
-        } else if (std.mem.eql(u8, event.name, shipLand)) {
-            // play audio
-            const landSound = self.engineCtx.*.resManager.soundMap.get(3);
-            try self.engineCtx.audio.playAudio(landSound);
-            try self.logAction(event);
-        }
+    pub fn processShipEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
+        const callback = self.onShipCommand orelse return error.NoShipCallbackEvents;
+        const ctx = self.ctx orelse return error.NoShipContextEvents;
+        callback(ctx, event.name);
+        try self.logAction(event);
     }
 
     pub fn processSceneEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
         const callback = self.onSceneChangeCommand orelse return error.NoSceneChangeCallbackEvents;
         const ctx = self.ctx orelse return error.NoSceneChangeContextEvents;
         callback(ctx, event.name);
+        try self.logAction(event);
     }
 
     pub fn processShipLandingEvents(self: *GameEventsProcessor, event: SharedEventItem) !void {
         const callback = self.onLandingCommand orelse return error.NoLandingCommandCallbackEvents;
         const ctx = self.ctx orelse return error.NoLandingCommandContextEvents;
         callback(ctx, event.name);
+        try self.logAction(event);
+    }
+
+    // DEBUG
+    pub fn logToString(self: *GameEventsProcessor) ![]u8 {
+        var buffer = std.ArrayList(u8).init(self.allocator);
+
+        for (self.debugLog.items, 0..) |log, i| {
+            try buffer.appendSlice(log);
+
+            if (i < self.debugLog.items.len - 1) {
+                try buffer.appendSlice("\n");
+            }
+        }
+
+        return buffer.toOwnedSlice();
+    }
+
+    pub fn printLog(self: *GameEventsProcessor) void {
+        std.debug.print("\n[GAME EVENTS PROC LOG]\n", .{});
+        for (self.debugLog.items) |log| {
+            std.debug.print("{s}\n", .{log});
+        }
+    }
+
+    pub fn onRuntimeCrash(self: *GameEventsProcessor) !void {
+        const str = try self.logToString();
+        self.printLog();
+        try FileHelper.saveDataInFile(str, "/debug-dump/gep-log.txt");
     }
 };
 
