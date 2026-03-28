@@ -95,7 +95,7 @@ pub const FloatingMenuScene = struct {
         if (self.cached) {
             // ship pos reset and stuff
             self.sceneCtx.gameCtx.camera.camera.target.x = 0;
-            // ship ani mreset
+            // ship ani reset
             self.shipAnimation.init(50, 200);
             // map reset
             self.map.deinit();

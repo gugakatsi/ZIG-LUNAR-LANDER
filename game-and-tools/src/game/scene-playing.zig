@@ -80,10 +80,7 @@ pub const PlayingScene = struct {
     cached: bool = false,
     sceneCtx: *SceneContext = undefined,
 
-    ship: Ship.Ship = undefined,
-    shipUi: ShipUi.ShipUi = undefined,
-    map: MapView.MapView = undefined,
-    stars: StarObjBackground = undefined,
+    crashingShipAnim: ?CrashingShip.CrashShipAnim = null,
 
     shouldRecordFrames: bool = true,
 
@@ -105,6 +102,7 @@ pub const PlayingScene = struct {
 
         if (self.cached) {
             // Set ship coords
+            self.crashingShipAnim = null;
             self.showBonusLabel = false;
             self.showCrashLabel = false;
             self.pendingSceneChange = false;
@@ -175,6 +173,13 @@ pub const PlayingScene = struct {
                 try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
                 return;
             }
+
+            if (self.crashingShipAnim) |*crashingShipAnim| {
+                // crash anim
+                crashingShipAnim.update(dt);
+                //
+            }
+
             return;
         }
 
@@ -200,20 +205,20 @@ pub const PlayingScene = struct {
                         // Capture frame record for replay
                         if (self.shouldRecordFrames) {
                             try self.sceneCtx.frameRecorder.addFrame(FrameRecorder.SceneFrame{
-                                .shipX = self.ship.transform.xv,
-                                .shipY = self.ship.transform.yv,
-                                .shipRotation = self.ship.transform.rotationV,
+                                .shipX = ship.transform.xv,
+                                .shipY = ship.transform.yv,
+                                .shipRotation = ship.transform.rotationV,
                                 // Engine
-                                .shipVX = self.ship.shipEngine.velX,
-                                .shipVY = self.ship.shipEngine.velY,
-                                .maxHSpeed = self.ship.shipEngine.maxHSpeed,
-                                .maxVSpeed = self.ship.shipEngine.maxVSpeed,
-                                .currentVSpeed = self.ship.shipEngine.currentVSpeed,
-                                .currentHSpeed = self.ship.shipEngine.currentHSpeed,
-                                .currentRotationAngle = self.ship.shipEngine.currentRotationAngle,
-                                .rotationSpeed = self.ship.shipEngine.rotationSpeed,
-                                .maxRotation = self.ship.shipEngine.maxRotation,
-                                .thrustPower = self.ship.shipEngine.thrustPower,
+                                .shipVX = ship.shipEngine.velX,
+                                .shipVY = ship.shipEngine.velY,
+                                .maxHSpeed = ship.shipEngine.maxHSpeed,
+                                .maxVSpeed = ship.shipEngine.maxVSpeed,
+                                .currentVSpeed = ship.shipEngine.currentVSpeed,
+                                .currentHSpeed = ship.shipEngine.currentHSpeed,
+                                .currentRotationAngle = ship.shipEngine.currentRotationAngle,
+                                .rotationSpeed = ship.shipEngine.rotationSpeed,
+                                .maxRotation = ship.shipEngine.maxRotation,
+                                .thrustPower = ship.shipEngine.thrustPower,
                             });
                         }
                     }
@@ -262,6 +267,10 @@ pub const PlayingScene = struct {
                             try self.sceneCtx.gameCtx.gameRulesChecker.checkCrash();
                             self.showCrashLabel = true;
                             self.pendingSceneChange = true;
+                            self.crashingShipAnim = CrashingShip.CrashShipAnim{ .ship = ship, .rendererQueue = &self.sceneCtx.gameCtx.rendererQueue };
+                            if (self.crashingShipAnim) |*crashShip| {
+                                try crashShip.init();
+                            }
                         } else {
                             const text = if (landed == GameRulesChecker.LANDING_TYPES.PERFECT) "PERFECT LAND - 200x points" else "OKAY LAND - 100x points";
                             self.bonusLabel = try CHelper.toCStackString(&self.bonusLabelBuffer, text);
@@ -291,7 +300,9 @@ pub const PlayingScene = struct {
     pub fn calculateShipAltitude(self: *PlayingScene) f32 {
         const maybeTerrain = self.getClosestTerrainToShip();
         if (maybeTerrain) |terrain| {
-            return self.ship.transform.yv - self.getHighestPointOfTerrain(terrain);
+            if (self.sceneCtx.ship) |ship| {
+                return ship.transform.yv - self.getHighestPointOfTerrain(terrain);
+            }
         }
         return 0;
     }
@@ -368,12 +379,17 @@ pub const PlayingScene = struct {
     fn render(ptr: *anyopaque) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
 
-        if (self.sceneCtx.ship) |ship| {
-            try ship.render();
-        }
-
         if (self.sceneCtx.terrain) |map| {
             try map.render();
+        }
+
+        if (self.crashingShipAnim) |*crashShipAnim| {
+            try crashShipAnim.render();
+            return;
+        }
+
+        if (self.sceneCtx.ship) |ship| {
+            try ship.render();
         }
     }
 
