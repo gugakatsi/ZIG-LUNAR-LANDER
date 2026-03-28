@@ -84,7 +84,7 @@ pub const GameContext = struct {
 
     // Screen
     windowWrapper: WindowWrapper = undefined,
-    screenWidth: i32 = 1500,
+    screenWidth: i32 = 2560,
     screenHeight: i32 = 1200,
     screenConfig: WindowConfig = undefined,
 
@@ -237,6 +237,9 @@ pub const GameContext = struct {
             .y = 300,
         };
         self.engineDebugMenu.init();
+
+        std.debug.print("\n FULL W {any} \n", .{WindowWrapper.getFullScreenW()});
+        std.debug.print("\n FULL W {any} \n", .{WindowWrapper.getFullScreenW()});
     }
 
     pub fn deinit(self: *GameContext) void {

@@ -103,9 +103,9 @@ pub const FloatingMenuScene = struct {
             .allocator = self.sceneCtx.gameCtx.engineCtx.allocators.gpa,
             .inputManager = self.sceneCtx.gameCtx.engineCtx.inputManager,
             .rendererQueue = self.sceneCtx.gameCtx.engineCtx.rendererQueue,
-            .w = 45,
-            .h = 45,
-            .bodyRadius = 35,
+            .w = 9,
+            .h = 9,
+            .bodyRadius = 15,
             .transform = .{
                 .xv = 150,
                 .yv = 0,
@@ -207,9 +207,9 @@ pub const FloatingMenuScene = struct {
             .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
             .allocator = self.sceneCtx.gameCtx.gpaAllocator,
             .x = 0,
-            .y = 250,
+            .y = self.sceneCtx.gameCtx.screenHeight - @divFloor(self.sceneCtx.gameCtx.screenHeight, 2),
             .w = self.sceneCtx.gameCtx.screenWidth,
-            .h = self.sceneCtx.gameCtx.screenWidth - 250,
+            .h = @divFloor(self.sceneCtx.gameCtx.screenHeight, 2),
             .animating = false,
         };
         try self.map.init(self.sceneCtx.engineCtx.allocators.gpa);

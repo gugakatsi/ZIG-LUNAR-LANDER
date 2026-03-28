@@ -52,7 +52,7 @@ pub const Ship = struct {
     colliderObject: SimplePhysics.Coll_Shape_Points = undefined, // from engine
     shipEngine: ShipEngine = ShipEngine{},
 
-    color: Color = Color{ .r = 0, .g = 0, .b = 255, .a = 255 },
+    color: Color = Color{ .r = 255, .g = 255, .b = 255, .a = 255 },
     body: RendererCircle = undefined,
     bodyRadius: f32 = 0.0,
     bodyConnector: RenderRect = undefined,
@@ -183,25 +183,26 @@ pub const Ship = struct {
         try self.rendererQueue.push(leg2Cmd);
 
         // ORIGIN
-        const orgColor = Color{
-            .a = 255,
-            .b = 0,
-            .g = 255,
-            .r = 0,
-        };
-        const origin = RendererCircle{
-            .type = renderer.renderer.CircleType.VECTOR,
-            .xv = worldX,
-            .yv = worldY,
-            .rotationV = 0,
-            .color = orgColor.toRl(),
-            .rv = 5,
-        };
-        const originCmd = RendererCommand{ .zOrder = 0, .data = RendererData{
-            .circle = origin,
-        } };
-        try self.rendererQueue.push(originCmd);
+        // const orgColor = Color{
+        //     .a = 255,
+        //     .b = 0,
+        //     .g = 255,
+        //     .r = 0,
+        // };
+        // const origin = RendererCircle{
+        //     .type = renderer.renderer.CircleType.VECTOR,
+        //     .xv = worldX,
+        //     .yv = worldY,
+        //     .rotationV = 0,
+        //     .color = orgColor.toRl(),
+        //     .rv = 5,
+        // };
+        // const originCmd = RendererCommand{ .zOrder = 0, .data = RendererData{
+        //     .circle = origin,
+        // } };
+        // try self.rendererQueue.push(originCmd);
 
+        // Collider points
         try self.colliderObject.render();
     }
 
@@ -320,7 +321,7 @@ pub const Ship = struct {
     }
 
     pub fn initBody(self: *Ship) void {
-        self.bodyRadius = self.w / 2;
+        self.bodyRadius = self.w;
 
         self.body = RendererCircle{
             .type = renderer.renderer.CircleType.VECTOR,
@@ -334,19 +335,19 @@ pub const Ship = struct {
         self.bodyConnector = RenderRect{
             .type = renderer.renderer.RectType.VECTOR,
             .color = self.color.toRl(),
-            .xv = -self.bodyRadius - 8,
+            .xv = -self.bodyRadius,
             .yv = self.bodyRadius,
-            .wv = self.bodyRadius * 2 + 16,
-            .hv = 20,
+            .wv = self.bodyRadius * 2,
+            .hv = self.bodyRadius * 0.5,
             .rotationV = 0,
         };
 
         self.leg1 = RendererLine{
             .type = renderer.renderer.LineType.VECTOR,
             .xv1 = -self.bodyRadius,
-            .yv1 = self.bodyRadius + 20,
-            .xv2 = -self.bodyRadius - 20,
-            .yv2 = self.bodyRadius + 80,
+            .yv1 = self.bodyRadius + self.bodyConnector.wv / 5,
+            .xv2 = -self.bodyRadius - self.bodyConnector.wv / 5,
+            .yv2 = self.bodyRadius + self.bodyConnector.wv * 0.5,
             .color = self.color.toRl(),
             .rotationV = 0,
         };
@@ -354,9 +355,9 @@ pub const Ship = struct {
         self.leg2 = RendererLine{
             .type = renderer.renderer.LineType.VECTOR,
             .xv1 = self.bodyRadius,
-            .yv1 = self.bodyRadius + 20,
-            .xv2 = self.bodyRadius + 20,
-            .yv2 = self.bodyRadius + 80,
+            .yv1 = self.bodyRadius + self.bodyConnector.wv / 5,
+            .xv2 = self.bodyRadius + self.bodyConnector.wv / 5,
+            .yv2 = self.bodyRadius + self.bodyConnector.wv * 0.5,
             .color = self.color.toRl(),
             .rotationV = 0,
         };

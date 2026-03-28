@@ -94,7 +94,7 @@ pub const Coll_Shape = union(enum) { rectangle: Coll_Shape_Rectangle, points: Co
 //
 
 pub const SimplePhysics = struct {
-    gravityRate: f32 = 50.0,
+    gravityRate: f32 = 9.2,
 
     pub fn setGravity(self: *SimplePhysics, value: f32) void {
         self.gravityRate = value;

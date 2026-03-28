@@ -97,7 +97,7 @@ pub const PlayingScene = struct {
     crashLabelBuffer: [64:0]u8 = undefined,
 
     pendingSceneChange: bool = false,
-    pendingSceneTimer: f32 = 2.5,
+    pendingSceneTimer: f32 = 20.5,
 
     fn init(ptr: *anyopaque) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
@@ -106,10 +106,10 @@ pub const PlayingScene = struct {
         self.label = DimmingLabel{
             .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
             .text = "",
-            .fontSize = 16.0,
+            .fontSize = 50.0,
             .font = self.sceneCtx.gameCtx.spaceFont,
-            .x = 16,
-            .y = 16,
+            .x = 500,
+            .y = 500,
             .w = 100,
             .h = 20,
             .debug = false,
@@ -118,18 +118,28 @@ pub const PlayingScene = struct {
 
         // C-Labels
         self.crashLabel = try CHelper.toCStackString(&self.crashLabelBuffer, "CRASHED");
+        self.label.text = self.crashLabel;
 
         // Set ship coords
-        self.ship.transform.xv = 50;
-        self.ship.transform.yv = 50;
-        self.ship.transform.rotationV = 0;
-        self.ship.syncShipAndEngine();
+        if (self.sceneCtx.ship) |ship| {
+            ship.transform.xv = 50;
+            ship.transform.yv = 50;
+            ship.transform.rotationV = 0;
+            ship.shipEngine.reset();
+            ship.syncShipAndEngine();
+        }
 
         std.debug.print("SHIP PLAYING", .{});
     }
 
     fn update(ptr: *anyopaque, dt: f32) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
+
+        // Force exit to main menu by user
+        if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEscape())) {
+            try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
+            return;
+        }
 
         // ChangeScene
         if (self.pendingSceneChange) {
@@ -143,11 +153,6 @@ pub const PlayingScene = struct {
                 try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
                 return;
             }
-        }
-
-        // Force exit to main menu by user
-        if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEscape())) {
-            try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
             return;
         }
 
@@ -158,6 +163,7 @@ pub const PlayingScene = struct {
                         // Update Ship UI
                         shipUi.vs = ship.shipEngine.velX;
                         shipUi.hs = ship.shipEngine.velY;
+                        shipUi.alt = self.calculateShipAltitude();
                         try shipUi.refresh();
 
                         try ship.update(dt);
@@ -219,6 +225,7 @@ pub const PlayingScene = struct {
                         &ship.colliderObject,
                         terrainShape,
                     )) {
+                        std.debug.print(" YES COLLIDED", .{});
                         const landed = try self.sceneCtx.gameCtx.gameRulesChecker.checkLanding(
                             ship.shipEngine.velX,
                             ship.shipEngine.velY,
@@ -226,13 +233,16 @@ pub const PlayingScene = struct {
                             terrain.bonus,
                         );
 
+                        std.debug.print("LANDING TYPE {any}", .{landed});
+
                         if (landed == GameRulesChecker.LANDING_TYPES.CRASH) {
                             // win
                             try self.sceneCtx.gameCtx.gameRulesChecker.checkCrash();
                             self.showCrashLabel = true;
                             self.pendingSceneChange = true;
                         } else {
-                            self.bonusLabel = try CHelper.toCStackString(&self.bonusLabelBuffer, GameRulesChecker.landingRuleToString(landed));
+                            const text = if (landed == GameRulesChecker.LANDING_TYPES.PERFECT) "PERFECT LAND - 200x points" else "OKAY LAND - 100x points";
+                            self.bonusLabel = try CHelper.toCStackString(&self.bonusLabelBuffer, text);
                             self.showBonusLabel = true;
                             self.pendingSceneChange = true;
                         }
@@ -257,11 +267,14 @@ pub const PlayingScene = struct {
     }
 
     pub fn calculateShipAltitude(self: *PlayingScene) f32 {
-        const closestTerrain = self.getClosestTerrainToShip();
-        return self.ship.transform.yv - self.getHighestPointOfTerrain(closestTerrain);
+        const maybeTerrain = self.getClosestTerrainToShip();
+        if (maybeTerrain) |terrain| {
+            return self.ship.transform.yv - self.getHighestPointOfTerrain(terrain);
+        }
+        return 0;
     }
 
-    pub fn getClosestTerrainToShip(self: *PlayingScene) game_core.TerrainGenerator.Terrain {
+    pub fn getClosestTerrainToShip(self: *PlayingScene) ?game_core.TerrainGenerator.Terrain {
         if (self.sceneCtx.ship) |ship| {
             if (self.sceneCtx.terrain) |map| {
                 const ship_x = ship.transform.xv;
@@ -275,8 +288,8 @@ pub const PlayingScene = struct {
                     if (!chunk.visible) continue;
 
                     for (chunk.chunk.items) |terrain| {
-                        const min_x = @min(terrain.x1, terrain.x2);
-                        const max_x = @max(terrain.x1, terrain.x2);
+                        const min_x = @min(@as(f32, @floatFromInt(terrain.x1)), @as(f32, @floatFromInt(terrain.x2)));
+                        const max_x = @max(@as(f32, @floatFromInt(terrain.x1)), @as(f32, @floatFromInt(terrain.x2)));
 
                         const dist: f32 = if (ship_x < min_x)
                             min_x - ship_x
@@ -298,8 +311,8 @@ pub const PlayingScene = struct {
                     if (!chunk.visible) continue;
 
                     for (chunk.chunk.items) |terrain| {
-                        const min_x = @min(terrain.x1, terrain.x2);
-                        const max_x = @max(terrain.x1, terrain.x2);
+                        const min_x = @min(@as(f32, @floatFromInt(terrain.x1)), @as(f32, @floatFromInt(terrain.x2)));
+                        const max_x = @max(@as(f32, @floatFromInt(terrain.x1)), @as(f32, @floatFromInt(terrain.x2)));
 
                         const dist: f32 = if (ship_x < min_x)
                             min_x - ship_x
@@ -319,6 +332,7 @@ pub const PlayingScene = struct {
                 return closest;
             }
         }
+        return null;
     }
 
     pub fn getHighestPointOfTerrain(
@@ -326,7 +340,7 @@ pub const PlayingScene = struct {
         terrain: game_core.TerrainGenerator.Terrain,
     ) f32 {
         _ = self;
-        return @min(terrain.y1, terrain.y2);
+        return @min(@as(f32, @floatFromInt(terrain.y1)), @as(f32, @floatFromInt(terrain.y2)));
     }
 
     fn render(ptr: *anyopaque) !void {

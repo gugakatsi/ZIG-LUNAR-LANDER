@@ -16,10 +16,19 @@ pub const WindowWrapper = struct {
         self.config = config;
         rl.initWindow(config.w, config.h, ""); // config.title
         rl.setTargetFPS(config.targetFps);
+        // rl.toggleFullscreen();
     }
 
     pub fn windowShouldClose() bool {
         return rl.windowShouldClose();
+    }
+
+    pub fn getFullScreenW() i32 {
+        return rl.getMonitorWidth(0);
+    }
+
+    pub fn getFullScreenH() i32 {
+        return rl.getMonitorHeight(0);
     }
 
     pub fn setTargetFps(self: *WindowWrapper, fps: i32) void {

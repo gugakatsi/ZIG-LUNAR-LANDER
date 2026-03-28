@@ -45,7 +45,7 @@ pub const GameRulesChecker = struct {
         const absVY = @abs(velY);
         const absRot = @abs(rotationAngle);
 
-        if (absVX <= 1.0 and absVY <= 1.5 and absRot <= 2.0) {
+        if (absVX <= 15.0 and absVY <= 20.5 and absRot <= 5.0) {
             try self.engineCtx.sharedEvent.fireEvent(
                 landingRuleToString(.PERFECT),
             );

@@ -20,10 +20,10 @@ pub const ShipEngine = struct {
     currentHSpeed: f32 = 0,
 
     currentRotationAngle: f32 = 0,
-    rotationSpeed: f32 = 120,
+    rotationSpeed: f32 = 90,
     maxRotation: f32 = 90,
 
-    thrustPower: f32 = 300,
+    thrustPower: f32 = 28,
 
     pub fn init(self: *ShipEngine, startX: f32, startY: f32) void {
         self.x = startX;
@@ -43,6 +43,12 @@ pub const ShipEngine = struct {
         // Integrate
         self.x += self.velX * dt;
         self.y += self.velY * dt;
+    }
+
+    pub fn reset(self: *ShipEngine) void {
+        self.velX = 0;
+        self.velY = 0;
+        self.currentRotationAngle = 0;
     }
 
     pub fn rotate(self: *ShipEngine, dir: f32, dt: f32) void {
