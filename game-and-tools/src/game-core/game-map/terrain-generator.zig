@@ -51,7 +51,7 @@ pub fn generateTerrain(
     // Generate pads
     for (0..padCount) |_| {
         const padX = rand.intRangeLessThan(i32, 0, width - segmentWidth * 4);
-        const padW = rand.intRangeLessThan(i32, 1, 5);
+        const padW = rand.intRangeLessThan(i32, 4, 20);
         const padY = @divFloor((height * 3), 10) + rand.intRangeLessThan(i32, 0, @divFloor(height * 5, 10 + 1));
 
         const bonus: i8 = switch (padW) {

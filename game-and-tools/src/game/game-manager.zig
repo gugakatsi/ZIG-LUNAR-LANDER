@@ -94,6 +94,7 @@ pub const GameManager = struct {
 
     // currentScene
     currentScene: SceneManager.Scene = undefined,
+    gameScenesCache: GameScenesMapper.GameScenesCache = .{},
 
     pub fn init(self: *GameManager, gameContext: *GameContext) !void {
         std.debug.print("GAME_MANAGEER INIT\n", .{});
@@ -126,7 +127,7 @@ pub const GameManager = struct {
             self.gameContext.gameEventsProcessor.onLandingCommand = GameManager.processGameEvents;
 
             // SceneManager init
-            self.currentScene = try GameScenesMapper.GameSceneMapper(state, &self.sceneContext);
+            self.currentScene = try GameScenesMapper.GameSceneMapper(state, &self.sceneContext, &self.gameScenesCache);
             self.gameContext.sceneManager.changeScene(self.currentScene);
             std.debug.print("SCENE FSM {any} \n", .{self.currentScene});
             try self.gameContext.sceneManager.init();
@@ -177,7 +178,7 @@ pub const GameManager = struct {
             try self.sceneStateMachine.handleEvent(sceneEvent);
             const nextState = self.sceneStateMachine.current;
             std.debug.print("CURRENT_STATE {s}", .{nextState.id});
-            self.currentScene = try GameScenesMapper.GameSceneMapper(nextState, &self.sceneContext);
+            self.currentScene = try GameScenesMapper.GameSceneMapper(nextState, &self.sceneContext, &self.gameScenesCache);
             self.gameContext.sceneManager.changeScene(self.currentScene);
             std.debug.print("SCENE_MNGR CURRENT {any} \n", .{self.currentScene});
             try self.gameContext.sceneManager.init();

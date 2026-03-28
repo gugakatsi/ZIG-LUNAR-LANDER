@@ -203,7 +203,7 @@ pub const Ship = struct {
         // try self.rendererQueue.push(originCmd);
 
         // Collider points
-        try self.colliderObject.render();
+        // try self.colliderObject.render();
     }
 
     pub fn handleKeyboard(self: *Ship, dt: f32) !void {

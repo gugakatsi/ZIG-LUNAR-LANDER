@@ -122,6 +122,8 @@ pub const PlayingScene = struct {
 
         // Set ship coords
         if (self.sceneCtx.ship) |ship| {
+            ship.shipEngine.x = 50;
+            ship.shipEngine.y = 50;
             ship.transform.xv = 50;
             ship.transform.yv = 50;
             ship.transform.rotationV = 0;
@@ -226,12 +228,12 @@ pub const PlayingScene = struct {
                         terrainShape,
                     )) {
                         std.debug.print(" YES COLLIDED", .{});
-                        const landed = try self.sceneCtx.gameCtx.gameRulesChecker.checkLanding(
+                        const landed = if (terrain.isPad) try self.sceneCtx.gameCtx.gameRulesChecker.checkLanding(
                             ship.shipEngine.velX,
                             ship.shipEngine.velY,
                             ship.transform.rotationV,
                             terrain.bonus,
-                        );
+                        ) else GameRulesChecker.LANDING_TYPES.CRASH;
 
                         std.debug.print("LANDING TYPE {any}", .{landed});
 

@@ -20,29 +20,52 @@ const GameScenes = @import("./game-scenes.zig");
 //     allocator.destroy(self);
 // }
 
-pub fn GameSceneMapper(state: State, ctx: *SceneContext) !Scene {
+pub const GameScenesCache = struct {
+    floatingMenu: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
+    playing: ?*GameScenes.Playing.PlayingScene = null,
+    replaying: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
+    highScores: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
+};
+
+pub fn GameSceneMapper(state: State, ctx: *SceneContext, cache: *GameScenesCache) !Scene {
     if (std.mem.eql(u8, state.id, "floatingMenu")) {
+        if (cache.floatingMenu) |sceneObj| {
+            return Scene{
+                .ptr = sceneObj,
+                .vtable = &GameScenes.FloatingMenu.FloatingMenuScene.vtable,
+            };
+        }
+
         const sceneObj = try ctx.gameCtx.gpaAllocator.create(GameScenes.FloatingMenu.FloatingMenuScene);
         sceneObj.* = .{
             .sceneCtx = ctx,
         };
+        cache.floatingMenu = sceneObj;
 
         return Scene{
             .ptr = sceneObj,
             .vtable = &GameScenes.FloatingMenu.FloatingMenuScene.vtable,
         };
-    } else if (std.mem.eql(u8, state.id, "highScores")) {
-        return error.NoSuchSceneVTable;
     } else if (std.mem.eql(u8, state.id, "playing")) {
+        if (cache.playing) |sceneObj| {
+            return Scene{
+                .ptr = sceneObj,
+                .vtable = &GameScenes.Playing.PlayingScene.vtable,
+            };
+        }
+
         const sceneObj = try ctx.gameCtx.gpaAllocator.create(GameScenes.Playing.PlayingScene);
         sceneObj.* = .{
             .sceneCtx = ctx,
         };
+        cache.playing = sceneObj;
 
         return Scene{
             .ptr = sceneObj,
             .vtable = &GameScenes.Playing.PlayingScene.vtable,
         };
+    } else if (std.mem.eql(u8, state.id, "highScores")) {
+        return error.NoSuchSceneVTable;
     } else if (std.mem.eql(u8, state.id, "replaying")) {
         return error.NoSuchSceneVTable;
     }
