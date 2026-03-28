@@ -13,6 +13,8 @@ pub const SceneVTable = struct {
     init: *const fn (*anyopaque) anyerror!void,
     update: *const fn (*anyopaque, f32) anyerror!void,
     render: *const fn (*anyopaque) anyerror!void,
+    renderUI: *const fn (*anyopaque) anyerror!void,
+    onCamera: ?*const fn (*anyopaque) anyerror!void = null,
 };
 
 pub const Scene = struct {
@@ -42,6 +44,19 @@ pub const SceneManager = struct {
     pub fn render(self: *SceneManager) !void {
         if (self.current) |sc|
             try sc.vtable.render(sc.ptr);
+    }
+
+    pub fn renderUI(self: *SceneManager) !void {
+        if (self.current) |sc|
+            try sc.vtable.renderUI(sc.ptr);
+    }
+
+    pub fn onCamera(self: *SceneManager) !void {
+        if (self.current) |sc| {
+            if (sc.vtable.onCamera) |onCam| {
+                try onCam(sc.ptr);
+            }
+        }
     }
 };
 

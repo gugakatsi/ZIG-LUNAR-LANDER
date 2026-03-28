@@ -72,6 +72,7 @@ const SceneVTable = SceneManager.SceneVTable;
 const SceneContext = @import("./game-manager.zig").SceneContext;
 
 pub const FloatingMenuScene = struct {
+    cached: bool = false,
     sceneCtx: *SceneContext = undefined,
 
     ship: Ship.Ship = undefined,
@@ -91,12 +92,23 @@ pub const FloatingMenuScene = struct {
     fn init(ptr: *anyopaque) !void {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
 
-        std.debug.print("scene self: {*}\n", .{self});
+        if (self.cached) {
+            // ship pos reset and stuff
+            self.sceneCtx.gameCtx.camera.camera.target.x = 0;
+            // ship ani mreset
+            self.shipAnimation.init(50, 200);
+            // map reset
+            self.map.deinit();
+            try self.map.init(self.sceneCtx.gameCtx.engineCtx.allocators.gpa);
+            return;
+        }
+
+        std.debug.print("Scene self: {*}\n", .{self});
         std.debug.print("Scene GameCtx ptr: {*}\n", .{self.sceneCtx.gameCtx});
         // std.debug.print("PTR {any}", .{self.sceneCtx.gameCtx});
 
         // std.debug.print("gameCtx.gpaAllocator = {any}\n", .{self.sceneCtx.gameCtx.gpaAllocator});
-        std.debug.print("engineCtx.allocators.gpa = {any}\n", .{self.sceneCtx.gameCtx.engineCtx.allocators.gpa});
+        std.debug.print("EngineCtx.allocators.gpa = {any}\n", .{self.sceneCtx.gameCtx.engineCtx.allocators.gpa});
 
         // Ship
         self.ship = Ship.Ship{
@@ -233,6 +245,8 @@ pub const FloatingMenuScene = struct {
         self.sceneCtx.terrain = &self.map;
         self.sceneCtx.background = &self.stars;
         self.sceneCtx.shipUi = &self.shipUi;
+
+        self.cached = true;
     }
 
     pub fn deinit(ptr: *anyopaque) void {
@@ -277,9 +291,13 @@ pub const FloatingMenuScene = struct {
     fn render(ptr: *anyopaque) !void {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
         try self.shipAnimation.render();
-        try self.shipUi.render();
-        try self.stars.render();
         try self.map.render();
+    }
+
+    fn renderUI(ptr: *anyopaque) !void {
+        const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
+        try self.stars.render();
+        try self.shipUi.render();
 
         if (self.chooseFuelLabel) |*fuelLabel| {
             try fuelLabel.render();
@@ -293,5 +311,6 @@ pub const FloatingMenuScene = struct {
         .init = init,
         .update = update,
         .render = render,
+        .renderUI = renderUI,
     };
 };

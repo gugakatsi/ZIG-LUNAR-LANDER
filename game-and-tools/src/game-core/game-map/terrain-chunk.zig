@@ -42,7 +42,7 @@ pub const TerrainChunk = struct {
     h: i32,
     color: Color,
 
-    segWidth: i32 = 5,
+    segWidth: i32 = 10,
     padCount: usize,
 
     offsetX: i32 = 0,

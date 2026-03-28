@@ -77,6 +77,7 @@ const GameRulesChecker = game_core.GameRules;
 const GameScores = game_core.GameScores;
 
 pub const PlayingScene = struct {
+    cached: bool = false,
     sceneCtx: *SceneContext = undefined,
 
     ship: Ship.Ship = undefined,
@@ -101,6 +102,24 @@ pub const PlayingScene = struct {
 
     fn init(ptr: *anyopaque) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
+
+        if (self.cached) {
+            // Set ship coords
+            self.showBonusLabel = false;
+            self.showCrashLabel = false;
+            self.pendingSceneChange = false;
+            self.pendingSceneTimer = 20.5;
+            if (self.sceneCtx.ship) |ship| {
+                ship.shipEngine.x = 50;
+                ship.shipEngine.y = 50;
+                ship.transform.xv = 50;
+                ship.transform.yv = 50;
+                ship.transform.rotationV = 0;
+                ship.shipEngine.reset();
+                ship.syncShipAndEngine();
+            }
+            return;
+        }
 
         // Label gui
         self.label = DimmingLabel{
@@ -131,6 +150,7 @@ pub const PlayingScene = struct {
             ship.syncShipAndEngine();
         }
 
+        self.cached = true;
         std.debug.print("SHIP PLAYING", .{});
     }
 
@@ -171,7 +191,7 @@ pub const PlayingScene = struct {
                         try ship.update(dt);
                         try self.sceneCtx.gameCtx.physics.applyGravity(&ship.shipEngine.velY, dt);
                         try shipUi.update(dt);
-                        try map.update(0, dt);
+                        try map.update(@as(i32, @intFromFloat(self.sceneCtx.gameCtx.camera.camera.target.x)), dt);
                         try background.update(dt);
 
                         // Collision and landing checking
@@ -352,16 +372,20 @@ pub const PlayingScene = struct {
             try ship.render();
         }
 
-        if (self.sceneCtx.shipUi) |shipUi| {
-            try shipUi.render();
+        if (self.sceneCtx.terrain) |map| {
+            try map.render();
         }
+    }
+
+    fn renderUI(ptr: *anyopaque) !void {
+        const self: *PlayingScene = @ptrCast(@alignCast(ptr));
 
         if (self.sceneCtx.background) |background| {
             try background.render();
         }
 
-        if (self.sceneCtx.terrain) |map| {
-            try map.render();
+        if (self.sceneCtx.shipUi) |shipUi| {
+            try shipUi.render();
         }
 
         if (self.showBonusLabel or self.showCrashLabel) {
@@ -370,9 +394,17 @@ pub const PlayingScene = struct {
         }
     }
 
-    pub const vtable = SceneVTable{
-        .init = init,
-        .update = update,
-        .render = render,
-    };
+    fn onCamera(ptr: *anyopaque) !void {
+        const self: *PlayingScene = @ptrCast(@alignCast(ptr));
+        if (self.sceneCtx.ship) |ship| {
+            const target = ship.transform.xv - @as(f32, @floatFromInt(self.sceneCtx.gameCtx.screenWidth)) * 0.25;
+            if (target > self.sceneCtx.gameCtx.camera.camera.target.x) {
+                self.sceneCtx.gameCtx.camera.camera.target.x = target;
+            } else if (target < self.sceneCtx.gameCtx.camera.camera.target.x) {
+                self.sceneCtx.gameCtx.camera.camera.target.x = target;
+            }
+        }
+    }
+
+    pub const vtable = SceneVTable{ .init = init, .update = update, .render = render, .renderUI = renderUI, .onCamera = onCamera };
 };

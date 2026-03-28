@@ -140,28 +140,34 @@ pub const GameManager = struct {
     }
 
     pub fn loop(self: *GameManager) !void {
-        std.debug.print("REACHED LOOP", .{});
         while (!WindowWrapper.windowShouldClose()) {
             try self.gameContext.gameEventsProcessor.processEvents();
             const dt = self.gameContext.windowWrapper.getFrameTime();
 
-            // TOOD manually update gameDebugMenu
-            self.gameContext.gameDebugMenu.fps = @as(f32, @floatFromInt(self.gameContext.windowWrapper.getFps()));
+            self.gameContext.gameDebugMenu.fps =
+                @as(f32, @floatFromInt(self.gameContext.windowWrapper.getFps()));
             self.gameContext.gameDebugMenu.refresh();
 
-            // scene update()
             try self.gameContext.sceneManager.update(dt);
 
-            // draw
             DrawManager.beginFrame();
             defer DrawManager.endFrame();
             DrawManager.clearBackground();
-            // std.debug.print("REACHED BEFORE DRAW SCOPE", .{});
-            {
-                // scene render()
-                try self.gameContext.sceneManager.render();
-                try self.flushRenderQueue();
-            }
+
+            // update camera FIRST
+            try self.gameContext.sceneManager.onCamera();
+
+            // WORLD PASS
+            self.sceneContext.gameCtx.camera.begin();
+
+            try self.gameContext.sceneManager.render();
+            try self.flushRenderQueue();
+
+            self.sceneContext.gameCtx.camera.end();
+
+            // UI PASS
+            try self.gameContext.sceneManager.renderUI();
+            try self.flushRenderQueue();
         }
     }
 

@@ -106,8 +106,14 @@ pub const MapView = struct {
     }
 
     pub fn deinit(self: *MapView) void {
-        self.rightChunks.deinit();
-        self.leftChunks.deinit();
+        for (self.rightChunks.items) |*chunk| {
+            chunk.deinit();
+        }
+        for (self.leftChunks.items) |*chunk| {
+            chunk.deinit();
+        }
+        self.rightChunks.deinit(self.allocator);
+        self.leftChunks.deinit(self.allocator);
     }
 
     pub fn isChunkInViewPort(self: *MapView, chunk: *TerrainChunk, cameraX: i32) bool {
