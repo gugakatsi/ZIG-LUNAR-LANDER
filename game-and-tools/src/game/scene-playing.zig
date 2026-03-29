@@ -95,7 +95,7 @@ pub const PlayingScene = struct {
     crashLabelBuffer: [64:0]u8 = undefined,
 
     pendingSceneChange: bool = false,
-    pendingSceneTimer: f32 = 20.5,
+    pendingSceneTimer: f32 = 1.0,
 
     fn init(ptr: *anyopaque) !void {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
@@ -170,10 +170,10 @@ pub const PlayingScene = struct {
             self.pendingSceneTimer = self.pendingSceneTimer - dt;
             if (self.pendingSceneTimer <= 0) {
                 // send event via SharedEvent
-                try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_REPLAY");
+                try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_REPLAYING");
                 return;
             }
-            if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeySpace())) {
+            if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEnter())) {
                 try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
                 return;
             }
@@ -181,6 +181,9 @@ pub const PlayingScene = struct {
             if (self.crashingShipAnim) |*crashingShipAnim| {
                 // crash anim
                 crashingShipAnim.update(dt);
+                if (self.sceneCtx.background) |background| {
+                    try background.update(dt);
+                }
                 //
             }
 
@@ -220,7 +223,7 @@ pub const PlayingScene = struct {
                         try self.checkShipAndTerrainCollision();
 
                         // Capture frame record for replay
-                        if (self.shouldRecordFrames) {
+                        if (self.shouldRecordFrames and self.pendingSceneChange == false) {
                             try self.sceneCtx.frameRecorder.addFrame(FrameRecorder.SceneFrame{
                                 .shipX = ship.transform.xv,
                                 .shipY = ship.transform.yv,

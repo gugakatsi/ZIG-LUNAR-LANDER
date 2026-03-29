@@ -29,7 +29,7 @@ pub const SceneFrameRingBuffer = struct {
     allocator: std.mem.Allocator = undefined,
     buffer: std.ArrayList(SceneFrame) = .empty,
 
-    maxSize: i32 = 300, // Frames
+    maxSize: i32 = 400, // Frames
     index: usize = 0,
 
     pub fn init(self: *SceneFrameRingBuffer) void {

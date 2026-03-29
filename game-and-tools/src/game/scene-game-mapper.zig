@@ -23,7 +23,7 @@ const GameScenes = @import("./game-scenes.zig");
 pub const GameScenesCache = struct {
     floatingMenu: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
     playing: ?*GameScenes.Playing.PlayingScene = null,
-    replaying: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
+    replaying: ?*GameScenes.SceneReplay.SceneReplay = null,
     highScores: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
 };
 
@@ -67,7 +67,23 @@ pub fn GameSceneMapper(state: State, ctx: *SceneContext, cache: *GameScenesCache
     } else if (std.mem.eql(u8, state.id, "highScores")) {
         return error.NoSuchSceneVTable;
     } else if (std.mem.eql(u8, state.id, "replaying")) {
-        return error.NoSuchSceneVTable;
+        if (cache.replaying) |sceneObj| {
+            return Scene{
+                .ptr = sceneObj,
+                .vtable = &GameScenes.SceneReplay.SceneReplay.vtable,
+            };
+        }
+
+        const sceneObj = try ctx.gameCtx.gpaAllocator.create(GameScenes.SceneReplay.SceneReplay);
+        sceneObj.* = .{
+            .sceneCtx = ctx,
+        };
+        cache.replaying = sceneObj;
+
+        return Scene{
+            .ptr = sceneObj,
+            .vtable = &GameScenes.SceneReplay.SceneReplay.vtable,
+        };
     }
 
     return error.NoSuchSceneVTable;
