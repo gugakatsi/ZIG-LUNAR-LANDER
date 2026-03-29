@@ -1,5 +1,7 @@
 // dimming-label.zig
 // label with dim animation
+const std = @import("std");
+
 const renderer = @import("engine");
 const rendererQueue = renderer.rendererQueue;
 const RendererData = renderer.renderer.RendererData;
@@ -9,6 +11,8 @@ const Color = renderer.color.Color;
 const Tween = renderer.tween.Tween;
 const Font = renderer.resManager.Font;
 const DebugOpts = @import("engine").debugOpts.DebugOptions;
+
+const Chelpers = renderer.cHelpers.CHelpers;
 
 const RendererQueue = rendererQueue.RendererQueue;
 const RendererCommand = rendererQueue.RenderCommand;
@@ -44,6 +48,18 @@ pub const DimmingLabel = struct {
         if (self.debug == false) {
             self.transparency = @intFromFloat((self.tweenRes * 255));
         }
+    }
+
+    pub fn centerVertically(self: *DimmingLabel, height: i32) void {
+        self.y = @divFloor(height, 2) - @divFloor(self.fontSize, 2);
+        std.debug.print("V POS {any}", .{self.y});
+    }
+
+    pub fn centerHorizontally(self: *DimmingLabel, width: i32) void {
+        const textLen = Chelpers.measureTextWidthWithDefaultFont(self.text, self.fontSize);
+        const pos: i32 = @divFloor(width, 2) - @divFloor(textLen, 2);
+        self.x = pos;
+        std.debug.print("H POS {any}", .{self.x});
     }
 
     pub fn render(self: *DimmingLabel) !void {

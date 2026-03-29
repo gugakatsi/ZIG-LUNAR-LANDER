@@ -138,9 +138,9 @@ pub const FloatingMenuScene = struct {
         self.shipUi = ShipUi.ShipUi{
             .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
             .allocator = self.sceneCtx.engineCtx.allocators.gpa,
-            .x = 32,
+            .x = 0,
             .y = 132,
-            .x1 = self.sceneCtx.gameCtx.screenWidth - 140,
+            .x1 = self.sceneCtx.gameCtx.screenWidth,
             .y2 = 132,
             .font = self.sceneCtx.gameCtx.spaceFont,
         };
@@ -177,6 +177,7 @@ pub const FloatingMenuScene = struct {
                 .texture = tabTexture,
             };
             if (self.goToHighScores) |*goToHighScores| {
+                goToHighScores.centerHorizontally(self.sceneCtx.gameCtx.screenWidth);
                 goToHighScores.init();
             }
         }
@@ -209,6 +210,7 @@ pub const FloatingMenuScene = struct {
                     .fontSize = 30,
                 };
                 if (self.chooseFuelLabel) |*chooseFuelLabel| {
+                    chooseFuelLabel.centerHorizontally(self.sceneCtx.gameCtx.screenWidth);
                     chooseFuelLabel.init(self.sceneCtx.engineCtx);
                 }
             }

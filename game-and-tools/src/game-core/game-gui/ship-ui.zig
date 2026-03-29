@@ -26,8 +26,10 @@ pub const ShipUi = struct {
 
     x: i32,
     y: i32,
-    x1: i32,
-    y2: i32,
+    x1: i32 = 0,
+    y2: i32 = 0,
+    marginLeft: i32 = 32,
+    marginRight: i32 = 32,
 
     fontSize: i32 = 22,
     font: ?renderer.resManager.Font,
@@ -67,6 +69,21 @@ pub const ShipUi = struct {
 
         // Assign labels again
         try self.refresh();
+        // recalc layout
+        self.recalcPositions();
+    }
+
+    pub fn recalcPositions(self: *ShipUi) void {
+        // Left doesnt need any calc
+        self.score.x = self.x + self.marginLeft;
+        self.time.x = self.x + self.marginLeft;
+        self.fuel.x = self.x + self.marginLeft;
+        // Right
+        const highestTitleLen = cHelpers.measureTextWidthWithDefaultFont(std.fmt.bufPrintZ(&self.hBuffer, "HSPEED: {}", .{120}) catch return, self.fontSize);
+        const rightPos = (self.x1 - highestTitleLen - self.marginRight);
+        self.altitude.x = rightPos;
+        self.hspeed.x = rightPos;
+        self.vspeed.x = rightPos;
     }
 
     pub fn refresh(self: *ShipUi) !void {

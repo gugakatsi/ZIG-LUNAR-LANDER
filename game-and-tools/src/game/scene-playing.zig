@@ -406,6 +406,8 @@ pub const PlayingScene = struct {
 
         if (self.showBonusLabel or self.showCrashLabel) {
             self.label.text = if (self.showBonusLabel) self.bonusLabel else self.crashLabel;
+            self.label.centerVertically(self.sceneCtx.gameCtx.screenHeight);
+            self.label.centerHorizontally(self.sceneCtx.gameCtx.screenWidth);
             try self.label.render();
         }
     }

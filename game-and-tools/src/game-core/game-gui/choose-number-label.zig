@@ -47,6 +47,7 @@ pub const ChooseNumberLabel = struct {
 
     title: [:0]const u8,
     titleLen: i32 = 0,
+    margin: i32 = 32,
     titleColor: Color,
     iconColor: Color,
     fontSize: i32 = 30,
@@ -71,7 +72,7 @@ pub const ChooseNumberLabel = struct {
             .font = self.font,
             .text = self.title,
             .fontSize = self.fontSize,
-            .x = self.transform.x + self.leftIcon.texture.textureObj.width + 32,
+            .x = self.transform.x + self.leftIcon.texture.textureObj.width + self.margin,
             .y = self.transform.y + @divFloor(self.leftIcon.texture.textureObj.height, 3),
             .w = 50,
             .h = 15,
@@ -81,7 +82,7 @@ pub const ChooseNumberLabel = struct {
         const titleU: [:0]const u8 = CHelpers.rlFormatStrInt(self.value);
         self.titleLen = CHelpers.measureTextWidthWithDefaultFont(titleU, self.fontSize);
         self.rightIcon = InGameIcon{ .rendererQueue = self.rendererQueue, .transform = Transform{
-            .x = self.text.x + self.titleLen + 32,
+            .x = self.text.x + self.titleLen + self.margin,
             .y = self.transform.y,
             .rotation = 0,
             .scale = undefined,
@@ -90,6 +91,17 @@ pub const ChooseNumberLabel = struct {
 
     pub fn deinit(self: *ChooseNumberLabel) void {
         _ = self;
+    }
+
+    pub fn centerVertically(self: *ChooseNumberLabel, height: i32) void {
+        const pos = @divFloor(height, 2) - @divFloor(self.leftIcon.texture.textureObj.width, 2);
+        self.transform.y = pos;
+    }
+
+    pub fn centerHorizontally(self: *ChooseNumberLabel, width: i32) void {
+        const textLen = CHelpers.measureTextWidthWithDefaultFont(self.title, self.fontSize);
+        const pos: i32 = @divFloor(width, 2) - @divFloor(textLen, 2) - self.leftIcon.texture.textureObj.width - self.margin;
+        self.transform.x = pos;
     }
 
     pub fn refreshTitle(self: *ChooseNumberLabel) void {
