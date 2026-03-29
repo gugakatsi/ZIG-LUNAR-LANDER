@@ -36,7 +36,7 @@ pub const CameraWrapper = struct {
         self.camera.target = .init(targetX, targetY);
     }
 
-    pub fn zoom(self: *CameraWrapper, zoomScale: i32) void {
+    pub fn zoom(self: *CameraWrapper, zoomScale: f32) void {
         self.camera.zoom = zoomScale;
         self.config.zoom = zoomScale;
     }

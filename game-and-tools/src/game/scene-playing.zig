@@ -101,6 +101,10 @@ pub const PlayingScene = struct {
         const self: *PlayingScene = @ptrCast(@alignCast(ptr));
 
         if (self.cached) {
+            // camera reset
+            self.sceneCtx.gameCtx.camera.camera.target.y = 0;
+            self.sceneCtx.gameCtx.camera.camera.target.x = 0;
+            self.sceneCtx.gameCtx.camera.zoom(1.0);
             // Set ship coords
             self.crashingShipAnim = null;
             self.showBonusLabel = false;
@@ -188,10 +192,23 @@ pub const PlayingScene = struct {
                 if (self.sceneCtx.background) |background| {
                     if (self.sceneCtx.terrain) |map| {
                         // Update Ship UI
-                        shipUi.vs = ship.shipEngine.velX;
-                        shipUi.hs = ship.shipEngine.velY;
-                        shipUi.alt = self.calculateShipAltitude();
+                        shipUi.vs = ship.shipEngine.velY;
+                        shipUi.hs = ship.shipEngine.velX;
+                        const alt = self.calculateShipAltitude();
+                        shipUi.alt = alt;
                         try shipUi.refresh();
+
+                        if (@abs(alt) < 150 and self.sceneCtx.gameCtx.camera.config.zoom == 1.0) {
+                            // zoom on ship
+                            self.sceneCtx.gameCtx.camera.camera.target.y = ship.transform.yv - 100;
+                            self.sceneCtx.gameCtx.camera.camera.target.x = ship.transform.xv - 200;
+                            self.sceneCtx.gameCtx.camera.zoom(2.0);
+                        } else if (@abs(alt) > 150 and self.sceneCtx.gameCtx.camera.config.zoom == 2.0) {
+                            self.sceneCtx.gameCtx.camera.camera.target.y = 0;
+                            self.sceneCtx.gameCtx.camera.camera.target.x = 0;
+                            self.sceneCtx.gameCtx.camera.zoom(1.0);
+                            // zomom out
+                        }
 
                         try ship.update(dt);
                         try self.sceneCtx.gameCtx.physics.applyGravity(&ship.shipEngine.velY, dt);
