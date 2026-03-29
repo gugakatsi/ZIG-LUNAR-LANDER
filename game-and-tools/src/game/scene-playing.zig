@@ -143,6 +143,8 @@ pub const PlayingScene = struct {
 
         // Set ship coords
         if (self.sceneCtx.ship) |ship| {
+            ship.shipEngine.fuel = self.sceneCtx.fuel;
+            ship.shipEngine.fuelEnabled = true;
             ship.shipEngine.x = 50;
             ship.shipEngine.y = 50;
             ship.transform.xv = 50;
@@ -195,6 +197,7 @@ pub const PlayingScene = struct {
                 if (self.sceneCtx.background) |background| {
                     if (self.sceneCtx.terrain) |map| {
                         // Update Ship UI
+                        shipUi.fuelTotal = ship.shipEngine.fuel;
                         shipUi.vs = ship.shipEngine.velY;
                         shipUi.hs = ship.shipEngine.velX;
                         const alt = self.calculateShipAltitude();

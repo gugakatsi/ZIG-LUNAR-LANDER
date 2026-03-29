@@ -262,6 +262,7 @@ pub const FloatingMenuScene = struct {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
 
         if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEnter())) {
+            self.sceneCtx.fuel = @as(f32, @floatFromInt(self.chooseFuelLabel.?.value));
             try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_PLAYING");
             std.debug.print("FIRED EVENT", .{});
             return;

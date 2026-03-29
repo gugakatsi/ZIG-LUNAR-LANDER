@@ -70,6 +70,7 @@ pub const SceneContext = struct {
     gameCtx: *GameContext = undefined,
     engineCtx: *EngineCtx = undefined,
     ship: ?*Ship.Ship = null,
+    fuel: f32 = 300.0,
     shipUi: ?*ShipUi = null,
     starObjBackground: ?*StarObjBackground = null,
     background: ?*StarObjBackground = null,

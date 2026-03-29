@@ -25,6 +25,10 @@ pub const ShipEngine = struct {
 
     thrustPower: f32 = 28,
 
+    fuelEnabled: bool = false,
+    fuel: f32 = 100.0,
+    fuelTick: f32 = 1.0,
+
     pub fn init(self: *ShipEngine, startX: f32, startY: f32) void {
         self.x = startX;
         self.y = startY;
@@ -63,11 +67,19 @@ pub const ShipEngine = struct {
     pub fn thrust(self: *ShipEngine, dt: f32) void {
         const radians = std.math.degreesToRadians(self.currentRotationAngle);
 
+        if (self.fuelEnabled and self.fuel < 0) {
+            return;
+        }
+
         const dirX = std.math.sin(radians);
         const dirY = -std.math.cos(radians);
 
         self.velX += dirX * self.thrustPower * dt;
         self.velY += dirY * self.thrustPower * dt;
+
+        if (self.fuelEnabled) {
+            self.fuel -= self.fuelTick;
+        }
     }
 };
 
