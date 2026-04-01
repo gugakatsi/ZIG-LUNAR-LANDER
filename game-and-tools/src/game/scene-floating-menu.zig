@@ -112,6 +112,7 @@ pub const FloatingMenuScene = struct {
 
         // Ship
         self.ship = Ship.Ship{
+            .engineCtx = self.sceneCtx.engineCtx,
             .allocator = self.sceneCtx.gameCtx.engineCtx.allocators.gpa,
             .inputManager = self.sceneCtx.gameCtx.engineCtx.inputManager,
             .rendererQueue = self.sceneCtx.gameCtx.engineCtx.rendererQueue,
@@ -305,9 +306,9 @@ pub const FloatingMenuScene = struct {
         if (self.chooseFuelLabel) |*fuelLabel| {
             try fuelLabel.render();
         }
-        if (self.goToHighScores) |*goToHighScores| {
-            try goToHighScores.render();
-        }
+        // if (self.goToHighScores) |*goToHighScores| {
+        //     try goToHighScores.render();
+        // }
     }
 
     pub const vtable = SceneVTable{

@@ -26,9 +26,11 @@ pub const AudioRenderer = struct {
         if (self.debug == true) {
             return;
         }
-        if (audioAsset != null) {
+        if (audioAsset == null) {
             return ErrorManager.ENGINE_AUDIO_ERRORS.SOUND_NOT_FOUND;
         }
+
         rl.playSound(audioAsset.?.soundObj);
+        // rl.playAudioStream(audioAsset.?.soundObj.stream);
     }
 };

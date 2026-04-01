@@ -85,6 +85,7 @@ pub const SceneReplay = struct {
     labelBuffer: [64:0]u8 = undefined,
 
     // frames
+    index: usize = 0,
     frameIndex: usize = 0,
 
     fn init(ptr: *anyopaque) !void {
@@ -115,7 +116,8 @@ pub const SceneReplay = struct {
         self.label.centerHorizontally(self.sceneCtx.gameCtx.screenWidth);
 
         // frameIndex
-        self.frameIndex = 0;
+        self.index = 0;
+        self.frameIndex = self.sceneCtx.frameRecorder.getChronological(self.index);
 
         std.debug.print("FRAMES {any}", .{self.sceneCtx.frameRecorder.buffer.items.len});
     }
@@ -128,7 +130,7 @@ pub const SceneReplay = struct {
             return;
         }
         // frameIndex
-        if (self.frameIndex >= self.sceneCtx.frameRecorder.buffer.items.len - 1) {
+        if (self.index >= self.sceneCtx.frameRecorder.buffer.items.len - 1) {
             try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_FLOATING_MENU");
             return;
         }
@@ -140,6 +142,7 @@ pub const SceneReplay = struct {
         if (self.sceneCtx.background) |background| {
             try background.update(dt);
         }
+
         // ship
         if (self.sceneCtx.ship) |ship| {
             const frame: FrameRecorder.SceneFrame = self.sceneCtx.frameRecorder.buffer.items[self.frameIndex];
@@ -157,7 +160,20 @@ pub const SceneReplay = struct {
             ship.shipEngine.velY = frame.shipVY;
             ship.syncShipAndEngine();
             // inc frameIndex
-            self.frameIndex = self.frameIndex + 1;
+            self.index = self.index + 1;
+            self.frameIndex = self.sceneCtx.frameRecorder.getChronological(self.index);
+        }
+    }
+
+    fn onCamera(ptr: *anyopaque) !void {
+        const self: *SceneReplay = @ptrCast(@alignCast(ptr));
+        if (self.sceneCtx.ship) |ship| {
+            const target = ship.transform.xv - @as(f32, @floatFromInt(self.sceneCtx.gameCtx.screenWidth)) * 0.25;
+            if (target > self.sceneCtx.gameCtx.camera.camera.target.x) {
+                self.sceneCtx.gameCtx.camera.camera.target.x = target;
+            } else if (target < self.sceneCtx.gameCtx.camera.camera.target.x) {
+                self.sceneCtx.gameCtx.camera.camera.target.x = target;
+            }
         }
     }
 
@@ -187,5 +203,5 @@ pub const SceneReplay = struct {
         try self.label.render();
     }
 
-    pub const vtable = SceneVTable{ .init = init, .update = update, .render = render, .renderUI = renderUI };
+    pub const vtable = SceneVTable{ .init = init, .update = update, .render = render, .renderUI = renderUI, .onCamera = onCamera };
 };

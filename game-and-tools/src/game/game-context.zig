@@ -115,6 +115,9 @@ pub const GameContext = struct {
     downButtonTexture: ?resManager.Texture = undefined,
     tabButtonTexture: ?resManager.Texture = undefined,
     upButtonTexture: ?resManager.Texture = undefined,
+    // sound
+    thurstSound: ?resManager.Sound = null,
+    thurstSoundPath: [:0]const u8 = undefined,
 
     // gameEvsProcessor
     gameEventsProcessor: gameEventsProcessor.GameEventsProcessor = undefined,
@@ -155,6 +158,7 @@ pub const GameContext = struct {
         self.rendererQueue = RendererQueue{};
         self.rendererQueue.init(self.gpaAllocator);
         self.audioRenderer = AudioRenderer{};
+        self.audioRenderer.init();
         self.resManager = ResManager{
             .debugOpts = undefined,
         };
@@ -218,6 +222,10 @@ pub const GameContext = struct {
         self.downButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.DOWN_ARROW_BUTTON));
         self.upButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.UP_ARROW_BUTTON));
         self.tabButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.KEYBOARD_TAB_BUTTON));
+        // Sound
+        self.thurstSoundPath = try CHelper.toCString(self.gpaAllocator, "assets/sounds/thurst.wav");
+        try self.resManager.loadSoundFileAs(self.thurstSoundPath, 777);
+        self.thurstSound = self.resManager.getSound(777);
 
         // Fonts
         self.fontPath = try CHelper.toCString(self.gpaAllocator, "assets/fonts/BenderLight.ttf");
@@ -236,6 +244,8 @@ pub const GameContext = struct {
             .x = self.screenWidth - 250,
             .y = 300,
         };
+
+        // enable audio
         self.engineDebugMenu.init();
 
         std.debug.print("\n FULL W {any} \n", .{WindowWrapper.getFullScreenW()});
@@ -246,6 +256,7 @@ pub const GameContext = struct {
         self.rendererQueue.deinit();
         self.resManager.deinit();
         self.inputManager.deinit();
+        self.audioRenderer.deinit();
 
         self.level_arena.deinit();
         self.frame_arena.deinit();

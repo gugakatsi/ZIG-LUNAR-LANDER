@@ -49,6 +49,21 @@ pub const SceneFrameRingBuffer = struct {
 
         self.index = (self.index + 1) % @as(usize, @intCast(self.maxSize));
     }
+
+    pub fn isFull(self: *const SceneFrameRingBuffer) bool {
+        return self.buffer.items.len == @as(usize, @intCast(self.maxSize));
+    }
+
+    // Oldest -> newest
+    pub fn getChronological(self: *const SceneFrameRingBuffer, logical_index: usize) usize {
+        if (!self.isFull()) {
+            return logical_index;
+        }
+
+        const start = self.index; // oldest item when full
+        const physical_index = (start + logical_index) % @as(usize, @intCast(self.maxSize));
+        return physical_index;
+    }
 };
 
 // Render ship only

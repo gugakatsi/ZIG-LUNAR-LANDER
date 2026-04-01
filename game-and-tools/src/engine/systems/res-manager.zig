@@ -126,6 +126,10 @@ pub const ResManager = struct {
     pub fn getTexture(self: *ResManager, key: i32) ?Texture {
         return self.textureMap.get(key);
     }
+
+    pub fn getSound(self: *ResManager, key: i32) ?Sound {
+        return self.soundMap.get(key);
+    }
 };
 
 // test "ResManager init and deinit works" {

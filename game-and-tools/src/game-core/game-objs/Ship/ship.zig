@@ -43,6 +43,7 @@ pub const Ship = struct {
 
     allocator: std.mem.Allocator = undefined,
     rendererQueue: *RendererQueue,
+    engineCtx: ?*EngineContext = null,
 
     transform: Transform,
 
@@ -213,6 +214,7 @@ pub const Ship = struct {
 
         if (self.debug) {
             if (self.inputManager.isKeyDown(InputHelper.getKeySpace())) {
+                try self.engineCtx.?.sharedEvent.fireEvent("SHIP_THRUST");
                 self.shipEngine.thrust(dt);
             }
 

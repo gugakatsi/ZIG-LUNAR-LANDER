@@ -195,6 +195,9 @@ pub const GameManager = struct {
         // SHIP and THURST ETC...
         if (std.mem.startsWith(u8, event, "SHIP")) {
             // THURST
+            if (std.mem.eql(u8, event, "SHIP_THRUST")) {
+                try self.sceneContext.gameCtx.audioRenderer.playAudio(self.sceneContext.gameCtx.thurstSound);
+            }
             return;
         }
 
