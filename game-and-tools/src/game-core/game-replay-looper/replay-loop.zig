@@ -20,6 +20,7 @@ pub const SceneFrame = struct {
     currentVSpeed: f32 = 0,
     currentHSpeed: f32 = 0,
     currentRotationAngle: f32 = 0,
+    altitude: f32 = 0,
     rotationSpeed: f32 = 120,
     maxRotation: f32 = 90,
     thrustPower: f32 = 300,

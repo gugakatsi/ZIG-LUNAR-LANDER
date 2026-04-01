@@ -7,6 +7,7 @@ const SimpleEncoder = engine.SimpleEncoder;
 const FsHelper = engine.FsHelper;
 
 pub const GameScores = struct {
+    tempScore: i32 = 0,
     allocator: std.mem.Allocator = undefined,
 
     rawData: []u8 = undefined,
@@ -23,6 +24,16 @@ pub const GameScores = struct {
         self.displayData.deinit();
     }
 
+    // Temp score
+    pub fn addTempScore(self: *GameScores, score: i32) void {
+        self.tempScore += score;
+    }
+
+    pub fn resetTempScore(self: *GameScores) void {
+        self.tempScore = 0;
+    }
+
+    // Score table
     pub fn appendScore(self: *GameScores, player: []const u8, score: []const u8) !void {
         // try self.rawData.append(self.allocator, player);
         // try self.rawData.append(self.allocator, score);

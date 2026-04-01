@@ -191,7 +191,7 @@ pub const FloatingMenuScene = struct {
                     .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
                     .font = self.sceneCtx.gameCtx.spaceFont,
                     .engineCtx = self.sceneCtx.engineCtx,
-                    .value = 1000,
+                    .value = 0,
                     .w = 0,
                     .h = 0,
                     .animating = false,
@@ -263,7 +263,13 @@ pub const FloatingMenuScene = struct {
         const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
 
         if (self.sceneCtx.engineCtx.inputManager.isKeyPressed(inputManager.RayKey.getKeyEnter())) {
-            self.sceneCtx.fuel = @as(f32, @floatFromInt(self.chooseFuelLabel.?.value));
+            if (self.sceneCtx.fuel <= 0) {
+                self.sceneCtx.fuel = @as(f32, @floatFromInt(self.chooseFuelLabel.?.value));
+                self.ship.shipEngine.fuel = self.sceneCtx.fuel;
+                // reset score
+                self.sceneCtx.gameCtx.gameScores.resetTempScore();
+            }
+
             try self.sceneCtx.engineCtx.sharedEvent.fireEvent("SCENE_CHANGE_PLAYING");
             std.debug.print("FIRED EVENT", .{});
             return;
@@ -276,6 +282,8 @@ pub const FloatingMenuScene = struct {
 
         self.shipUi.vs = self.ship.shipEngine.velX;
         self.shipUi.hs = self.ship.shipEngine.velY;
+        self.shipUi.fuelTotal = self.ship.shipEngine.fuel;
+        self.shipUi.scoreTotal = self.sceneCtx.gameCtx.gameScores.tempScore;
         try self.shipUi.refresh();
 
         try self.shipAnimation.update(dt);

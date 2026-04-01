@@ -70,7 +70,7 @@ pub const SceneContext = struct {
     gameCtx: *GameContext = undefined,
     engineCtx: *EngineCtx = undefined,
     ship: ?*Ship.Ship = null,
-    fuel: f32 = 300.0,
+    fuel: f32 = -1,
     shipUi: ?*ShipUi = null,
     starObjBackground: ?*StarObjBackground = null,
     background: ?*StarObjBackground = null,
@@ -203,21 +203,21 @@ pub const GameManager = struct {
 
         // LANDING and SCORES
         if (std.mem.startsWith(u8, event, "LE")) {
-            var score: ?[]const u8 = null;
+            var score: i32 = 0;
 
             if (std.mem.eql(u8, event, "LE_PERFECT")) {
-                score = "100";
+                score = 100;
+                self.gameContext.gameScores.addTempScore(score);
             } else if (std.mem.eql(u8, event, "LE_OKAY")) {
-                score = "50";
+                score = 50;
+                self.gameContext.gameScores.addTempScore(score);
             } else if (std.mem.eql(u8, event, "LE_CRASH")) {
+                self.gameContext.gameScores.resetTempScore();
                 return;
             } else {
                 return error.NoSuchLandingEvent;
             }
 
-            if (score) |sc| {
-                try self.gameContext.gameScores.appendScore("PLAYER_TEST", sc);
-            }
             // PERFECT
             // OKAY
             // CRASH

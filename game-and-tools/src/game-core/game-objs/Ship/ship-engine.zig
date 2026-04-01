@@ -26,7 +26,7 @@ pub const ShipEngine = struct {
     thrustPower: f32 = 28,
 
     fuelEnabled: bool = false,
-    fuel: f32 = 100.0,
+    fuel: f32 = -1,
     fuelTick: f32 = 1.0,
 
     pub fn init(self: *ShipEngine, startX: f32, startY: f32) void {

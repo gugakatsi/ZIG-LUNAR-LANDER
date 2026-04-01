@@ -143,7 +143,6 @@ pub const PlayingScene = struct {
 
         // Set ship coords
         if (self.sceneCtx.ship) |ship| {
-            ship.shipEngine.fuel = self.sceneCtx.fuel;
             ship.shipEngine.fuelEnabled = true;
             ship.shipEngine.x = 50;
             ship.shipEngine.y = 50;
@@ -169,6 +168,9 @@ pub const PlayingScene = struct {
 
         // ChangeScene
         if (self.pendingSceneChange) {
+            // save fuel ugly but okay
+            self.sceneCtx.fuel = self.sceneCtx.ship.?.shipEngine.fuel;
+            //
             self.pendingSceneTimer = self.pendingSceneTimer - dt;
             if (self.pendingSceneTimer <= 0) {
                 // send event via SharedEvent
@@ -200,6 +202,7 @@ pub const PlayingScene = struct {
                         shipUi.fuelTotal = ship.shipEngine.fuel;
                         shipUi.vs = ship.shipEngine.velY;
                         shipUi.hs = ship.shipEngine.velX;
+                        shipUi.scoreTotal = self.sceneCtx.gameCtx.gameScores.tempScore;
                         const alt = self.calculateShipAltitude();
                         shipUi.alt = alt;
                         try shipUi.refresh();
@@ -234,6 +237,7 @@ pub const PlayingScene = struct {
                                 // Engine
                                 .shipVX = ship.shipEngine.velX,
                                 .shipVY = ship.shipEngine.velY,
+                                .altitude = alt,
                                 .maxHSpeed = ship.shipEngine.maxHSpeed,
                                 .maxVSpeed = ship.shipEngine.maxVSpeed,
                                 .currentVSpeed = ship.shipEngine.currentVSpeed,
