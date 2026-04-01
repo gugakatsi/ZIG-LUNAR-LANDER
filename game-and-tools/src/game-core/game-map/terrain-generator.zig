@@ -9,7 +9,7 @@ pub const Pad = struct {
     x: i32,
     y: i32,
     w: i32,
-    bonus: i8,
+    bonus: i32,
 };
 
 pub const Terrain = struct {
@@ -19,7 +19,7 @@ pub const Terrain = struct {
     y2: i32,
     w: i32 = 15,
     isPad: bool,
-    bonus: i8,
+    bonus: i32,
 };
 
 pub fn sortPadsByX(context: void, lhs: Pad, rhs: Pad) bool {
@@ -61,7 +61,7 @@ pub fn generateTerrain(
         const padX = rand.intRangeLessThan(i32, minPadX, maxPadX + 1);
         const padY = @divFloor((height * 3), 10) + rand.intRangeLessThan(i32, 0, @divFloor(height * 5, 10 + 1));
 
-        const bonus: i8 = switch (padW) {
+        const bonus: i32 = switch (padW) {
             1 => 25,
             2 => 15,
             3 => 8,

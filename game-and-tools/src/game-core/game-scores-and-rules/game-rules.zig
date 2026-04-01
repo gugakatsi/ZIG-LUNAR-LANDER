@@ -39,7 +39,7 @@ pub const GameRulesChecker = struct {
     const MAX_SAFE_VEL_X = 2.0;
     const MAX_SAFE_ROT = 5.0;
 
-    pub fn checkLanding(self: *GameRulesChecker, velX: f32, velY: f32, rotationAngle: f32, terrainBonus: i8) !LANDING_TYPES {
+    pub fn checkLanding(self: *GameRulesChecker, velX: f32, velY: f32, rotationAngle: f32, terrainBonus: i32) !LANDING_TYPES {
         _ = terrainBonus;
         const absVX = @abs(velX);
         const absVY = @abs(velY);

@@ -48,6 +48,7 @@ pub fn launchGame(args: [][:0]u8) !void {
         .debugSceneName = debugSceneName,
     };
     try mainGame.init();
+    // try mainGame.gameManager.deinit();
 }
 
 pub fn launchTerrainTool() !void {}

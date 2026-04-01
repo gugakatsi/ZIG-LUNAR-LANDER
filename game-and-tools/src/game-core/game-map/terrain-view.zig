@@ -1,5 +1,7 @@
 // terrain-view.zig
 // taks generated terrain data and displays it, given offset, exposes pads n stuff
+const std = @import("std");
+
 const terrainGenerator = @import("./terrain-generator.zig");
 
 const renderer = @import("engine");
@@ -89,28 +91,26 @@ pub const TerrainView = struct {
 
         // Bonus title
         // if (!self.terrain.isPad) return;
-        if (self.bonusLabel) |label| {
-            const cmd1 = RendererCommand{ .zOrder = 0, .data = RendererData{
-                .text = label,
-            } };
-            try self.rendererQueue.push(cmd1);
-        } else {
-            self.bonusTitle = try CHelper.toCStackString(&self.bonusBuffer, "X2");
-            self.bonusLabel = RendererText{
-                .color = color.toRl(),
-                .x = self.terrain.x1 + 4,
-                .y = self.terrain.y1 + 50,
-                .fontSize = 20,
-                .rotation = 0,
-                .text = self.bonusTitle,
-            };
-            if (self.bonusLabel) |label| {
-                const cmd1 = RendererCommand{ .zOrder = 0, .data = RendererData{
-                    .text = label,
-                } };
-                try self.rendererQueue.push(cmd1);
-            }
-        }
+
+        // if (self.bonusTitle.len == 0) {
+        //     self.bonusTitle = try std.fmt.bufPrintZ(&self.bonusBuffer, "X{any}", .{self.terrain.bonus});
+        // }
+
+        // const mid_x = @divFloor(self.terrain.x1 + self.terrain.x2, 2) + self.offsetX;
+        // const text = RendererText{
+        //     .color = self.color.toRl(),
+        //     .x = mid_x - 10,
+        //     .y = self.terrain.y1 + self.offsetY + 10,
+        //     .fontSize = 20,
+        //     .rotation = 0,
+        //     .text = self.bonusTitle,
+        // };
+
+        // const cmd1 = RendererCommand{
+        //     .zOrder = 0,
+        //     .data = RendererData{ .text = text },
+        // };
+        // try self.rendererQueue.push(cmd1);
     }
 };
 

@@ -253,8 +253,8 @@ pub const FloatingMenuScene = struct {
         self.cached = true;
     }
 
-    pub fn deinit(ptr: *anyopaque) void {
-        const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
+    pub fn deinit(self: FloatingMenuScene) void {
+        // const self: *FloatingMenuScene = @ptrCast(@alignCast(ptr));
         self.ship.deinit();
         self.map.deinit();
         self.stars.deinit();

@@ -95,12 +95,13 @@ pub const GameManager = struct {
 
     // currentScene
     currentScene: SceneManager.Scene = undefined,
-    gameScenesCache: GameScenesMapper.GameScenesCache = .{},
+    gameScenesCache: GameScenesMapper.GameScenesCache = undefined,
 
     pub fn init(self: *GameManager, gameContext: *GameContext) !void {
         std.debug.print("GAME_MANAGEER INIT\n", .{});
         // GameCtx
         self.gameContext = gameContext;
+        self.gameScenesCache = GameScenesMapper.GameScenesCache{ .allocator = self.gameContext.gpaAllocator };
 
         // SceneCtx
         self.sceneContext = SceneContext{
@@ -213,7 +214,7 @@ pub const GameManager = struct {
                 score = 50;
                 self.gameContext.gameScores.addTempScore(score);
             } else if (std.mem.eql(u8, event, "LE_CRASH")) {
-                // try self.gameContext.audioRenderer.playAudio(self.gameContext.explosionSound);
+                // try self.gameContext.audioRenderer.playAudio(self.gameContext.thurstSound);
                 self.gameContext.gameScores.resetTempScore();
                 return;
             } else {
@@ -228,7 +229,7 @@ pub const GameManager = struct {
 
     pub fn flushRenderQueue(self: *GameManager) !void {
         for (self.gameContext.rendererQueue.queue.items) |cmd| {
-            try Renderer.render(&cmd.data, true);
+            try Renderer.render(&cmd.data, false);
         }
 
         self.gameContext.rendererQueue.queue.clearRetainingCapacity();
@@ -236,5 +237,6 @@ pub const GameManager = struct {
 
     pub fn deinit(self: *GameManager) void {
         self.gameContext.deinit();
+        self.gameScenesCache.deinit();
     }
 };

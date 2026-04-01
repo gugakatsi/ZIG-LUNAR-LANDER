@@ -21,10 +21,26 @@ const GameScenes = @import("./game-scenes.zig");
 // }
 
 pub const GameScenesCache = struct {
+    allocator: std.mem.Allocator,
     floatingMenu: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
     playing: ?*GameScenes.Playing.PlayingScene = null,
     replaying: ?*GameScenes.SceneReplay.SceneReplay = null,
     highScores: ?*GameScenes.FloatingMenu.FloatingMenuScene = null,
+
+    pub fn deinit(self: *GameScenesCache) void {
+        if (self.floatingMenu) |floatingMenuScene| {
+            floatingMenuScene.deinit();
+            self.allocator.destroy(floatingMenuScene);
+        }
+        if (self.playing) |playingScene| {
+            playingScene.deinit();
+            self.allocator.destroy(playingScene);
+        }
+        if (self.replaying) |replayingScene| {
+            replayingScene.deinit();
+            self.allocator.destroy(replayingScene);
+        }
+    }
 };
 
 pub fn GameSceneMapper(state: State, ctx: *SceneContext, cache: *GameScenesCache) !Scene {

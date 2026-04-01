@@ -298,6 +298,7 @@ pub const PlayingScene = struct {
                             self.crashingShipAnim = CrashingShip.CrashShipAnim{ .ship = ship, .rendererQueue = &self.sceneCtx.gameCtx.rendererQueue };
                             if (self.crashingShipAnim) |*crashShip| {
                                 try crashShip.init();
+                                try self.sceneCtx.gameCtx.audioRenderer.playAudio(self.sceneCtx.gameCtx.explosionSound);
                             }
                         } else {
                             const text = if (landed == GameRulesChecker.LANDING_TYPES.PERFECT) "PERFECT LAND - 200x points" else "OKAY LAND - 100x points";
