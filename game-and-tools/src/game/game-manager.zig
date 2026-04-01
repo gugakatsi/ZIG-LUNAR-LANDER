@@ -207,11 +207,13 @@ pub const GameManager = struct {
 
             if (std.mem.eql(u8, event, "LE_PERFECT")) {
                 score = 100;
+
                 self.gameContext.gameScores.addTempScore(score);
             } else if (std.mem.eql(u8, event, "LE_OKAY")) {
                 score = 50;
                 self.gameContext.gameScores.addTempScore(score);
             } else if (std.mem.eql(u8, event, "LE_CRASH")) {
+                // try self.gameContext.audioRenderer.playAudio(self.gameContext.explosionSound);
                 self.gameContext.gameScores.resetTempScore();
                 return;
             } else {
@@ -226,7 +228,7 @@ pub const GameManager = struct {
 
     pub fn flushRenderQueue(self: *GameManager) !void {
         for (self.gameContext.rendererQueue.queue.items) |cmd| {
-            try Renderer.render(&cmd.data, false);
+            try Renderer.render(&cmd.data, true);
         }
 
         self.gameContext.rendererQueue.queue.clearRetainingCapacity();

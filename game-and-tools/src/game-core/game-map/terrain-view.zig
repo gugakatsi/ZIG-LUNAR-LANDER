@@ -19,6 +19,10 @@ const DebugOpts = @import("engine").debugOpts.DebugOptions;
 const RendererQueue = rendererQueue.RendererQueue;
 const RendererCommand = rendererQueue.RenderCommand;
 
+const DimmingLabel = @import("game-core").DimmingLabel;
+
+const CHelper = renderer.cHelpers.CHelpers;
+
 const EngineContext = @import("engine").engineContext.EngineContext;
 
 pub const TerrainView = struct {
@@ -52,6 +56,10 @@ pub const TerrainView = struct {
     animating: bool = false,
     debug: bool = false,
 
+    bonusLabel: ?renderer.renderer.RendererText = null,
+    bonusTitle: [:0]const u8 = undefined,
+    bonusBuffer: [64:0]u8 = undefined,
+
     pub fn init() void {}
 
     pub fn update(self: *TerrainView, dt: f32) void {
@@ -78,6 +86,31 @@ pub const TerrainView = struct {
             .line = line,
         } };
         try self.rendererQueue.push(cmd);
+
+        // Bonus title
+        // if (!self.terrain.isPad) return;
+        if (self.bonusLabel) |label| {
+            const cmd1 = RendererCommand{ .zOrder = 0, .data = RendererData{
+                .text = label,
+            } };
+            try self.rendererQueue.push(cmd1);
+        } else {
+            self.bonusTitle = try CHelper.toCStackString(&self.bonusBuffer, "X2");
+            self.bonusLabel = RendererText{
+                .color = color.toRl(),
+                .x = self.terrain.x1 + 4,
+                .y = self.terrain.y1 + 50,
+                .fontSize = 20,
+                .rotation = 0,
+                .text = self.bonusTitle,
+            };
+            if (self.bonusLabel) |label| {
+                const cmd1 = RendererCommand{ .zOrder = 0, .data = RendererData{
+                    .text = label,
+                } };
+                try self.rendererQueue.push(cmd1);
+            }
+        }
     }
 };
 

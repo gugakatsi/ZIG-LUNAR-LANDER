@@ -16,6 +16,7 @@ pub fn ifFileExists(path: []const u8) !bool {
 pub const Sound = struct {
     name: i32,
     soundObj: rl.Sound,
+    musicObj: rl.Music,
 };
 
 pub const Texture = struct {
@@ -96,7 +97,8 @@ pub const ResManager = struct {
             return;
         }
         const sound: rl.Sound = try rl.loadSound(from);
-        try self.soundMap.put(as, Sound{ .name = as, .soundObj = sound });
+        const music: rl.Music = try rl.loadMusicStream(from);
+        try self.soundMap.put(as, Sound{ .name = as, .soundObj = sound, .musicObj = music });
     }
 
     // pub fn loadImageFilesFromDir(dir: []u8) !void {}

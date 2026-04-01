@@ -26,6 +26,8 @@ const SimplePhysics = renderer.physics;
 const InputManager = renderer.inputManager.InputManager;
 const InputHelper = renderer.inputManager.RayKey;
 
+const ResManager = renderer.resManager;
+
 const ShipEngine = @import("./ship-engine.zig").ShipEngine;
 
 pub const ShipMath = struct {
@@ -60,6 +62,7 @@ pub const Ship = struct {
     leg1: RendererLine = undefined,
     leg2: RendererLine = undefined,
 
+    // Animation and audio
     thurstLine1: RendererLine = undefined,
     thurstLine2: RendererLine = undefined,
     thurstColor: Color = Color{
@@ -68,7 +71,12 @@ pub const Ship = struct {
         .b = 255,
         .a = 0,
     },
+    // audio
+    thrustPlaying: bool = false,
+    thrustLooping: bool = false,
+    thurstSound: ?ResManager.Sound = null,
 
+    // input
     inputManager: *InputManager,
 
     pub fn init(self: *Ship, allocator: std.mem.Allocator) !void {
@@ -91,6 +99,7 @@ pub const Ship = struct {
         self.shipEngine.update(dt);
         self.syncShipAndEngine();
         self.updateCollisionPoints();
+        try self.handleSounds(dt);
     }
 
     pub fn rotate(px: f32, py: f32, cosA: f32, sinA: f32) struct { x: f32, y: f32 } {
@@ -276,6 +285,34 @@ pub const Ship = struct {
 
             if (self.inputManager.isKeyDown(InputHelper.getKeyRight())) {
                 self.shipEngine.rotate(1, dt);
+            }
+        }
+    }
+
+    pub fn handleSounds(self: *Ship, dt: f32) !void {
+        // _ = self;
+        _ = dt;
+        if (self.shipEngine.thrustAnimationValue > 0.05) {
+            if (!self.thrustPlaying) {
+                try self.engineCtx.?.audio.playMusic(self.thurstSound);
+                self.thrustPlaying = true;
+            }
+
+            const timePlayed = try self.engineCtx.?.audio.getMusicTimePlayed(self.thurstSound);
+            const len = try self.engineCtx.?.audio.getMusicTimeLength(self.thurstSound);
+            // std.debug.print("TIME PLAYED {any}", .{len});
+            if (timePlayed >= len) {
+                try self.engineCtx.?.audio.seekMusic(self.thurstSound, 1.0);
+            }
+
+            try self.engineCtx.?.audio.setMusicVolume(self.thurstSound, MathHelper.lerp(0, 1, self.shipEngine.thrustAnimationValue / 2));
+            try self.engineCtx.?.audio.setMusicPitch(self.thurstSound, self.shipEngine.thrustAnimationValue * 0.4);
+            try self.engineCtx.?.audio.updateMusicStream(self.thurstSound);
+        } else {
+            if (self.thrustPlaying) {
+                try self.engineCtx.?.audio.stopMusic(self.thurstSound);
+                self.thrustPlaying = false;
+                self.thrustLooping = false;
             }
         }
     }

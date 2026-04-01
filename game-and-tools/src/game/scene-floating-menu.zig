@@ -125,6 +125,7 @@ pub const FloatingMenuScene = struct {
                 .rotationV = -45,
                 .scale = undefined,
             },
+            .thurstSound = self.sceneCtx.gameCtx.thurstSound,
         };
         // std.debug.print("ENGINE_CTX {any}", .{self.sceneCtx});
         try self.ship.init(self.sceneCtx.gameCtx.engineCtx.allocators.gpa);

@@ -118,6 +118,8 @@ pub const GameContext = struct {
     // sound
     thurstSound: ?resManager.Sound = null,
     thurstSoundPath: [:0]const u8 = undefined,
+    explosionSound: ?resManager.Sound = null,
+    explosionSoundPath: [:0]const u8 = undefined,
 
     // gameEvsProcessor
     gameEventsProcessor: gameEventsProcessor.GameEventsProcessor = undefined,
@@ -223,9 +225,13 @@ pub const GameContext = struct {
         self.upButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.UP_ARROW_BUTTON));
         self.tabButtonTexture = self.resManager.getTexture(@intFromEnum(InGameIcon.InGameIconsList.KEYBOARD_TAB_BUTTON));
         // Sound
-        self.thurstSoundPath = try CHelper.toCString(self.gpaAllocator, "assets/sounds/thurst.wav");
+        self.thurstSoundPath = try CHelper.toCString(self.gpaAllocator, "assets/sounds/thurst.mp3");
         try self.resManager.loadSoundFileAs(self.thurstSoundPath, 777);
         self.thurstSound = self.resManager.getSound(777);
+
+        self.explosionSoundPath = try CHelper.toCString(self.gpaAllocator, "assets/sounds/explosion.wav");
+        try self.resManager.loadSoundFileAs(self.explosionSoundPath, 999);
+        self.explosionSound = self.resManager.getSound(999);
 
         // Fonts
         self.fontPath = try CHelper.toCString(self.gpaAllocator, "assets/fonts/BenderLight.ttf");
