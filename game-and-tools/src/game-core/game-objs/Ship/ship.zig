@@ -60,6 +60,15 @@ pub const Ship = struct {
     leg1: RendererLine = undefined,
     leg2: RendererLine = undefined,
 
+    thurstLine1: RendererLine = undefined,
+    thurstLine2: RendererLine = undefined,
+    thurstColor: Color = Color{
+        .r = 255,
+        .g = 255,
+        .b = 255,
+        .a = 0,
+    },
+
     inputManager: *InputManager,
 
     pub fn init(self: *Ship, allocator: std.mem.Allocator) !void {
@@ -182,6 +191,49 @@ pub const Ship = struct {
             .line = leg2,
         } };
         try self.rendererQueue.push(leg2Cmd);
+
+        // Thrust anim values
+        if (self.shipEngine.thrustAnimationValue > self.shipEngine.minThrustAnimValue) {
+            const t1p1 = rotate(self.thurstLine1.xv1, self.thurstLine1.yv1, cosA, sinA);
+            const t1p2 = rotate(self.thurstLine1.xv2, self.thurstLine1.yv2 + self.shipEngine.thrustAnimationValue * 10, cosA, sinA);
+
+            const intensity: f32 = MathHelper.lerp(0, 255, self.shipEngine.thrustAnimationValue * 0.1);
+            const color: u8 = @intFromFloat(std.math.clamp(intensity, 0.0, 255.0));
+            self.thurstColor.a = color;
+
+            const t1 = RendererLine{
+                .type = renderer.renderer.LineType.VECTOR,
+                .xv1 = worldX + t1p1.x,
+                .yv1 = worldY + t1p1.y,
+                .xv2 = worldX + t1p2.x,
+                .yv2 = worldY + t1p2.y,
+                .color = self.thurstColor.toRl(),
+                .rotationV = rotationV,
+            };
+
+            const t1Cmd = RendererCommand{ .zOrder = 0, .data = RendererData{
+                .line = t1,
+            } };
+            try self.rendererQueue.push(t1Cmd);
+
+            const t2p1 = rotate(self.thurstLine2.xv1, self.thurstLine2.yv1, cosA, sinA);
+            const t2p2 = rotate(self.thurstLine2.xv2, self.thurstLine2.yv2 + self.shipEngine.thrustAnimationValue * 10, cosA, sinA);
+
+            const t2 = RendererLine{
+                .type = renderer.renderer.LineType.VECTOR,
+                .xv1 = worldX + t2p1.x,
+                .yv1 = worldY + t2p1.y,
+                .xv2 = worldX + t2p2.x,
+                .yv2 = worldY + t2p2.y,
+                .color = self.thurstColor.toRl(),
+                .rotationV = rotationV,
+            };
+
+            const t2Cmd = RendererCommand{ .zOrder = 0, .data = RendererData{
+                .line = t2,
+            } };
+            try self.rendererQueue.push(t2Cmd);
+        }
 
         // ORIGIN
         // const orgColor = Color{
@@ -360,6 +412,26 @@ pub const Ship = struct {
             .yv1 = self.bodyRadius + self.bodyConnector.wv / 5,
             .xv2 = self.bodyRadius + self.bodyConnector.wv / 5,
             .yv2 = self.bodyRadius + self.bodyConnector.wv * 0.5,
+            .color = self.color.toRl(),
+            .rotationV = 0,
+        };
+
+        // Thrust lines 0 at start
+        self.thurstLine1 = RendererLine{
+            .type = renderer.renderer.LineType.VECTOR,
+            .xv1 = -self.bodyRadius,
+            .yv1 = self.bodyRadius,
+            .xv2 = 0,
+            .yv2 = self.bodyRadius,
+            .color = self.color.toRl(),
+            .rotationV = 0,
+        };
+        self.thurstLine2 = RendererLine{
+            .type = renderer.renderer.LineType.VECTOR,
+            .xv1 = self.bodyRadius,
+            .yv1 = self.bodyRadius,
+            .xv2 = 0,
+            .yv2 = self.bodyRadius,
             .color = self.color.toRl(),
             .rotationV = 0,
         };

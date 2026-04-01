@@ -24,6 +24,7 @@ pub const SceneFrame = struct {
     rotationSpeed: f32 = 120,
     maxRotation: f32 = 90,
     thrustPower: f32 = 300,
+    thrustAnimValue: f32 = 0.0,
 };
 
 pub const SceneFrameRingBuffer = struct {

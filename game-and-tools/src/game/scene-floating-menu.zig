@@ -186,12 +186,12 @@ pub const FloatingMenuScene = struct {
         // HighScores label
         if (self.sceneCtx.gameCtx.upButtonTexture) |upButtonTexture| {
             if (self.sceneCtx.gameCtx.downButtonTexture) |downButtonTexture| {
-                self.chooseFuelTitle = std.fmt.bufPrintZ(&self.chooseFuelLabelBuffer, "FUEL {}", .{300}) catch return;
+                self.chooseFuelTitle = std.fmt.bufPrintZ(&self.chooseFuelLabelBuffer, "FUEL {}", .{1000}) catch return;
                 self.chooseFuelLabel = ChooseNumberLabel{
                     .rendererQueue = self.sceneCtx.engineCtx.rendererQueue,
                     .font = self.sceneCtx.gameCtx.spaceFont,
                     .engineCtx = self.sceneCtx.engineCtx,
-                    .value = 0,
+                    .value = 1000,
                     .w = 0,
                     .h = 0,
                     .animating = false,

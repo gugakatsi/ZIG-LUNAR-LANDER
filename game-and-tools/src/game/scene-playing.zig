@@ -246,6 +246,7 @@ pub const PlayingScene = struct {
                                 .rotationSpeed = ship.shipEngine.rotationSpeed,
                                 .maxRotation = ship.shipEngine.maxRotation,
                                 .thrustPower = ship.shipEngine.thrustPower,
+                                .thrustAnimValue = ship.shipEngine.thrustAnimationValue,
                             });
                         }
                     }

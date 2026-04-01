@@ -158,6 +158,7 @@ pub const SceneReplay = struct {
             ship.shipEngine.currentRotationAngle = frame.currentRotationAngle;
             ship.shipEngine.velX = frame.shipVX;
             ship.shipEngine.velY = frame.shipVY;
+            ship.shipEngine.thrustAnimationValue = frame.thrustAnimValue;
             ship.syncShipAndEngine();
             // inc frameIndex
             self.index = self.index + 1;

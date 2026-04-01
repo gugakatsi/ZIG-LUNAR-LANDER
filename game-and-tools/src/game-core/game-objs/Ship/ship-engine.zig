@@ -29,6 +29,10 @@ pub const ShipEngine = struct {
     fuel: f32 = -1,
     fuelTick: f32 = 1.0,
 
+    maxThrustAnimValue: f32 = 10.0,
+    minThrustAnimValue: f32 = 0.0,
+    thrustAnimationValue: f32 = 0.0,
+
     pub fn init(self: *ShipEngine, startX: f32, startY: f32) void {
         self.x = startX;
         self.y = startY;
@@ -47,12 +51,19 @@ pub const ShipEngine = struct {
         // Integrate
         self.x += self.velX * dt;
         self.y += self.velY * dt;
+
+        // animation
+        if (self.thrustAnimationValue > self.minThrustAnimValue) self.thrustAnimationValue = MathHelper.lerp(self.thrustAnimationValue, self.minThrustAnimValue, dt);
+        if (self.thrustAnimationValue < self.minThrustAnimValue) self.thrustAnimationValue = self.minThrustAnimValue;
+
+        std.debug.print("THRUST ANIM VALIE {any}", .{self.thrustAnimationValue});
     }
 
     pub fn reset(self: *ShipEngine) void {
         self.velX = 0;
         self.velY = 0;
         self.currentRotationAngle = 0;
+        self.thrustAnimationValue = 0;
     }
 
     pub fn rotate(self: *ShipEngine, dir: f32, dt: f32) void {
@@ -76,6 +87,9 @@ pub const ShipEngine = struct {
 
         self.velX += dirX * self.thrustPower * dt;
         self.velY += dirY * self.thrustPower * dt;
+
+        // Thrust anim
+        if (self.thrustAnimationValue <= self.maxThrustAnimValue) self.thrustAnimationValue = MathHelper.lerp(self.thrustAnimationValue, self.maxThrustAnimValue, dt);
 
         if (self.fuelEnabled) {
             self.fuel -= self.fuelTick;
